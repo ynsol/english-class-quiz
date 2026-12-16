@@ -564,6 +564,10 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none !impo
 .example .en{font-size:17.5px;font-weight:600}
 .example .en b{color:var(--teal-dark)}
 .example .zh{color:var(--muted);font-size:14.5px;margin-top:2px}
+.qexample{text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
+.qexample .blank{display:inline-block;min-width:64px;border-bottom:3px solid var(--amber);color:transparent;user-select:none}
+.qexample .exrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.flash:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .nextrow{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 .fbspeakgroup{display:inline-flex;gap:6px;margin-right:auto;flex-wrap:wrap}
 .fbspeakbtn{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:6px 12px;border-radius:999px;
@@ -9026,6 +9030,35 @@ function highlightExample(word,opts){
   return '<div class="example" data-ex-box data-ex-word="'+esc(word.en)+'" data-ex-idx="0" data-ex-swapable="'+(swap?"1":"0")+'">'
     + exampleInner(word,0,swap) + '</div>';
 }
+/* 測驗題目直接顯示例句（完整畫面，不只單字＋KK）：
+   mode="en"：題目已顯示英文單字，給英文例句＋唸例句，中文翻譯答完才在回饋顯示（不洩漏中文答案）。
+   mode="blank"：答案是英文單字，把例句裡的單字挖空，附中文翻譯幫助理解，不給唸例句（避免唸出答案）。 */
+function questionExampleHtml(word,mode){
+  if(!word || !word.exEn) return "";
+  let html=esc(word.exEn);
+  const base=word.en.replace(/[^A-Za-z' -]/g,"").trim();
+  let blanked=false;
+  if(base){
+    const pat=base.split(/\s+/).map(function(w){
+      return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    }).join("\\s+");
+    try{
+      const re=new RegExp("\\b("+pat+")(s|es|ed|ing|er|est|ly|d)?\\b","i");
+      if(mode==="blank"){
+        html=html.replace(re,function(){ blanked=true;
+          return '<span class="blank" aria-label="空格">＿＿＿</span>'; });
+      }else{
+        html=html.replace(re,"<b>$1$2</b>");
+      }
+    }catch(err){}
+  }
+  /* 例句用了不規則變化、挖不到目標字時不顯示，避免直接洩漏要作答的英文 */
+  if(mode==="blank"&&!blanked) return "";
+  return '<div class="example qexample"><div class="en">例句：'+html+'</div>'
+    + (mode==="blank"&&word.exZh?'<div class="zh">'+esc(word.exZh)+'</div>':"")
+    + (mode==="en"?'<div class="exrow">'+speakBtn(word.exEn,"唸例句")+'</div>':"")
+    + '</div>';
+}
 document.addEventListener("click",function(e){
   const b=(e.target && e.target.closest) ? e.target.closest("[data-ex-swap]") : null;
   if(!b) return;
@@ -10442,7 +10475,9 @@ function renderQuestion(){
   let body="";
   if(q.type==="choiceEn"){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
-    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div></div>'
+    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
+      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
+      + questionExampleHtml(w,"en")+'</div>'
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.zh)+'</span></button>';
         }).join("")+'</div><div id="fbSlot"></div>';
@@ -10450,7 +10485,8 @@ function renderQuestion(){
     bindEnd(); bindOptions(q,opts,function(o){return o.zh;});
   }else if(q.type==="choiceZh"){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
-    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div>'+(w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'</div>':"")+'</div>'
+    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div>'+(w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'</div>':"")
+      + questionExampleHtml(w,"blank")+'</div>'
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.en)
             + (settings.showKk&&o.kk?'<small>'+esc(o.kk)+'</small>':"")+'</span></button>';
@@ -10460,6 +10496,8 @@ function renderQuestion(){
   }else if(q.type==="listenChoice"){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
     body='<div class="qzh">聽發音，選出正確的單字</div><div style="margin:10px 0">'+speakBtn(w.en)+'</div>'
+      + '<div class="qpos">中文意思：'+esc(w.zh)+(w.pos?'（'+esc(w.pos)+'）':"")+'</div>'
+      + questionExampleHtml(w,"blank")
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.en)
             + (settings.showKk&&o.kk?'<small>'+esc(o.kk)+'</small>':"")+'</span></button>';
@@ -10473,7 +10511,9 @@ function renderQuestion(){
     body=(listen
       ? '<div class="qzh">聽發音，拼出單字</div><div style="margin:10px 0">'+speakBtn(w.en)+'</div>'
         + '<div class="qpos">中文意思：'+esc(w.zh)+'</div>'
-      : '<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div></div>')
+      : '<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
+        + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')+'</div>')
+      + questionExampleHtml(w,"blank")
       + letterBoxes(w)
       + (canFillMissing?'<div class="note" style="margin-top:8px">可只填空格缺少的字母，也可輸入完整單字</div>':"")
       + '<div class="answerrow"><input type="text" id="ansInput" placeholder="'
@@ -10498,7 +10538,9 @@ function renderQuestion(){
     $("ansInput").focus();
     if(listen) setTimeout(function(){ speak(w.en); },250);
   }else if(q.type==="writeZh"){
-    body='<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
+    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
+      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
+      + questionExampleHtml(w,"en")+'</div>'
       + '<div class="answerrow"><input type="text" id="ansInput" placeholder="輸入中文意思" autocomplete="off">'
       + '<button class="btn primary" type="button" id="submitAns">送出</button></div><div id="fbSlot"></div>';
     play.innerHTML='<div class="card">'+qHead(q)+body+'</div>';
@@ -10519,7 +10561,9 @@ function renderQuestion(){
     $("ansInput").focus();
   }else if(q.type==="anagram"){
     const letters=shuffle(w.en.split(""));
-    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div></div>'
+    body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
+      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
+      + questionExampleHtml(w,"blank")+'</div>'
       + '<div class="built" id="built"></div>'
       + '<div class="tiles" id="tiles">'+letters.map(function(c,i){
           return '<button class="tile" type="button" data-tile="'+i+'" data-letter="'+esc(c)+'">'+esc(c)+'</button>';
@@ -10553,26 +10597,35 @@ function renderQuestion(){
       bindFeedback(w);
     });
   }else if(q.type==="flash"){
-    body='<button class="flash" type="button" id="flashCard">'
+    /* 卡片用 div（不是 button）：KK 音標和發音本身是按鈕，包在 button 裡會被瀏覽器拆開，
+       變成卡片只剩單字＋KK。點卡片其他地方翻面，點 KK 開教學小視窗，點發音聽發音。 */
+    body='<div class="flash" id="flashCard" role="button" tabindex="0" aria-label="字卡：'+esc(w.en)+'，點卡片看中文意思">'
       + emojiHtml(w.en,"qemoji")
       + '<span class="qword" style="margin:0">'+esc(w.en)+'</span>'
-      + '<span>'+kkHtml(w)+'</span>'
-      + '<span class="note" id="flashHint">點卡片看中文意思</span>'
+      + '<span>'+kkHtml(w)+' '+speakBtn(w.en)+'</span>'
+      + (w.pos?'<span class="qpos">詞性：'+esc(w.pos)+'</span>':"")
+      + '<span class="note" id="flashHint">點卡片看中文意思・點 KK 音標看發音教學</span>'
       + '<span id="flashBack" class="hidden"><span class="qzh" style="display:block">'+esc(w.zh)+'</span></span>'
-      + '</button>'
-      + '<div style="margin-top:12px;text-align:center">'+speakBtn(w.en)+'</div>'
-      + '<div id="flashExample"></div>'
+      + '</div>'
+      + '<div id="flashExample">'+questionExampleHtml(w,"en")+'</div>'
       + '<div class="btnrow hidden" id="flashGrade" style="margin-top:14px;justify-content:center">'
       + '<button class="btn" type="button" id="flashNo">還不熟</button>'
       + '<button class="btn primary" type="button" id="flashYes">我認識</button></div>'
       + '<div id="fbSlot"></div>';
     play.innerHTML='<div class="card">'+qHead(q)+body+'</div>';
     bindEnd();
-    $("flashCard").addEventListener("click",function(){
+    const flipFlash=function(){
       $("flashBack").classList.remove("hidden");
       $("flashHint").classList.add("hidden");
       $("flashGrade").classList.remove("hidden");
       $("flashExample").innerHTML=highlightExample(w);
+    };
+    $("flashCard").addEventListener("click",function(e){
+      if(e.target.closest && e.target.closest("[data-kkpop],[data-speak]")) return;
+      flipFlash();
+    });
+    $("flashCard").addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flipFlash(); }
     });
     const grade=function(known){
       if(session.answered) return;
