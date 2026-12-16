@@ -63,7 +63,7 @@ window.__bootFail = function (reason) {
   var btn = document.createElement("button");
   btn.type = "button";
   btn.textContent = "重新載入";
-  btn.style.cssText = "min-height:44px;padding:10px 22px;border:0;border-radius:999px;background:#0f6b62;color:#fff;font-size:16px;font-weight:700";
+  btn.style.cssText = "min-height:44px;padding:10px 22px;border:0;border-radius:999px;background:#0f6b62;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 0 #07332c,0 7px 12px rgba(15,60,55,.14)";
   btn.onclick = function () { window.location.reload(); };
   el.appendChild(btn);
   var d = document.createElement("div");
@@ -663,9 +663,14 @@ ul.tight li{margin:4px 0}
 .fbspeak .volhint{margin-left:0}
 .selfrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 /* ===== 口說優化：逐字三色 / KK 逐音 / 最小對比 / 跟讀 / 流暢度 / KK 教學彈窗 ===== */
-.kkbtn{background:none;border:0;border-bottom:2px dotted var(--teal);color:inherit;font:inherit;
-  padding:2px 5px;min-height:38px;cursor:pointer;border-radius:7px}
-.kkbtn:hover,.kkbtn:focus-visible{background:var(--teal-soft);outline:none}
+/* KK 音標是純文字，旁邊一顆小「KK」按鈕開音節拆解視窗：
+   OPPO 等手機點文字會跳搜尋，不能靠點音標文字。按鈕 44x40 手機好按。 */
+.kkwrap{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;
+  -webkit-user-select:none;user-select:none}
+.kktext{white-space:nowrap}
+.kkopen{flex:none;min-width:44px;min-height:40px;padding:5px 10px;border-radius:999px;
+  border:1.5px solid var(--teal);background:var(--surface);color:var(--teal-dark);
+  font-size:13.5px;font-weight:800;line-height:1;letter-spacing:.04em;cursor:pointer}
 .wpill{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;margin:2px 1px;border-radius:999px;
   border:1.5px solid var(--line);font-weight:800;font-size:16px;background:var(--surface)}
 .wpill small{font-size:12px;font-weight:800}
@@ -737,8 +742,8 @@ ul.tight li{margin:4px 0}
 .shadowstep b{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;
   background:var(--teal);color:#fff;font-size:13px}
 .shadowsent{font-size:clamp(21px,5.4vw,29px);font-weight:800;line-height:1.45;max-width:640px;margin:10px auto 0}
-.kword{border-radius:7px;padding:1px 3px;transition:background .15s,color .15s}
-.kword.playing,.kletter.playing{background:var(--amber);color:#3d2a05}
+.kword{border-radius:7px;padding:1px 3px;transition:background .08s,color .08s}
+.kword.playing,.kletter.playing{background:var(--amber);color:#3d2a05;font-weight:800}
 .kword.played,.kletter.played{color:var(--teal-dark)}
 .kletter{border-radius:5px;transition:background .12s,color .12s}
 .shadowcompare{max-width:600px;margin:12px auto 0;border:1px solid var(--line);border-radius:14px;
@@ -1028,6 +1033,220 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
   .topnav .tabbtn svg{display:none}
   #topLoginBtn{padding:10px 18px}
 }
+
+/* ===== 實體按鍵感：平常白色、按下變純綠並下沉；綠鍵按下加深下沉 =====
+   純色不漸層、不混淡色：白就是白（--surface）、綠就是綠（--teal）、
+   答對純綠、答錯純紅、選中純綠／純琥珀。底邊陰影是按鍵厚度，
+   按下時按鍵下沉 3px、底邊縮到 1px，觸控立即反應。 */
+:root{--key-edge:#aec4be;--solid-good:#1c7a3d;--solid-bad:#b3352b;--green-press:#07332c}
+@media (prefers-color-scheme:dark){:root{--key-edge:#050d0c}}
+button,label.btn,.flash,.catrow{-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .06s ease,box-shadow .06s ease,background-color .1s ease,border-color .1s ease,color .1s ease}
+button:active:not(:disabled){transform:translateY(3px) scale(.985)}
+button:focus-visible,label.btn:focus-visible,.flash:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* 按鍵本體：4px 實體底邊 */
+.btn,.chip,.tabbtn,.gtab,.opt,.tile,.matchcell,.stagebtn,.flipcard,.bingocell,
+.speakbtn,.fbspeakbtn,.exbtn,.endbtn,.iconbtn,.nextbtn,.kkseg,.kkteach-chip,
+.kkpop-close,.sturow,.histrow,.flash,.catrow,.speedbtn,.toggle,.micbtn,.kkopen{
+  --edge:var(--key-edge);
+  box-shadow:0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+/* 各色按鍵的底邊用同色系深色，厚度看得出來 */
+.btn.primary,.chip[aria-pressed="true"],.tabbtn[aria-selected="true"],.gtab[aria-selected="true"],
+.nextbtn,.micbtn,.speakbtn.on,.toggle[aria-checked="true"],.flipcard{--edge:#07332c}
+.flipcard.open{--edge:var(--key-edge)}
+.chip.amber[aria-pressed="true"],.btn.amber,.speedbtn.on,.matchcell.sel,.bingocell.marked,
+.kkseg.playing,.kkteach-chip.playing{--edge:#a86e14}
+.stagebtn.done,.opt.right,.matchcell.done,.flipcard.done,.bingocell.inline-bingo{--edge:#0f4d24}
+.opt.wrong,.matchcell.shake,.flipcard.shake,.bingocell.shake,.micbtn.listening,.fbspeakbtn.listening{--edge:#6e1a13}
+.btn.danger{--edge:#cf9a94}
+button:disabled{box-shadow:none}
+
+/* 滑鼠懸停微微浮起（觸控裝置不套用） */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover:not(:disabled),.chip:hover:not(:disabled),.tabbtn:hover:not(:disabled),
+  .gtab:hover:not(:disabled),.opt:hover:not(:disabled),.tile:hover:not(:disabled),
+  .matchcell:hover:not(:disabled),.stagebtn:hover:not(:disabled),.flipcard:hover:not(:disabled),
+  .bingocell:hover:not(:disabled),.speakbtn:hover:not(:disabled),.fbspeakbtn:hover:not(:disabled),
+  .exbtn:hover:not(:disabled),.endbtn:hover:not(:disabled),.iconbtn:hover:not(:disabled),
+  .nextbtn:hover:not(:disabled),.kkpop-close:hover:not(:disabled),.kkopen:hover:not(:disabled){
+    transform:translateY(-1px);box-shadow:0 5px 0 var(--edge),0 9px 14px rgba(15,60,55,.16)}
+  .bottomnav .tabbtn:hover{transform:none;box-shadow:none}
+  .accentgroup .speakbtn:hover:not(:disabled),.speedbtn:hover:not(:disabled){
+    transform:translateY(-1px);box-shadow:0 4px 0 var(--edge),0 6px 9px rgba(15,60,55,.16)}
+}
+
+/* 按下：下沉到底，底邊只剩 1px */
+.btn:active:not(:disabled),.chip:active:not(:disabled),.tabbtn:active:not(:disabled),
+.gtab:active:not(:disabled),.opt:active:not(:disabled),.tile:active:not(:disabled),
+.matchcell:active:not(:disabled),.stagebtn:active:not(:disabled),.flipcard:active:not(:disabled),
+.bingocell:active:not(:disabled),.speakbtn:active:not(:disabled),.fbspeakbtn:active:not(:disabled),
+.exbtn:active:not(:disabled),.endbtn:active:not(:disabled),.iconbtn:active:not(:disabled),.kkopen:active:not(:disabled),
+.nextbtn:active:not(:disabled),.kkseg:active:not(:disabled),.kkteach-chip:active:not(:disabled),
+.kkpop-close:active:not(:disabled),.sturow:active:not(:disabled),.histrow:active:not(:disabled),
+.speedbtn:active:not(:disabled),.toggle:active:not(:disabled),.micbtn:active:not(:disabled),.kkopen:active:not(:disabled),
+.flash:active,.catrow:active{
+  transform:translateY(3px) scale(.985);
+  box-shadow:0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.opt:active:not(:disabled),.stagebtn:active:not(:disabled),.flipcard:active:not(:disabled),
+.bingocell:active:not(:disabled),.sturow:active:not(:disabled),.histrow:active:not(:disabled),
+.catrow:active{transform:translateY(3px) scale(.992)}
+.flash:active{transform:translateY(3px) scale(.996)}
+.micbtn:active:not(:disabled){transform:translateY(4px) scale(.96)}
+.toggle:active:not(:disabled){transform:translateY(2px) scale(.97)}
+/* 膠囊組裡的小按鍵：底邊較薄，按下照樣下沉 */
+.accentgroup .speakbtn,.speedbtn{box-shadow:0 3px 0 var(--edge),0 5px 8px rgba(15,60,55,.14)}
+.accentgroup .speakbtn:active:not(:disabled),.speedbtn:active:not(:disabled){
+  transform:translateY(2px) scale(.97);box-shadow:0 1px 0 var(--edge),0 2px 4px rgba(15,60,55,.16)}
+/* 底部導覽：不做厚度，按下縮小＋變色 */
+.bottomnav .tabbtn{box-shadow:none}
+.bottomnav .tabbtn[aria-selected="true"]{background:var(--teal);color:#fff}
+.bottomnav .tabbtn:active:not(:disabled){transform:scale(.94);box-shadow:none}
+/* 遊戲按鍵保留原本形狀，只加按壓回饋 */
+.fish:active:not(:disabled){transform:scale(.95)}
+.fish .fishlabel{background:#ffffff}
+.rainletter{background:#ffffff}
+.rainletter:active:not(:disabled){transform:rotate(-45deg) scale(.92);box-shadow:0 2px 5px rgba(20,80,110,.25)}
+.rainletter.wrongletter{background:var(--solid-bad);border-color:var(--solid-bad);color:#fff}
+.previewrow{flex-wrap:wrap}
+.gatefoot button:active:not(:disabled){background:var(--teal);color:#fff;border-radius:8px;text-decoration:none}
+
+/* 純色狀態：選中／答對／答錯都是實色，不用淡色混底 */
+.gtab[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip[aria-pressed="true"] small{color:#fff;opacity:.85}
+.chip.amber[aria-pressed="true"] small{color:#3d2a05;opacity:.75}
+.tile{background:var(--surface)}
+.tile.used{background:var(--surface2);color:var(--muted);opacity:1;box-shadow:inset 0 2px 6px rgba(15,60,55,.18)}
+.tile.used:active{transform:none;box-shadow:inset 0 2px 6px rgba(15,60,55,.18)}
+.fbspeakbtn{background:var(--surface)}
+.speedgroup{background:var(--surface)}
+.speedbtn{background:var(--surface)}
+.speedbtn.on{background:var(--amber);color:#3d2a05}
+.accentgroup .speakbtn{background:var(--surface)}
+.accentgroup .speakbtn.on{background:var(--teal);color:#fff}
+.toggle{background:var(--surface)}
+.toggle::after{background:var(--muted)}
+.toggle[aria-checked="true"]{background:var(--teal);border-color:var(--teal)}
+.toggle[aria-checked="true"]::after{background:#ffffff}
+.opt .letter{background:var(--surface);border:1.5px solid var(--line)}
+.opt.right{background:var(--solid-good);border-color:var(--solid-good);color:#fff}
+.opt.wrong{background:var(--solid-bad);border-color:var(--solid-bad);color:#fff}
+.opt.right .letter{background:#fff;border-color:#fff;color:var(--solid-good)}
+.opt.wrong .letter{background:#fff;border-color:#fff;color:var(--solid-bad)}
+.opt.right small,.opt.wrong small{color:#fff;opacity:.88}
+.stagebtn.done{background:var(--solid-good);border-color:var(--solid-good);color:#fff}
+.stagebtn.done small{color:#fff;opacity:.88}
+.flipcard{background:var(--teal);border-color:var(--teal);color:#fff}
+.flipcard.back{color:#fff}
+.flipcard.open{background:var(--surface);border-color:var(--amber);color:var(--ink)}
+.flipcard.done{background:var(--solid-good);border-color:var(--solid-good);color:#fff;opacity:1}
+.flipcard.shake{background:var(--solid-bad);border-color:var(--solid-bad);color:#fff}
+.bingocell.marked{background:var(--amber);border-color:var(--amber);color:#3d2a05}
+.bingocell.inline-bingo{background:var(--solid-good);border-color:var(--solid-good);color:#fff}
+.bingocell.shake{background:var(--solid-bad);border-color:var(--solid-bad);color:#fff}
+.matchcell.sel{background:var(--amber);border-color:var(--amber);color:#3d2a05}
+.matchcell.done{background:var(--solid-good);border-color:var(--solid-good);color:#fff;opacity:1}
+.matchcell.shake{background:var(--solid-bad);border-color:var(--solid-bad);color:#fff}
+/* 選中的列／音段：白底＋綠框，一眼看得出選中，字保持原色好讀 */
+.catrow.on,.histrow.on,.kkseg.sel,.kkteach-chip.sel{background:var(--surface);border-color:var(--teal);
+  box-shadow:inset 0 0 0 2px var(--teal),0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.catrow.on:active,.histrow.on:active:not(:disabled),
+.kkseg.sel:active:not(:disabled),.kkteach-chip.sel:active:not(:disabled){
+  box-shadow:inset 0 0 0 2px var(--teal),0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.kkseg.playing,.kkteach-chip.playing{background:var(--amber);border-color:var(--amber)}
+.kkteach-chip.playing{color:#3d2a05}
+/* KK 音段底線（母音紅／子音藍／雙母音綠）和按鍵厚度同時保留 */
+.kkseg.ph-v,.kkteach-chip.ph-v{box-shadow:inset 0 -4px 0 #d64541,0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.kkseg.ph-c,.kkteach-chip.ph-c{box-shadow:inset 0 -4px 0 #2e86c1,0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.kkseg.ph-d,.kkteach-chip.ph-d{box-shadow:inset 0 -4px 0 #229954,0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.kkseg.ph-v:active:not(:disabled),.kkteach-chip.ph-v:active:not(:disabled){
+  box-shadow:inset 0 -4px 0 #d64541,0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.kkseg.ph-c:active:not(:disabled),.kkteach-chip.ph-c:active:not(:disabled){
+  box-shadow:inset 0 -4px 0 #2e86c1,0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.kkseg.ph-d:active:not(:disabled),.kkteach-chip.ph-d:active:not(:disabled){
+  box-shadow:inset 0 -4px 0 #229954,0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.kkseg.sel.ph-v,.kkteach-chip.sel.ph-v{
+  box-shadow:inset 0 -4px 0 #d64541,inset 0 0 0 2px var(--teal),0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.kkseg.sel.ph-c,.kkteach-chip.sel.ph-c{
+  box-shadow:inset 0 -4px 0 #2e86c1,inset 0 0 0 2px var(--teal),0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.kkseg.sel.ph-d,.kkteach-chip.sel.ph-d{
+  box-shadow:inset 0 -4px 0 #229954,inset 0 0 0 2px var(--teal),0 4px 0 var(--edge),0 7px 12px rgba(15,60,55,.14)}
+.kkseg.sel.ph-v:active:not(:disabled),.kkteach-chip.sel.ph-v:active:not(:disabled){
+  box-shadow:inset 0 -4px 0 #d64541,inset 0 0 0 2px var(--teal),0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.kkseg.sel.ph-c:active:not(:disabled),.kkteach-chip.sel.ph-c:active:not(:disabled){
+  box-shadow:inset 0 -4px 0 #2e86c1,inset 0 0 0 2px var(--teal),0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+.kkseg.sel.ph-d:active:not(:disabled),.kkteach-chip.sel.ph-d:active:not(:disabled){
+  box-shadow:inset 0 -4px 0 #229954,inset 0 0 0 2px var(--teal),0 1px 0 var(--edge),0 2px 5px rgba(15,60,55,.16)}
+
+/* 白色按鈕按下去：變純綠、白字，同時下沉（放開恢復白色，選中則保持綠色） */
+.btn:not(.primary):not(.amber):not(.danger):active:not(:disabled),
+.chip:not([aria-pressed="true"]):active:not(:disabled),
+.tabbtn:not([aria-selected="true"]):active:not(:disabled),
+.gtab:not([aria-selected="true"]):active:not(:disabled),
+.opt:not(.right):not(.wrong):active:not(:disabled),
+.tile:not(.used):active:not(:disabled),
+.matchcell:not(.sel):not(.done):not(.shake):active:not(:disabled),
+.stagebtn:not(.done):not(.locked):active:not(:disabled),
+.flipcard.open:active:not(:disabled),
+.bingocell:not(.marked):not(.inline-bingo):not(.shake):active:not(:disabled),
+.speakbtn:not(.on):active:not(:disabled),
+.fbspeakbtn:not(.listening):active:not(:disabled),
+.exbtn:active:not(:disabled),.endbtn:active:not(:disabled),.iconbtn:active:not(:disabled),.kkopen:active:not(:disabled),
+.kkseg:not(.playing):active:not(:disabled),.kkteach-chip:not(.playing):active:not(:disabled),
+.kkpop-close:active:not(:disabled),.sturow:active:not(:disabled),.histrow:active:not(:disabled),
+.speedbtn:not(.on):active:not(:disabled),
+.toggle:not([aria-checked="true"]):active:not(:disabled),
+.catrow:active{
+  background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:not(.amber):active:not(:disabled) *,.chip:not(.amber):active:not(:disabled) *,
+.tabbtn:active:not(:disabled) *,.gtab:active:not(:disabled) *,
+.opt:not(.right):not(.wrong):active:not(:disabled) *,.tile:not(.used):active:not(:disabled) *,
+.matchcell:not(.sel):active:not(:disabled) *,.stagebtn:not(.locked):active:not(:disabled) *,
+.flipcard:active:not(:disabled) *,.bingocell:not(.marked):active:not(:disabled) *,
+.speakbtn:active:not(:disabled) *,.fbspeakbtn:active:not(:disabled) *,
+.kkseg:not(.playing):active:not(:disabled) *,.kkteach-chip:not(.playing):active:not(:disabled) *,
+.sturow:active:not(:disabled) *,.histrow:active:not(:disabled) *,.catrow:active *{color:#fff}
+.opt:not(.right):not(.wrong):active:not(:disabled) .letter{background:var(--teal);border-color:#fff;color:#fff}
+.toggle:active:not(:disabled)::after{background:#ffffff}
+/* 字卡按下變綠；但按卡內的發音／KK 按鈕時整張卡不變色 */
+.flash:active:not(:has(button:active)){background:var(--teal);border-color:var(--teal);color:#fff}
+.flash:active:not(:has(button:active)) .qword,.flash:active:not(:has(button:active)) .qzh,
+.flash:active:not(:has(button:active)) .qpos,.flash:active:not(:has(button:active)) .note,
+.flash:active:not(:has(button:active)) .qkk{color:#fff}
+.flash:active:not(:has(button:active)) .kktext{color:#fff}
+
+/* 綠色按鈕按下去：加深成深綠並下沉 */
+.btn.primary:active:not(:disabled),
+.chip[aria-pressed="true"]:not(.amber):active:not(:disabled),
+.tabbtn[aria-selected="true"]:active:not(:disabled),
+.gtab[aria-selected="true"]:active:not(:disabled),
+.nextbtn:active:not(:disabled),.micbtn:not(.listening):active:not(:disabled),
+.speakbtn.on:active:not(:disabled),
+.flipcard:not(.open):not(.done):not(.shake):active:not(:disabled),
+.toggle[aria-checked="true"]:active:not(:disabled){
+  background:var(--green-press);border-color:var(--green-press);color:#fff}
+.stagebtn.done:active:not(:disabled),.opt.right:active:not(:disabled),
+.matchcell.done:active:not(:disabled),.flipcard.done:active:not(:disabled),
+.bingocell.inline-bingo:active:not(:disabled){
+  background:#145c2c;border-color:#145c2c;color:#fff}
+/* 琥珀／紅色按鈕按下去：同色加深並下沉 */
+.btn.amber:active:not(:disabled),
+.chip.amber[aria-pressed="true"]:active:not(:disabled),
+.speedbtn.on:active:not(:disabled),.matchcell.sel:active:not(:disabled),
+.bingocell.marked:active:not(:disabled),
+.kkseg.playing:active:not(:disabled),.kkteach-chip.playing:active:not(:disabled){
+  background:#cf841f;border-color:#cf841f}
+.btn.danger:active:not(:disabled),.opt.wrong:active:not(:disabled),
+.matchcell.shake:active:not(:disabled),.flipcard.shake:active:not(:disabled),
+.bingocell.shake:active:not(:disabled),.micbtn.listening:active:not(:disabled),
+.fbspeakbtn.listening:active:not(:disabled){
+  background:#8c261e;border-color:#8c261e;color:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  button[class]:active:not(:disabled),label.btn:active:not(:disabled),
+  .flash:active,.catrow:active{transform:none}
+  button.rainletter:active:not(:disabled){transform:rotate(-45deg)}
+}
 </style>
 </head>
 <body>
@@ -1226,7 +1445,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
   <section id="tab-speaking" class="hidden">
     <div class="card">
       <h2>口說跟讀</h2>
-      <p class="sub">先聽發音，再按麥克風跟著唸：<b>逐字綠／黃／紅回饋</b>、<b>KK 音標逐音比對</b>指出哪個音唸錯怎麼唸、<b>最小對比</b>（eight／it、cat／cut）、<b>跟讀對比</b>（聽範例→錄自己→播放對比）、<b>流暢度提示</b>（太慢／停頓）。點 KK 音標可開教學小視窗，播放時逐段亮起像 KTV 字幕。錄音只在這台裝置播放、<b>不會上傳</b>；訪客不紀錄，登入才紀錄。唸的時候手機拿近一點（約 20–30 公分）大聲清楚地唸；自動評分需要語音辨識（Android／電腦 Chrome 最好），第一次跳出麥克風權限請按「允許」，被封鎖時畫面會教怎麼改回來。</p>
+      <p class="sub">先聽發音，再按麥克風跟著唸：<b>逐字綠／黃／紅回饋</b>、<b>KK 音標逐音比對</b>指出哪個音唸錯怎麼唸、<b>最小對比</b>（eight／it、cat／cut）、<b>跟讀對比</b>（聽範例→錄自己→播放對比）、<b>流暢度提示</b>（太慢／停頓）。點音標旁的「KK」按鈕可開音節拆解教學視窗，播放時逐段亮起像 KTV 字幕。錄音只在這台裝置播放、<b>不會上傳</b>；訪客不紀錄，登入才紀錄。唸的時候手機拿近一點（約 20–30 公分）大聲清楚地唸；自動評分需要語音辨識（Android／電腦 Chrome 最好），第一次跳出麥克風權限請按「允許」，被封鎖時畫面會教怎麼改回來。</p>
       <div class="chips" id="speakScopes"></div>
       <div class="chips" id="speakModes" style="margin-top:9px"></div>
       <div id="speakCard" style="margin-top:16px"></div>
@@ -1289,7 +1508,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
         <li><b>離線備援</b>：離線或同步失敗時，當天彙總先存在這台裝置，連線恢復自動補傳，不會遺失。</li>
         <li><b>沒壓力設計</b>：吉祥物小狐狸全程陪伴鼓勵，答錯不扣分、不用紅叉，只會說「再試一次，你快答對了」；沒有生命值、沒有倒數計時，每日小任務自由選擇，完成任何練習都有慶祝動畫。</li>
         <li><b>內建字庫</b>（國小、國中、高中單字＋中文＋KK 音標＋例句）直接寫在這個網頁裡。發音只用裝置內建語音；匯入課本單字可拍照／選相簿照片在本機 OCR 辨識（照片不上傳），也可貼上相簿「複製照片文字」。</li>
-        <li><b>口說免費優化版</b>：逐字綠／黃／紅回饋、KK 音標逐音比對指出錯音與唸法、最小對比練習、跟讀錄音播放對比、流暢度（太慢／停頓）提示；點 KK 音標有逐符號教學小視窗（母音紅線、子音藍線、雙母音綠線），播放發音時逐音／逐字亮起。錄音只在這台裝置播放、不上傳，不用付費雲端；訪客不紀錄，登入才紀錄。</li>
+        <li><b>口說免費優化版</b>：逐字綠／黃／紅回饋、KK 音標逐音比對指出錯音與唸法、最小對比練習、跟讀錄音播放對比、流暢度（太慢／停頓）提示；點音標旁的「KK」按鈕有音節拆解教學視窗（母音紅線、子音藍線、雙母音綠線），播放發音時逐音／逐字亮起。錄音只在這台裝置播放、不上傳，不用付費雲端；訪客不紀錄，登入才紀錄。</li>
         <li>手機、平板、電腦都能用，版面會自動調整。iPhone／iPad 的測驗、字庫、發音、匯入、Word 下載都正常；網頁震動與口說辨識是蘋果系統限制，可能無法使用。</li>
       </ul>
       <h3>字庫來源</h3>
@@ -8804,6 +9023,8 @@ function spokenText(text){
 }
 function speak(text,slowOverride,accentOverride){
   if(typeof kkStopPhoneme==="function") kkStopPhoneme();
+  /* 改唸別的內容時，舊例句跑字先收掉，不殘留在畫面上 */
+  try{ if(typeof cancelKaraoke==="function") cancelKaraoke(); }catch(e){}
   text = spokenText(text);
   if(!text) return false;
   const speed = settings.speed==="normal" ? "normal" : "slow";
@@ -9188,11 +9409,17 @@ document.addEventListener("click",function(e){
   box.setAttribute("data-ex-idx",idx);
   box.innerHTML=exampleInner(word,idx,true);
 });
+/* KK 音標旁的小按鈕：點它才開音節拆解教學視窗（音標文字本身不點，
+   避免 OPPO 等手機點文字跳出搜尋）。所有出現 KK 的地方都用這一顆。 */
+function kkOpenBtn(en){
+  return '<button type="button" class="kkopen" data-kkpop="'+esc(en)+'"'
+    + ' aria-label="看 KK 音節拆解教學：'+esc(en)+'" title="KK 音節拆解教學">KK</button>';
+}
 function kkHtml(word,cls,force){
   if(!word || !word.kk || (!force && !settings.showKk)) return "";
   KK_POP_CACHE[String(word.en||"").toLowerCase()]=word;
-  return '<button type="button" class="kkbtn '+(cls||"qkk")+'" data-kkpop="'+esc(word.en)+'"'
-    + ' aria-label="看 KK 音標教學：'+esc(word.en)+'" title="點我看音標教學">'+esc(word.kk)+'</button>';
+  return '<span class="kkwrap"><span class="kktext '+(cls||"qkk")+'">'+esc(word.kk)+'</span>'
+    + kkOpenBtn(word.en)+'</span>';
 }
 /* ============ KK 音標工具：拆音素、分類、唸法教學 ============ */
 /* 分類：母音紅線、子音藍線、雙母音綠線。KK 的 e／o 是雙母音（/eɪ/、/oʊ/）。 */
@@ -9973,6 +10200,8 @@ function speakKaraoke(text,accent,rate,groups,estMs,onDone){
   karaokeGroups=groups; karaokeDone=onDone||null;
   const wordTotal=groups[0]?groups[0].length:1;
   let clockStart=0,boundaryP=0,boundarySeen=false,sawStart=false,finished=false;
+  const queuedAt=Date.now();
+  /* 按下去第一個字立刻亮起，讓小朋友知道跑字開始了，不等語音引擎回報 */
   applyKaraoke(groups,0);
   function finish(learn){
     if(finished) return; finished=true;
@@ -9988,9 +10217,22 @@ function speakKaraoke(text,accent,rate,groups,estMs,onDone){
     },650);
   }
   karaokeTimer=setInterval(function(){
-    if(!clockStart) return;
+    if(karaokeGroups!==groups) return;
+    if(!clockStart){
+      /* 時鐘等語音真的開始才走（onstart／boundary／引擎 speaking 旗標），
+         語音載入慢時跑字不會先跑完消失；引擎完全不回報時 2.5 秒後
+         仍用估時跑，讓跑字一定看得到。 */
+      if(synth.speaking||synth.pending){ sawStart=true; clockStart=Date.now(); }
+      else if(Date.now()-queuedAt>2500) clockStart=Date.now()-200;
+      else return;
+    }
+    const elapsed=Date.now()-clockStart;
+    /* 沒收到 onend 的裝置：估時走完且引擎已停，就收尾，不卡在最後一個字；
+       估時 1.75 倍還沒結束也收尾，跑字不無限停住。 */
+    if(elapsed>estMs*1.25&&sawStart&&!synth.speaking&&!synth.pending){ finish(false); return; }
+    if(elapsed>estMs*1.75){ finish(false); return; }
     /* 估時最多跑到最後一個字就停住等語音結束，不自己先跑完消失 */
-    const pEst=Math.min(0.985,(Date.now()-clockStart)/estMs);
+    const pEst=Math.min(0.985,elapsed/estMs);
     let p=pEst;
     if(boundarySeen&&boundaryP>0){
       /* 有 boundary 就以實際唸到的位置為準：估時太慢被它拉著走，
@@ -10000,7 +10242,7 @@ function speakKaraoke(text,accent,rate,groups,estMs,onDone){
     }
     applyKaraoke(groups,p);
   },60);
-  u.onstart=function(){ sawStart=true; clockStart=Date.now(); };
+  u.onstart=function(){ sawStart=true; if(!clockStart) clockStart=Date.now(); };
   u.onboundary=function(e){
     if(!clockStart){ sawStart=true; clockStart=Date.now(); }
     if(typeof e.charIndex==="number"&&spoken.length){
@@ -10008,18 +10250,28 @@ function speakKaraoke(text,accent,rate,groups,estMs,onDone){
       boundaryP=Math.max(boundaryP,Math.min(0.985,e.charIndex/spoken.length));
     }
   };
-  u.onend=function(){ finish(true); };
+  u.onend=function(){
+    /* 有些裝置會提早送 onend（語音還在唸、或才唸不到一半）：
+       這種假結束不收尾，跑字繼續跟估時／boundary 走，才不會跑字不見。
+       真的唸完（時間接近估時）就立刻完成，不讓跑字拖在語音後面。 */
+    const elapsed=clockStart?Date.now()-clockStart:0;
+    if(elapsed<estMs*0.45&&(synth.speaking||synth.pending||elapsed<estMs*0.35)) return;
+    finish(true);
+  };
   u.onerror=function(e){
     const err=e&&e.error;
     if(err==="interrupted"||err==="canceled"||err==="cancelled"){
-      if(karaokeGroups===groups) cancelKaraoke();
+      /* 被下一次播放取代時 karaokeGroups 已換新，不動新的跑字；
+         語音其實還在唸卻收到 interrupted 時也不要把跑字取消掉。 */
+      if(karaokeGroups!==groups) return;
+      if(synth.speaking||synth.pending) return;
+      cancelKaraoke();
       return;
     }
     finish(false);
   };
-  setTimeout(function(){ if(!clockStart) clockStart=Date.now()-200; },700);
   setTimeout(function(){ try{ synth.speak(u); }catch(e){ finish(false); } },60);
-  setTimeout(function(){ finish(false); },Math.max(estMs+6000,estMs*2.2));
+  setTimeout(function(){ finish(false); },Math.max(estMs+8000,estMs*2.4));
 }
 /* 單字發音按鈕的 KTV 亮起（估時推進，配合慢速唸兩次跑兩輪）。
    例句跑字已在上面的發音處理走 speakKaraoke 跟語音同步，這裡不重複處理。 */
@@ -11148,7 +11400,7 @@ function renderQuestion(){
   if(q.type==="choiceEn"){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
-      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
+      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點「KK」按鈕看音節拆解</div>':'<div class="qpos">點「KK」按鈕看音節拆解</div>')
       + '</div>'
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.zh)+'</span></button>';
@@ -11183,7 +11435,7 @@ function renderQuestion(){
       ? '<div class="qzh">聽發音，拼出單字</div><div style="margin:10px 0">'+speakBtn(w.en)+'</div>'
         + '<div class="qpos">中文意思：'+esc(w.zh)+'</div>'
       : '<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
-        + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')+'</div>')
+        + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點「KK」按鈕看音節拆解</div>':'<div class="qpos">點「KK」按鈕看音節拆解</div>')+'</div>')
       + letterBoxes(w)
       + (canFillMissing?'<div class="note" style="margin-top:8px">可只填空格缺少的字母，也可輸入完整單字</div>':"")
       + '<div class="answerrow"><input type="text" id="ansInput" placeholder="'
@@ -11209,7 +11461,7 @@ function renderQuestion(){
     if(listen) setTimeout(function(){ speak(w.en); },250);
   }else if(q.type==="writeZh"){
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
-      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
+      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點「KK」按鈕看音節拆解</div>':'<div class="qpos">點「KK」按鈕看音節拆解</div>')
       + '</div>'
       + '<div class="answerrow"><input type="text" id="ansInput" placeholder="輸入中文意思" autocomplete="off">'
       + '<button class="btn primary" type="button" id="submitAns">送出</button></div><div id="fbSlot"></div>';
@@ -11232,7 +11484,7 @@ function renderQuestion(){
   }else if(q.type==="anagram"){
     const letters=shuffle(w.en.split(""));
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
-      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
+      + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點「KK」按鈕看音節拆解</div>':'<div class="qpos">點「KK」按鈕看音節拆解</div>')
       + '</div>'
       + '<div class="built" id="built"></div>'
       + '<div class="tiles" id="tiles">'+letters.map(function(c,i){
@@ -11268,13 +11520,13 @@ function renderQuestion(){
     });
   }else if(q.type==="flash"){
     /* 卡片用 div（不是 button）：KK 音標和發音本身是按鈕，包在 button 裡會被瀏覽器拆開，
-       變成卡片只剩單字＋KK。點卡片其他地方翻面，點 KK 開教學小視窗，點發音聽發音。 */
+       變成卡片只剩單字＋KK。點卡片其他地方翻面，點 KK 按鈕開教學小視窗，點發音聽發音。 */
     body='<div class="flash" id="flashCard" role="button" tabindex="0" aria-label="字卡：'+esc(w.en)+'，點卡片看中文意思">'
       + emojiHtml(w.en,"qemoji")
       + '<span class="qword" style="margin:0">'+esc(w.en)+'</span>'
       + '<span>'+kkHtml(w)+' '+speakBtn(w.en)+'</span>'
       + (w.pos?'<span class="qpos">詞性：'+esc(w.pos)+'</span>':"")
-      + '<span class="note" id="flashHint">點卡片看中文意思・點 KK 音標看發音教學</span>'
+      + '<span class="note" id="flashHint">點卡片看中文意思・點「KK」按鈕看音節拆解</span>'
       + '<span id="flashBack" class="hidden"><span class="qzh" style="display:block">'+esc(w.zh)+'</span></span>'
       + '</div>'
       + '<div id="flashExample"></div>'
@@ -12422,9 +12674,9 @@ function kkAnalysisHtml(targetWord,heardWord){
   });
   const allOk=ops.every(function(op){ return op.kind==="ok"; });
   let html='<div class="kkanalysis"><div class="kktitle">KK 音標比對：<b>'+esc(targetWord)+'</b> '
-    +'<span class="kkword">'+esc(t.kk)+'</span>'
+    +'<span class="kkword">'+esc(t.kk)+'</span> '+kkOpenBtn(targetWord)
     +(heardWord&&heardWord.toLowerCase()!==targetWord.toLowerCase()
-      ?' → 聽到 <b>'+esc(heardWord)+'</b> <span class="kkword">'+esc(h.kk)+'</span>'
+      ?' → 聽到 <b>'+esc(heardWord)+'</b> <span class="kkword">'+esc(h.kk)+'</span> '+kkOpenBtn(heardWord)
       :heardWord?' → 聽到 <b>'+esc(heardWord)+'</b>':" → 沒有聽到這個字")
     +'</div><div class="kkchips">'+chips+'</div>'
     + kkLegendHtml();
