@@ -8957,7 +8957,32 @@ document.addEventListener("click",function(e){
     saveVoicePref();
     refreshAccentUI();
   }
-  speak(b.getAttribute("data-speak"), undefined, accent||undefined);
+  const text = b.getAttribute("data-speak") || "";
+  /* 例句（KK 音標下面那句、口說範例句）走同步跑字：跑字跟著語音的
+     boundary／結束事件走，不再用固定估時自己跑，唸完跑字就一起完成。 */
+  const wordCount = text.split(/\s+/).filter(Boolean).length;
+  if(wordCount>=2 && !b.closest(".kkpop")){
+    let spans=null, restore=null;
+    const exBox = b.closest(".example");
+    const speakCard = b.closest("#speakCard");
+    const enEl = exBox ? exBox.querySelector(".en")
+      : (speakCard && wordCount>=3 ? speakCard.querySelector(".example .en") : null);
+    if(enEl){
+      const w = wrapKaraokeWords(enEl);
+      spans = w.spans; restore = w.restore;
+    }else if(speakCard){
+      const sent = speakCard.querySelector(".shadowsent");
+      if(sent) spans = Array.from(sent.querySelectorAll(".kword"));
+    }
+    if(spans && spans.length){
+      e._karaokeHandled = true;
+      const rate = settings.slow ? 0.84 : 0.95;
+      const acc = accent==="us"||accent==="gb" ? accent : settings.accent;
+      speakKaraoke(text, acc, rate, [spans], estimateSpeechMs(text,rate,acc), restore);
+      return;
+    }
+  }
+  speak(text, undefined, accent||undefined);
 });
 /* 例句：內建例句直接顯示；「換一句」輪替簡單生活化造句，並顯示例句裡的搭配片語 */
 function firstSense(zh){ return String(zh||"").split(/[；;、]/)[0].replace(/[（(].*?[）)]/g,"").trim(); }
@@ -9374,10 +9399,60 @@ function kkLegendHtml(){
 
 /* ============ KTV 逐音／逐字亮起 ============ */
 let karaokeTimer=null,karaokeGroups=null,karaokeDone=null;
+/* 每台裝置／每個口音的語音速度不同：記住實際唸完時間和估計的比例，
+   之後同口音的例句估時自動校正，跑字才跟得上（只記在這次開啟期間）。 */
+const karaokeVoiceCal={us:{factor:1,samples:0},gb:{factor:1,samples:0}};
+/* 例句估時：依字元數＋音節數估，不要用「每字固定毫秒」——
+   小朋友的例句多是短字，舊估法（每字 540ms）比實際語音慢很多，
+   例句都唸完了跑字還沒跑完。 */
+function estimateSpeechMs(text,rate,accent){
+  const t=spokenText(text);
+  const r=rate||0.84;
+  let syl=0;
+  t.split(/\s+/).filter(Boolean).forEach(function(w){
+    const groups=w.toLowerCase().replace(/[^a-z]/g,"").match(/[aeiouy]+/g);
+    syl+=Math.max(1,groups?groups.length:1);
+  });
+  const charMs=t.length*1000/(14.8*r);
+  const sylMs=syl*1000/(4.55*r);
+  const pauses=(t.match(/[,;:]/g)||[]).length*200/r;
+  const cal=karaokeVoiceCal[accent==="gb"?"gb":"us"];
+  return Math.max(650,((charMs+sylMs)/2+pauses)*cal.factor);
+}
+function learnKaraokeVoice(accent,estMs,actualMs){
+  if(!(estMs>800)||!(actualMs>500)) return;
+  if(actualMs<estMs*0.45||actualMs>estMs*1.8) return; /* 異常值不學 */
+  const cal=karaokeVoiceCal[accent==="gb"?"gb":"us"];
+  const target=actualMs*cal.factor/estMs; /* 相對於未校正估計的實際比例 */
+  cal.factor+=(target-cal.factor)*(cal.samples?0.45:0.7);
+  cal.factor=Math.min(1.45,Math.max(0.62,cal.factor));
+  cal.samples++;
+}
+/* 逐字亮起依字長分配時間（長字亮久一點、短字快一點），
+   和語音 boundary 事件回報的字元位置對齊；音標段／字母則等分。 */
+function karaokeWeight(el){
+  if(el.classList&&el.classList.contains("kword")){
+    const t=(el.textContent||"").trim();
+    let w=Math.max(2,t.replace(/[^A-Za-z0-9']/g,"").length+1);
+    if(/[,;:]$/.test(t)) w+=2.5;
+    if(/[.!?]$/.test(t)) w+=1;
+    return w;
+  }
+  return 1;
+}
 function applyKaraoke(groups,p){
   groups.forEach(function(els){
     if(!els.length) return;
-    const idx=Math.min(els.length-1,Math.floor(p*els.length));
+    const weights=els.map(karaokeWeight);
+    const total=weights.reduce(function(a,w){return a+w;},0);
+    let idx=els.length-1,acc=0;
+    if(p<1){
+      const pos=p*total;
+      for(let i=0;i<els.length;i++){
+        if(pos<acc+weights[i]){ idx=i; break; }
+        acc+=weights[i];
+      }
+    }
     els.forEach(function(el,i){
       el.classList.toggle("playing",p<1&&i===idx);
       el.classList.toggle("played",p>=1||i<idx);
@@ -9406,9 +9481,10 @@ function startKaraokeTimer(groups,durMs,repeat,onDone){
     if(el>=durMs){
       clearInterval(karaokeTimer); karaokeTimer=null;
       applyKaraoke(groups,1);
+      const done=karaokeDone; karaokeDone=null;
       setTimeout(function(){
         if(karaokeGroups===groups){ clearKaraokeClasses(groups); karaokeGroups=null; }
-        if(karaokeDone){ const f=karaokeDone; karaokeDone=null; f(); }
+        if(done) done();
       },650);
       return;
     }
@@ -9416,12 +9492,22 @@ function startKaraokeTimer(groups,durMs,repeat,onDone){
   },60);
 }
 function wrapKaraokeWords(el){
-  const orig=el.innerHTML,text=el.textContent;
-  el.innerHTML=text.split(/(\s+)/).map(function(tok){
+  const text=el.textContent;
+  if(el._karaokeOrig==null) el._karaokeOrig=el.innerHTML;
+  const orig=el._karaokeOrig;
+  const token=(el._karaokeToken||0)+1;
+  el._karaokeToken=token;
+  /* 題目例句開頭的「例句：」不是唸出來的字，不包進跑字，免得整句錯位 */
+  let prefix="",body=text;
+  const m=text.match(/^\s*例句：\s*/);
+  if(m){ prefix=m[0]; body=text.slice(m[0].length); }
+  el.innerHTML=esc(prefix)+body.split(/(\s+)/).map(function(tok){
     return /^\s+$/.test(tok)||!tok?esc(tok):'<span class="kword">'+esc(tok)+'</span>';
   }).join("");
   return {spans:Array.from(el.querySelectorAll(".kword")),
-    restore:function(){ el.innerHTML=orig; }};
+    restore:function(){
+      if(el._karaokeToken===token){ el.innerHTML=orig; el._karaokeOrig=null; }
+    }};
 }
 function wrapKaraokeLetters(el){
   const orig=el.innerHTML,text=el.textContent;
@@ -9431,8 +9517,10 @@ function wrapKaraokeLetters(el){
   return {spans:Array.from(el.querySelectorAll(".kletter")),
     restore:function(){ el.innerHTML=orig; }};
 }
-/* 彈窗內發音：單一 utterance，優先用 boundary 事件推進，沒有才用估時 */
-function speakKaraoke(text,accent,rate,groups,estMs){
+/* 同步跑字發音：單一 utterance。跑字優先跟語音的 boundary 事件
+   （唸到哪個字就亮到哪個字），裝置不回報 boundary 時用校正過的估時，
+   語音一唸完（onend）跑字立刻完成，不會唸完還在自己跑。 */
+function speakKaraoke(text,accent,rate,groups,estMs,onDone){
   cancelKaraoke();
   if(accent==="us"||accent==="gb"){
     settings.accent=accent; saveVoicePref(); refreshAccentUI();
@@ -9440,64 +9528,81 @@ function speakKaraoke(text,accent,rate,groups,estMs){
   const acc=settings.accent==="gb"?"gb":"us";
   if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
     speak(text,false,acc);
-    startKaraokeTimer(groups,estMs,1);
+    startKaraokeTimer(groups,estMs,1,onDone);
     return;
   }
   stopSpeak();
   const synth=window.speechSynthesis;
-  const voice=pickEnVoice(ttsVoices(),acc);
-  if(ttsVoices().length&&!voice){ speak(text,false,acc); startKaraokeTimer(groups,estMs,1); return; }
-  const u=new SpeechSynthesisUtterance(spokenText(text));
+  const voices=ttsVoices();
+  const voice=pickEnVoice(voices,acc);
+  if(voices.length&&!voice){ speak(text,false,acc); startKaraokeTimer(groups,estMs,1,onDone); return; }
+  if(voice&&voices.length&&!hasAccentVoice(voices,acc)){
+    showTtsToast("這台裝置沒有"+(acc==="gb"?"英式":"美式")+"語音，先用裝置現有的英文語音唸。換一台有"+(acc==="gb"?"英式":"美式")+"語音的裝置或瀏覽器，就能聽到"+(acc==="gb"?"英式":"美式")+"發音。","",7000);
+  }
+  const spoken=spokenText(text);
+  const u=new SpeechSynthesisUtterance(spoken);
   u.lang=voice?String(voice.lang||"en").replace(/_/g,"-"):(acc==="gb"?"en-GB":"en-US");
   u.rate=rate; u.pitch=1; u.volume=1;
   if(voice) u.voice=voice;
-  karaokeGroups=groups;
-  let clockStart=0,boundaryP=0,finished=false;
+  karaokeGroups=groups; karaokeDone=onDone||null;
+  const wordTotal=groups[0]?groups[0].length:1;
+  let clockStart=0,boundaryP=0,boundarySeen=false,sawStart=false,finished=false;
   applyKaraoke(groups,0);
-  function finish(){
+  function finish(learn){
     if(finished) return; finished=true;
+    if(karaokeGroups!==groups) return; /* 已被下一次播放取代，不要動新的跑字 */
+    if(learn&&sawStart&&clockStart&&spoken.split(/\s+/).filter(Boolean).length>=4)
+      learnKaraokeVoice(acc,estMs,Date.now()-clockStart);
     if(karaokeTimer){ clearInterval(karaokeTimer); karaokeTimer=null; }
     applyKaraoke(groups,1);
+    const done=karaokeDone; karaokeDone=null;
     setTimeout(function(){
       if(karaokeGroups===groups){ clearKaraokeClasses(groups); karaokeGroups=null; }
+      if(done) done();
     },650);
   }
   karaokeTimer=setInterval(function(){
     if(!clockStart) return;
-    const p=Math.min(0.98,(Date.now()-clockStart)/estMs);
-    applyKaraoke(groups,Math.max(p,boundaryP));
+    /* 估時最多跑到最後一個字就停住等語音結束，不自己先跑完消失 */
+    const pEst=Math.min(0.985,(Date.now()-clockStart)/estMs);
+    let p=pEst;
+    if(boundarySeen&&boundaryP>0){
+      /* 有 boundary 就以實際唸到的位置為準：估時太慢被它拉著走，
+         估時太快也最多超前約一個字，不會跑到語音前面去 */
+      const cap=boundaryP+Math.max(0.09,1.4/Math.max(1,wordTotal));
+      p=Math.max(boundaryP,Math.min(pEst,cap));
+    }
+    applyKaraoke(groups,p);
   },60);
-  u.onstart=function(){ clockStart=Date.now(); };
+  u.onstart=function(){ sawStart=true; clockStart=Date.now(); };
   u.onboundary=function(e){
-    if(!clockStart) clockStart=Date.now();
-    if(typeof e.charIndex==="number"&&text.length)
-      boundaryP=Math.min(0.98,e.charIndex/text.length);
+    if(!clockStart){ sawStart=true; clockStart=Date.now(); }
+    if(typeof e.charIndex==="number"&&spoken.length){
+      boundarySeen=true;
+      boundaryP=Math.max(boundaryP,Math.min(0.985,e.charIndex/spoken.length));
+    }
   };
-  u.onend=finish;
+  u.onend=function(){ finish(true); };
   u.onerror=function(e){
     const err=e&&e.error;
-    if(err==="interrupted"||err==="canceled"||err==="cancelled"){ cancelKaraoke(); return; }
-    finish();
+    if(err==="interrupted"||err==="canceled"||err==="cancelled"){
+      if(karaokeGroups===groups) cancelKaraoke();
+      return;
+    }
+    finish(false);
   };
-  setTimeout(function(){ if(!clockStart) clockStart=Date.now(); },700);
-  setTimeout(function(){ try{ synth.speak(u); }catch(e){ finish(); } },60);
-  setTimeout(finish,estMs+6000);
+  setTimeout(function(){ if(!clockStart) clockStart=Date.now()-200; },700);
+  setTimeout(function(){ try{ synth.speak(u); }catch(e){ finish(false); } },60);
+  setTimeout(function(){ finish(false); },Math.max(estMs+6000,estMs*2.2));
 }
-/* 例句／口說卡的發音按鈕：同步 KTV 亮起（估時推進） */
+/* 單字發音按鈕的 KTV 亮起（估時推進，配合慢速唸兩次跑兩輪）。
+   例句跑字已在上面的發音處理走 speakKaraoke 跟語音同步，這裡不重複處理。 */
 document.addEventListener("click",function(e){
+  if(e._karaokeHandled) return;
   const b=(e.target&&e.target.closest)?e.target.closest("[data-speak]"):null;
   if(!b||b.closest(".kkpop")) return;
   const text=b.getAttribute("data-speak")||"";
   const words=text.split(/\s+/).filter(Boolean);
-  const exBox=b.closest(".example");
-  if(exBox){
-    const enEl=exBox.querySelector(".en");
-    if(enEl){
-      const w=wrapKaraokeWords(enEl);
-      startKaraokeTimer([w.spans],Math.max(900,words.length*(settings.slow?540:470)),1,w.restore);
-    }
-    return;
-  }
   const pairCard=b.closest(".paircard");
   if(pairCard){
     const wordEl=pairCard.querySelector(".pairword");
@@ -9512,13 +9617,7 @@ document.addEventListener("click",function(e){
   }
   const speakCard=b.closest("#speakCard");
   if(speakCard&&typeof speakState!=="undefined"){
-    if(speakState.mode==="shadow"){
-      const sent=speakCard.querySelector(".shadowsent");
-      if(sent){
-        const spans=Array.from(sent.querySelectorAll(".kword"));
-        if(spans.length) startKaraokeTimer([spans],Math.max(900,spans.length*(settings.slow?540:470)),1);
-      }
-    }else if(speakState.mode==="word"&&words.length<=2){
+    if(speakState.mode==="word"&&words.length<=2){
       const q=speakCard.querySelector(".qword");
       if(q){
         const w=wrapKaraokeLetters(q);
@@ -9596,8 +9695,10 @@ function openKkPopup(word){
       const ex=e.target.closest?e.target.closest("[data-kkex]"):null;
       if(ex&&kkPopWord.exEn){
         const spans=Array.from(kkPopEl.querySelectorAll(".kkpop-example .kword"));
-        speakKaraoke(kkPopWord.exEn,ex.getAttribute("data-kkex"),0.84,
-          [spans],Math.max(1000,spans.length*540));
+        const exRate=settings.slow?0.84:0.95;
+        const exAcc=ex.getAttribute("data-kkex");
+        speakKaraoke(kkPopWord.exEn,exAcc,exRate,
+          [spans],estimateSpeechMs(kkPopWord.exEn,exRate,exAcc));
         return;
       }
       const exw=e.target.closest?e.target.closest("[data-kkexword]"):null;
@@ -12472,8 +12573,9 @@ function playShadowBoth(target){
   const a=$("shadowAudio");
   const sent=document.querySelector("#speakCard .shadowsent");
   const spans=sent?Array.from(sent.querySelectorAll(".kword")):[];
-  const words=speakNormWords(target).length||spans.length||1;
-  speakKaraoke(target,settings.accent,0.84,[spans],Math.max(1000,words*540));
+  const shadowRate=settings.slow?0.84:0.95;
+  speakKaraoke(target,settings.accent,shadowRate,[spans],
+    estimateSpeechMs(target,shadowRate,settings.accent));
   if(!a) return;
   const t0=Date.now();
   const timer=setInterval(function(){
