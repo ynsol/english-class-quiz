@@ -522,9 +522,12 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none !impo
 .qzh{font-size:32px;font-size:clamp(26px,6vw,36px);font-weight:800;line-height:1.3;margin:6px 0 2px}
 .qkk{font-size:19px;color:var(--muted)}
 .qpos{font-size:14px;color:var(--muted)}
-.speakbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 15px;border-radius:999px;
-  border:1.5px solid var(--teal);background:var(--teal-soft);color:var(--teal-dark);font-weight:700;font-size:14.5px;vertical-align:middle}
-.speakbtn svg{width:18px;height:18px}
+.speakgroup{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.speakbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 14px;border-radius:999px;
+  border:1.5px solid var(--teal);background:var(--surface);color:var(--teal-dark);font-weight:700;font-size:14.5px;vertical-align:middle;cursor:pointer}
+.speakbtn svg{width:18px;height:18px;flex:none}
+.speakbtn.on{background:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.speakbtn.on{color:#052e29}}
 .speakbtn.slowbtn{background:var(--surface)}
 .options{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
 @media (min-width:700px){.options{grid-template-columns:1fr 1fr}}
@@ -1034,11 +1037,11 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
 
     <div class="card">
       <h2>發音設定</h2>
-      <div class="switchrow"><span>英式發音<small>關閉時用美式發音</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
-      <div class="switchrow"><span>慢速發音<small>跟讀練習時放慢速度</small></span><button class="toggle" id="setSlow" role="switch" aria-checked="false" type="button" aria-label="慢速發音"></button></div>
+      <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美式／英式」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
+      <div class="switchrow"><span>慢速發音<small>預設開啟，單字、例句、遊戲與口說範例都放慢；想聽正常速度可關閉</small></span><button class="toggle" id="setSlow" role="switch" aria-checked="true" type="button" aria-label="慢速發音"></button></div>
       <div class="btnrow" style="margin-top:10px"><button class="btn small" id="testSpeak" type="button">試聽發音</button></div>
       <p class="note" id="ttsStatus" style="margin:10px 0 0"></p>
-      <p class="note" style="margin:6px 0 0">發音只用裝置內建語音（預設美式，可切換英式與慢速），不會把單字或例句送到外部服務。若裝置沒有英文語音，發音會無法使用，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
+      <p class="note" style="margin:6px 0 0">發音只用裝置內建語音，預設慢速；每處發音都有「美式」「英式」兩顆按鈕，點了就用該口音唸並記住選擇，不會把單字或例句送到外部服務。若裝置沒有英式（或美式）語音，會先用裝置現有的英文語音唸並提示；若完全沒有英文語音，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
     </div>
 
     <div class="card">
@@ -7466,7 +7469,19 @@ const REVIEW_DAYS = [1,3,7,14,30];
 const historyLog = [];          // {time,scope,total,correct}
 const speakLog = {count:0,totalScore:0};
 let stats = {total:0, correct:0};
-const settings = {showKk:true, autoSpeak:false, sound:true, volume:70, autoLevel:true, buzz:true, shuffle:true, accent:"us", slow:false, showEmoji:true, showMascot:true, showAnim:true};
+const settings = {showKk:true, autoSpeak:false, sound:true, volume:70, autoLevel:true, buzz:true, shuffle:true, accent:"us", slow:true, showEmoji:true, showMascot:true, showAnim:true};
+/* 發音偏好（口音＋慢速）記在這台裝置，下次打開沿用；沒存過就用預設：美式、慢速。 */
+const VOICE_PREF_KEY = "eq_voice_pref";
+try{
+  const vp = JSON.parse(window.localStorage.getItem(VOICE_PREF_KEY) || "null");
+  if(vp){
+    if(vp.accent==="gb" || vp.accent==="us") settings.accent = vp.accent;
+    if(typeof vp.slow==="boolean") settings.slow = vp.slow;
+  }
+}catch(e){}
+function saveVoicePref(){
+  try{ window.localStorage.setItem(VOICE_PREF_KEY, JSON.stringify({accent:settings.accent, slow:settings.slow})); }catch(e){}
+}
 
 /* ============ 表情圖示 + 兒童遊戲（全部本機、不用外部圖片） ============
    圖示用系統 emoji，程式幾乎不變大；抽象字不配圖。
@@ -8077,7 +8092,7 @@ function renderFishRound(first){
     + miniHead("🎣","聽音釣魚",st.caught/st.targets.length*100,
         "釣到 "+st.caught+" / "+st.targets.length+"・⭐"+game.totalStars,"fishEnd")
     + '<div class="gamecall"><span class="calltext">👂 仔細聽，是哪一條魚？點對就釣起來！</span>'
-    + speakBtn(target.en,"再聽一次")+speakBtn(target.en,"慢速聽",true)+'</div>'
+    + speakBtn(target.en,"再聽一次")+'</div>'
     + '<div class="pond" id="pond"><div class="wave" aria-hidden="true">〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️</div>'
     + fish.map(function(w,i){
         const s=slots[i%slots.length];
@@ -8169,7 +8184,7 @@ function renderRainWord(first){
         "第 "+(st.round+1)+" / "+st.words.length+" 個字・⭐"+game.totalStars,"rainEnd")
     + '<div class="gamecall"><span class="calltext">'+(em?em+" ":"")+esc(firstSense(word.zh))
     + ' 的英文怎麼拼？依序點掉下來的字母！</span>'
-    + speakBtn(word.en,"聽發音")
+    + speakBtn(word.en)
     + '<button class="speakbtn slowbtn" type="button" id="rainHint">💡 提示下一個字母</button></div>'
     + '<div class="rainslots" id="rainSlots">'
     + letters.map(function(_,i){
@@ -8283,7 +8298,7 @@ function renderBingo(first,msgHtml){
     + miniHead("🎯","單字賓果",st.markedCount/9*100,
         "圈了 "+st.markedCount+" / 9 格・⭐"+game.totalStars,"bingoEnd")
     + '<div class="gamecall"><span class="calltext">👂 聽到哪個單字，就點哪一格；連成一線就賓果！</span>'
-    + speakBtn(target.en,"再聽一次")+speakBtn(target.en,"慢速聽",true)+'</div>'
+    + speakBtn(target.en,"再聽一次")+'</div>'
     + '<div class="bingogrid" id="bingoGrid">'
     + st.cells.map(function(w,i){
         const em=emojiFor(w.en);
@@ -8399,8 +8414,10 @@ function downloadFile(name,content,type){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); },4000);
 }
-/* 發音：只用裝置內建語音（預設美式，設定可改英式與慢速），
-   不把單字或例句文字送到任何外部服務。裝置沒有英文語音時顯示原因與替代方法。 */
+/* 發音：只用裝置內建語音，預設慢速；每處發音有美式／英式兩顆按鈕，
+   點了用該口音唸並記住選擇，自動播放也用記住的口音。
+   不把單字或例句文字送到任何外部服務。裝置沒有該口音語音時退回現有英文語音並提示，
+   完全沒有英文語音時顯示原因與替代方法。 */
 let ttsSeq = 0;               // 每次 speak 遞增，讓舊的回呼失效
 let nativeTtsBroken = false;  // 已確認裝置沒有可用的英文語音
 let ttsToastEl = null, ttsToastTimer = null;
@@ -8427,11 +8444,15 @@ function ttsVoices(){
   try{ return ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : []; }
   catch(e){ return []; }
 }
-function pickEnVoice(voices){
-  const want = settings.accent==="gb" ? "en-gb" : "en-us";
-  const norm = function(v){ return String(v.lang||"").toLowerCase().replace(/_/g,"-"); };
-  return voices.find(function(v){ return norm(v).indexOf(want)===0; })
-      || voices.find(function(v){ return norm(v).indexOf("en")===0; })
+function voiceLang(v){ return String(v.lang||"").toLowerCase().replace(/_/g,"-"); }
+function hasAccentVoice(voices,accent){
+  const want = accent==="gb" ? "en-gb" : "en-us";
+  return voices.some(function(v){ return voiceLang(v).indexOf(want)===0; });
+}
+function pickEnVoice(voices,accent){
+  const want = (accent||settings.accent)==="gb" ? "en-gb" : "en-us";
+  return voices.find(function(v){ return voiceLang(v).indexOf(want)===0; })
+      || voices.find(function(v){ return voiceLang(v).indexOf("en")===0; })
       || null;
 }
 function updateTtsStatus(){
@@ -8441,7 +8462,7 @@ function updateTtsStatus(){
     return;
   }
   const voices = ttsVoices();
-  if(pickEnVoice(voices)) el.textContent = "目前發音方式：裝置內建語音。";
+  if(pickEnVoice(voices)) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+(settings.slow?"・慢速":"・正常速度")+"）。";
   else if(voices.length || nativeTtsBroken) el.textContent = "目前發音方式：裝置內建語音（這台裝置沒有可用的英文語音，發音無法使用；請改用手機、平板或電腦的 Chrome／Safari，或先看 KK 音標練習）。";
   else el.textContent = "目前發音方式：裝置內建語音（偵測中）。";
 }
@@ -8465,9 +8486,10 @@ function ttsUnavailable(){
   showTtsToast("這台裝置沒有可用的英文語音，發音無法使用。請改用手機、平板或電腦的 Chrome／Safari 開啟連結，或先看 KK 音標練習。","err",9000);
   return false;
 }
-/* slowOverride=true 時強制慢速（例句旁的「慢速唸例句」），不受全域慢速設定影響；
-   沒傳時照全域設定。extraSlow 讓強制慢速比全域慢速再慢一點，兩顆按鈕聽得出差別。 */
-function speak(text,slowOverride){
+/* 預設慢速（settings.slow 預設 true，設定可關）。
+   slowOverride=true 時再慢一點；accentOverride 是點「美式／英式」按鈕時傳入的口音，
+   沒傳時用記住的口音（自動播放、遊戲聽音都走這條）。 */
+function speak(text,slowOverride,accentOverride){
   text = String(text||"").trim();
   if(!text) return false;
   const extraSlow = slowOverride===true;
@@ -8476,8 +8498,13 @@ function speak(text,slowOverride){
   if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance==="undefined")
     return ttsUnavailable();
   const synth = window.speechSynthesis;
+  const accent = accentOverride==="gb"||accentOverride==="us" ? accentOverride : settings.accent;
   const voices = ttsVoices();
-  const voice = pickEnVoice(voices);
+  const voice = pickEnVoice(voices,accent);
+  /* 點了某口音但裝置沒有該口音語音：退回現有英文語音唸，並友善提示（只在手動點按鈕時提示） */
+  if(accentOverride && voices.length && voice && !hasAccentVoice(voices,accent)){
+    showTtsToast("這台裝置沒有"+(accent==="gb"?"英式":"美式")+"語音，先用裝置現有的英文語音唸。換一台有"+(accent==="gb"?"英式":"美式")+"語音的裝置或瀏覽器，就能聽到"+(accent==="gb"?"英式":"美式")+"發音。","",7000);
+  }
   if(voice) nativeTtsBroken = false;
   /* 有 voice 清單卻沒有英文 voice，或之前已確認裝置語音沒聲音：直接提示，不再嘗試 */
   if((voices.length && !voice) || nativeTtsBroken){
@@ -8496,7 +8523,7 @@ function speak(text,slowOverride){
     const t0 = Date.now();
     try{
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = settings.accent==="gb" ? "en-GB" : "en-US";
+      u.lang = accent==="gb" ? "en-GB" : "en-US";
       u.rate = extraSlow ? 0.58 : (slow ? 0.62 : 0.92);
       if(voice) u.voice = voice;
       u.onstart = function(){ started = true; };
@@ -8635,13 +8662,37 @@ function playFeedbackSound(correct){
 /* 第一次觸碰畫面就先解鎖音訊，避免第一題答完才建立 AudioContext 被瀏覽器擋下 */
 document.addEventListener("pointerdown",function(){ if(settings.sound) ensureAudio(); },{passive:true});
 const SPEAK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
-function speakBtn(en,label,slow){
-  return '<button class="speakbtn'+(slow?" slowbtn":"")+'" type="button" data-speak="'+esc(en)+'"'
-    + (slow?' data-speak-slow="1"':"") + '>'+SPEAK_SVG+(label||"聽發音")+'</button>';
+/* 每處發音兩顆按鈕：美式／英式。點了就用該口音唸（預設慢速）並記住選擇，
+   目前選的口音按鈕會亮起來；label 是動作詞，如「發音」「唸例句」「再聽一次」。 */
+function speakBtn(en,label){
+  const act = label || "發音";
+  const mk = function(accent,name){
+    const on = settings.accent===accent;
+    return '<button class="speakbtn'+(on?" on":"")+'" type="button" data-speak="'+esc(en)+'" data-accent="'+accent+'"'
+      + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+name+act+'：'+esc(en)+'">'+SPEAK_SVG+name+act+'</button>';
+  };
+  return '<span class="speakgroup" role="group" aria-label="選擇口音聽發音">'+mk("us","美式")+mk("gb","英式")+'</span>';
+}
+function refreshAccentUI(){
+  document.querySelectorAll("[data-speak][data-accent]").forEach(function(b){
+    const on = b.getAttribute("data-accent")===settings.accent;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  const t = $("setAccent");
+  if(t) t.setAttribute("aria-checked",settings.accent==="gb"?"true":"false");
+  updateTtsStatus();
 }
 document.addEventListener("click",function(e){
   const b = (e.target && e.target.closest) ? e.target.closest("[data-speak]") : null;
-  if(b) speak(b.getAttribute("data-speak"), b.hasAttribute("data-speak-slow") ? true : undefined);
+  if(!b) return;
+  const accent = b.getAttribute("data-accent");
+  if(accent==="us" || accent==="gb"){
+    settings.accent = accent;
+    saveVoicePref();
+    refreshAccentUI();
+  }
+  speak(b.getAttribute("data-speak"), undefined, accent||undefined);
 });
 /* 例句：內建例句直接顯示；「換一句」輪替簡單生活化造句，並顯示例句裡的搭配片語 */
 function firstSense(zh){ return String(zh||"").split(/[；;、]/)[0].replace(/[（(].*?[）)]/g,"").trim(); }
@@ -8706,7 +8757,6 @@ function exampleInner(word,idx,swap){
     + (v.zh?'<div class="zh">'+esc(v.zh)+'</div>':"")
     + '<div class="exrow"><span class="colloc">搭配：<b>'+esc(colloc)+'</b></span>'
     + speakBtn(v.en,"唸例句")
-    + speakBtn(v.en,"慢速唸例句",true)
     + (swap===false?"":'<button class="exbtn" type="button" data-ex-swap>換一句</button>')
     + '</div>';
 }
@@ -8961,8 +9011,8 @@ $("setVolume").addEventListener("input",function(){
 $("setVolume").addEventListener("change",function(){ playFeedbackSound(true); });
 bindToggle("setBuzz",function(){return settings.buzz;},function(v){settings.buzz=v;});
 bindToggle("setShuffle",function(){return settings.shuffle;},function(v){settings.shuffle=v;});
-bindToggle("setAccent",function(){return settings.accent==="gb";},function(v){settings.accent=v?"gb":"us";});
-bindToggle("setSlow",function(){return settings.slow;},function(v){settings.slow=v;});
+bindToggle("setAccent",function(){return settings.accent==="gb";},function(v){settings.accent=v?"gb":"us";saveVoicePref();refreshAccentUI();});
+bindToggle("setSlow",function(){return settings.slow;},function(v){settings.slow=v;saveVoicePref();updateTtsStatus();});
 $("testBuzz").addEventListener("click",function(){
   const was=settings.buzz; settings.buzz=true;
   const ok=buzz([120,60,120]); settings.buzz=was;
@@ -9464,7 +9514,7 @@ function renderQuestion(){
     bindEnd(); bindOptions(q,opts,function(o){return o.en;});
   }else if(q.type==="listenChoice"){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
-    body='<div class="qzh">聽發音，選出正確的單字</div><div style="margin:10px 0">'+speakBtn(w.en,"播放發音")+'</div>'
+    body='<div class="qzh">聽發音，選出正確的單字</div><div style="margin:10px 0">'+speakBtn(w.en)+'</div>'
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.en)
             + (settings.showKk&&o.kk?'<small>'+esc(o.kk)+'</small>':"")+'</span></button>';
@@ -9476,7 +9526,7 @@ function renderQuestion(){
     const listen=q.type==="listenSpell";
     const canFillMissing=quizCfg.hint!=="none"&&!!hintMissingLetters(w);
     body=(listen
-      ? '<div class="qzh">聽發音，拼出單字</div><div style="margin:10px 0">'+speakBtn(w.en,"播放發音")+'</div>'
+      ? '<div class="qzh">聽發音，拼出單字</div><div style="margin:10px 0">'+speakBtn(w.en)+'</div>'
         + '<div class="qpos">中文意思：'+esc(w.zh)+'</div>'
       : '<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div></div>')
       + letterBoxes(w)
@@ -10577,11 +10627,11 @@ function speakingHint(target,heard,score){
       if(speakConsonants(w)&&speakConsonants(w)===speakConsonants(best)){
         if(w==="eight"||/eigh/.test(w))
           return "差在母音：目標「"+w+"」的 eigh- 是長母音 /eɪ/（像「欸」拉長），聽起來像「"+best+"」。把母音唸長一點、嘴巴張開一點再試。";
-        return "差在母音：目標是「"+w+"」，聽到「"+best+"」，子音對了，母音再唸清楚、拉長一點。先按「慢速聽正確發音」跟著唸。";
+        return "差在母音：目標是「"+w+"」，聽到「"+best+"」，子音對了，母音再唸清楚、拉長一點。先按「正確發音」跟著唸（預設慢速）。";
       }
-      return "目標是「"+w+"」，聽到比較像「"+best+"」。先慢速聽一次正確發音，再跟著唸。";
+      return "目標是「"+w+"」，聽到比較像「"+best+"」。先聽一次正確發音（預設慢速），再跟著唸。";
     }
-    return "沒有聽到「"+w+"」。先慢速聽一次正確發音，把手機拿近一點大聲唸。";
+    return "沒有聽到「"+w+"」。先聽一次正確發音（預設慢速），把手機拿近一點大聲唸。";
   }
   return "";
 }
@@ -10921,7 +10971,7 @@ function scoreHtml(score,heard,target,self,alts){
   }
   html+='<div class="selfrow">'
     + '<button class="btn small primary" type="button" data-action="retry">再唸一次</button>'
-    + speakBtn(target,"慢速聽正確發音",true)
+    + speakBtn(target,"正確發音")
     + '<button class="btn small" type="button" data-action="record">錄音聽自己唸</button>'
     + (score<55&&!self?'<button class="btn small" type="button" data-action="mictest">測試麥克風音量</button>':"")
     + '<button class="btn small" type="button" data-action="next">下一個字</button></div>';
@@ -10977,7 +11027,7 @@ function renderSpeakCard(resultHtml){
     + '<div>'+kkHtml(w)+' <span class="qpos">'+esc(w.zh)+'</span></div>'
     + (speakState.mode==="sentence"&&w.exEn?highlightExample(w,{swap:false}):"")
     + '<div class="btnrow" style="justify-content:center;margin:14px 0">'
-    + speakBtn(target,"先聽發音")+speakBtn(target,"慢速聽",true)
+    + speakBtn(target)
     + '<button class="btn small" type="button" id="speakNext">換一個字</button></div>'
     + '<button class="micbtn" type="button" id="micBtn">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg>'
@@ -11350,7 +11400,7 @@ function fbScoreHtml(score,heard,self,alts){
   }
   html+='<div class="selfrow" style="justify-content:flex-start">'
     + '<button class="btn small primary" type="button" data-fbaction="retry">再唸一次</button>'
-    + speakBtn(fbSpeak.target,"慢速聽正確發音",true)
+    + speakBtn(fbSpeak.target,"正確發音")
     + '<button class="btn small" type="button" data-fbaction="record">錄音聽自己唸</button>'
     + (score<55&&!self?'<button class="btn small" type="button" data-fbaction="mictest">測試麥克風音量</button>':"")
     + '</div>';
