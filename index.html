@@ -681,7 +681,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
       </div>
       <div class="msg" id="loginMsg" style="text-align:left"></div>
       <button class="btn primary big" id="loginBtn" type="button">登入開始學習</button>
-      <p class="gatefoot">成績、星星和排名會記在你的帳號裡。老師完成雲端設定後，換裝置登入同一個暱稱＋PIN 就能接著學；本機試用模式的紀錄只在這台裝置。PIN 碼不要告訴別人，老師也看不到你的 PIN。</p>
+      <p class="gatefoot">成績、星星和排名會記在你的帳號裡，並同步到老師雲端；換裝置登入同一個暱稱＋PIN 就能接著學。PIN 碼不要告訴別人，老師也看不到你的 PIN。</p>
     </div>
     <p class="gatefoot" style="text-align:center">
       <button type="button" id="gateTeacherBtn">老師／管理者入口（後台與雲端設定）</button>
@@ -763,7 +763,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
           <div id="reviewBox"></div>
           <h3>學習紀錄</h3>
           <div id="historyBox"></div>
-          <p class="note">班級版會把你的測驗狀況、星星、連續天數與逐筆使用紀錄記在帳號裡；老師設定雲端後會同步到老師的 Google 雲端硬碟試算表，未設定時先存在這台裝置（本機試用模式）。測驗做到一半的進度也存在這台裝置，關掉重開可以接著做。</p>
+          <p class="note">班級版會把你的測驗狀況、星星、連續天數與逐筆使用紀錄記在帳號裡，並同步到老師的 Google 雲端硬碟試算表。測驗做到一半的進度也存在這台裝置，關掉重開可以接著做。</p>
           <h3>內建字庫</h3>
           <ul class="tight" id="bankOverview"></ul>
           <p class="note">國小 12 主題、國中基本＋進階＋主題分類、高中 Level 1–6，全部附中文、KK 音標、發音與例句。點「自訂勾選」可以混搭不同學段與主題。</p>
@@ -882,8 +882,8 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
       <h2>班級版的資料放在哪裡？</h2>
       <ul class="tight">
         <li><b>學生帳號</b>：用暱稱＋4 位 PIN 登入，第一次使用自動建立帳號。PIN 只以雜湊儲存，老師也看不到 PIN。排名只顯示暱稱，不用真名。</li>
-        <li><b>老師雲端</b>：老師在「老師」頁完成部署設定後，登入、開始測驗、每題作答、測驗完成、口說、配對遊戲、闖關、星星貼紙、每日任務、加入／匯入單字等所有使用行為，都會逐筆同步到老師 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。管理者登入後台可依日期／學生查看每日學習狀況與逐筆紀錄。</li>
-        <li><b>本機試用模式</b>：尚未設定老師雲端時，帳號與紀錄只存在這台裝置，畫面會明確標示。離線或同步失敗時紀錄先存在本機佇列，連線恢復自動補傳，不會遺失。</li>
+        <li><b>老師雲端</b>：後端網址已寫在程式裡，任何裝置第一次開啟就是雲端模式，不用逐台設定。登入、開始測驗、每題作答、測驗完成、口說、配對遊戲、闖關、星星貼紙、每日任務、加入／匯入單字等所有使用行為，都會逐筆同步到老師 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。管理者登入後台可依日期／學生查看每日學習狀況與逐筆紀錄。</li>
+        <li><b>離線備援</b>：離線或同步失敗時紀錄先存在這台裝置的佇列，連線恢復自動補傳，不會遺失。老師也可在「老師」頁改用其他後端，或清除網址暫時回本機模式。</li>
         <li><b>沒壓力設計</b>：吉祥物小狐狸全程陪伴鼓勵，答錯不扣分、不用紅叉，只會說「再試一次，你快答對了」；沒有生命值、沒有倒數計時，每日小任務自由選擇，完成任何練習都有慶祝動畫。</li>
         <li><b>內建字庫</b>（國小、國中、高中單字＋中文＋KK 音標＋例句）直接寫在這個網頁裡。發音只用裝置內建語音；匯入課本單字用手機相簿「複製照片文字」貼上即可，照片不會被上傳。</li>
         <li>手機、平板、電腦都能用，版面會自動調整。iPhone／iPad 的測驗、字庫、發音、匯入、Word 下載都正常；網頁震動與口說辨識是蘋果系統限制，可能無法使用。</li>
@@ -10865,13 +10865,15 @@ function loadData(){
    - 暱稱 + 4 位 PIN 登入，首次自動建立帳號（PIN 只存雜湊）
    - 所有使用行為逐筆記錄，同步到老師 Google Apps Script +
      試算表（資料在老師雲端硬碟）；離線先存本機佇列，連線恢復自動補傳
-   - 未設定後端時為本機模式（明確標示），可先試用
+   - 預設後端網址寫在程式裡，任何裝置開啟即雲端模式；
+     老師可在「老師」頁改用其他後端，或清除網址回本機模式
    - 排名只顯示暱稱；正面鼓勵、不強調墊底
    ============================================================ */
 (function(){
 var LS_BACKEND="eqClassBackendV1", LS_SESSION="eqClassSessionV1",
     LS_QUEUE="eqClassQueueV1", LS_DB="eqClassDbV1", LS_CACHE="eqClassCacheV1";
-var DEFAULT_BACKEND_URL=""; /* 老師部署後也可把網址填在這裡，學生就不用逐台設定 */
+var DEFAULT_BACKEND_URL="https://script.google.com/macros/s/AKfycbyaQLaLUsQkYioY1bjepDWEedYy5qRS42h-0bLlO9fGRY24pLW_Ob-f3b1wSsInrstSlg/exec"; /* 預設後端：任何裝置第一次開啟即雲端模式，不需逐台貼網址 */
+var BACKEND_LOCAL="__local__"; /* 老師在老師頁清除網址時存入此值，明確切回本機模式（不被預設值蓋回） */
 var cUser=null;            /* {nickname, token, pinHash, salt, offline} */
 var cProfile=null;         /* 目前帳號彙總（見 cBlankProfile） */
 var cToday=null;           /* 今日彙總 */
@@ -10907,9 +10909,19 @@ function cNormalizeBackendUrl(raw){
   if(m) return m[0];
   return u.replace(/[\s"'<>]+/g,"").replace(/[?#].*$/,"").replace(/\/+$/,"");
 }
+function cStoredBackend(){ return cLoad(LS_BACKEND,null); }
 function cBackendUrl(){
-  var u=cLoad(LS_BACKEND,"")||DEFAULT_BACKEND_URL;
-  return cNormalizeBackendUrl(u);
+  var stored=cStoredBackend();
+  if(stored===BACKEND_LOCAL) return ""; /* 老師已清除：本機模式 */
+  return cNormalizeBackendUrl(stored||DEFAULT_BACKEND_URL);
+}
+function cIsDefaultBackend(){
+  var stored=cStoredBackend();
+  return !stored||cNormalizeBackendUrl(stored)===DEFAULT_BACKEND_URL;
+}
+function cSaveBackendUrl(url){
+  /* 存成預設網址時直接移除覆寫，之後仍以程式內預設為準 */
+  cStore(LS_BACKEND,url===DEFAULT_BACKEND_URL?null:url);
 }
 /* 回傳網址問題說明；空字串代表格式正確 */
 function cBackendUrlProblem(url){
@@ -10969,7 +10981,7 @@ function cHashFallback(text){
 }
 function cSalt(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
 
-/* ---------- 本機模式資料庫（未設定後端時） ---------- */
+/* ---------- 本機模式資料庫（老師清除後端網址時） ---------- */
 function cDb(){
   var db=cLoad(LS_DB,null);
   if(!db||typeof db!=="object") db={accounts:{},adminHash:"",adminSalt:""};
@@ -11292,7 +11304,7 @@ function cModeBadgeHtml(){
   if(cMode()==="cloud"){
     return '<span class="modebadge online">☁️ 已連線老師雲端，紀錄會存到老師的 Google 雲端硬碟</span>';
   }
-  return '<span class="modebadge">📱 本機試用模式：紀錄只存在這台裝置，老師設定雲端後即可同步</span>';
+  return '<span class="modebadge">📱 本機模式：紀錄只存在這台裝置（老師已清除後端網址，可在老師頁恢復預設後端）</span>';
 }
 function cShowGate(){
   c$("gateMode").innerHTML=cModeBadgeHtml();
@@ -11558,7 +11570,7 @@ function cRenderHome(){
   box.innerHTML='<div class="classhome">'
     +'<div class="ch-top"><div class="avatar" aria-hidden="true">'+cEsc(cUser.nickname.slice(0,1))+'</div>'
     +'<div><div class="ch-name">嗨，'+cEsc(cUser.nickname)+'！🦊</div>'
-    +'<div class="ch-sub">'+(cMode()==="cloud"?"☁️ 老師雲端帳號":"📱 本機試用帳號")
+    +'<div class="ch-sub">'+(cMode()==="cloud"?"☁️ 老師雲端帳號":"📱 本機帳號")
     +'・連續學習 '+displayStreak()+' 天・貼紙 '+game.stickers.length+' 張</div></div>'
     +'<div class="ch-actions"><button class="btn small" type="button" id="homeRankBtn2">🏆 排名</button>'
     +'<button class="btn small" type="button" id="homeLogoutBtn">登出／換帳號</button></div></div>'
@@ -11701,7 +11713,7 @@ function cRenderRank(errorMsg){
       +'<div class="rscore">'+m.main+'<small>'+m.sub+'</small></div></div>';
   }).join("");
   html+='<p class="note" style="margin-top:14px">排名只顯示暱稱。'
-    +(cMode()==="local"?"目前是本機試用模式，排名只包含這台裝置上的帳號；老師設定雲端後，全班都會在同一個榜上。"
+    +(cMode()==="local"?"目前是本機模式（老師已清除後端網址），排名只包含這台裝置上的帳號；在「老師」頁恢復預設後端後，全班都會在同一個榜上。"
       :"星星來自答對題目、配對遊戲與闖關，每個人進步的速度不一樣，跟昨天的自己比最重要 🦊")
     +'</p>';
   body.innerHTML=html;
@@ -11745,15 +11757,22 @@ function cDailyFor(data,nickname,date){
 function cRenderTeacher(){
   var box=c$("teacherBody");
   if(!box) return;
+  var backendStatus=cMode()==="local"
+    ?"目前是本機模式（這台裝置已清除後端網址）。按「恢復預設後端」即可切回程式內建的雲端後端。"
+    :(cIsDefaultBackend()
+      ?"目前使用程式內建的預設後端，學生裝置第一次開啟就是雲端模式，不需要在老師頁逐台貼網址。"
+      :"目前使用這台裝置儲存的其他後端網址（不是程式內建預設值）。");
   var setupHtml='<div class="card"><h2>☁️ 老師雲端設定（資料存在你的 Google 雲端硬碟）</h2>'
-    +'<p class="sub">班級版用 Google Apps Script＋試算表當後端：學生暱稱＋PIN 登入、成績、星星、排名與逐筆使用紀錄都會存進你雲端硬碟的試算表「英文測驗班級版資料庫」，你隨時打開試算表也看得到。未設定前是本機試用模式，紀錄只在這台裝置。</p>'
+    +'<p class="sub">班級版用 Google Apps Script＋試算表當後端，預設後端網址已寫在程式裡：學生暱稱＋PIN 登入、成績、星星、排名與逐筆使用紀錄都會存進你雲端硬碟的試算表「英文測驗班級版資料庫」，你隨時打開試算表也看得到。如需改用其他後端，可在下方修改網址；清除網址則暫時回本機模式。</p>'
     +'<div style="margin-bottom:12px">'+cModeBadgeHtml()+'</div>'
+    +'<p class="note" style="margin-bottom:12px">'+backendStatus+'</p>'
     +'<label class="f" for="backendUrl">Apps Script Web App 網址（部署後取得）</label>'
     +'<input type="text" id="backendUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+cEsc(cBackendUrl())+'" autocomplete="off">'
     +'<div class="btnrow" style="margin-top:11px">'
     +'<button class="btn primary" type="button" id="saveBackendBtn">儲存並測試連線</button>'
     +'<a class="btn" id="openBackendBtn" target="_blank" rel="noopener" href="'+cEsc(cBackendUrl()||"#")+'">在新分頁開啟後端網址檢查</a>'
     +(cBackendUrl()?'<button class="btn" type="button" id="clearBackendBtn">清除網址（回本機模式）</button>':"")
+    +(!cIsDefaultBackend()?'<button class="btn" type="button" id="restoreBackendBtn">恢復預設後端</button>':"")
     +'<button class="btn hidden" type="button" id="forceSaveBackendBtn">測試未通過，仍儲存此網址</button>'
     +'</div><div class="msg" id="backendMsg"></div>'
     +'<div class="checklist"><strong>連不上後端（Failed to fetch）檢查清單</strong><ul>'
@@ -11770,8 +11789,8 @@ function cRenderTeacher(){
     +'<li>把下方後端程式整份複製，貼上取代專案原有內容。</li>'
     +'<li>把程式最上方的 <code>ADMIN_PASSWORD</code> 改成你的管理者密碼（至少 8 碼）。這就是老師後台密碼，不要告訴學生。</li>'
     +'<li>按右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」；執行身分選「我」，誰可以存取選「任何人（所有人）」（不要選「只有我自己」），按部署並完成授權。</li>'
-    +'<li>複製「網頁應用程式」網址（<code>script.google.com/macros/s/…/exec</code>，結尾 /exec 不是 /dev），貼到上方欄位按「儲存並測試連線」；測試通過才會儲存，沒通過會顯示每一步卡在哪裡。</li>'
-    +'<li>每台學生裝置都要由老師填一次同一個網址（只填一次，之後會記住）。為了安全，程式不會從連結參數自動接受後端網址。</li>'
+    +'<li>只有要改用其他後端時才需要這步：複製新的「網頁應用程式」網址（<code>script.google.com/macros/s/…/exec</code>，結尾 /exec 不是 /dev），貼到上方欄位按「儲存並測試連線」；測試通過才會儲存，沒通過會顯示每一步卡在哪裡。</li>'
+    +'<li>學生裝置不用逐台填網址：預設後端已寫在程式裡，開啟連結就是雲端模式。只有在老師頁改過網址的裝置會改用新網址；清除網址回本機模式，按「恢復預設後端」可切回。為了安全，程式不會從連結參數自動接受後端網址。</li>'
     +'<li>第一次有學生登入時，你的雲端硬碟會自動出現試算表「英文測驗班級版資料庫」（學生／每日紀錄／測驗紀錄／使用紀錄四張表）。</li>'
     +'<li>之後若修改後端程式，要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效，網址不變。</li>'
     +'</ol>'
@@ -11787,7 +11806,7 @@ function cRenderTeacher(){
   if(!cAdmin){
     var localHint=cMode()==="local"
       ? (cDb().adminHash?"輸入本機管理者密碼查看這台裝置的學生紀錄。"
-        :"本機模式第一次使用：設定一組本機管理者密碼（只存在這台裝置）。設定雲端後，改用 Apps Script 裡的管理者密碼。")
+        :"本機模式第一次使用：設定一組本機管理者密碼（只存在這台裝置）。恢復預設後端或改用其他雲端後，改用 Apps Script 裡的管理者密碼。")
       : "輸入 Apps Script 程式裡設定的管理者密碼，查看全班每日學習狀況與逐筆使用紀錄。";
     adminHtml='<div class="card"><h2>👩‍🏫 管理者登入</h2><p class="sub">'+localHint+'</p>'
       +'<label class="f" for="adminPw">管理者密碼</label>'
@@ -11828,7 +11847,7 @@ function cBindTeacherSetup(){
   var force=c$("forceSaveBackendBtn");
   if(force) force.addEventListener("click",function(){
     var url=cNormalizeBackendUrl(input.value);
-    cStore(LS_BACKEND,url);
+    cSaveBackendUrl(url); cAdmin=null;
     cRenderTeacher(); cRenderHome();
     var msg=c$("backendMsg");
     if(msg){ msg.className="msg info"; msg.textContent="已儲存網址（未通過連線測試）。學生登入前請先照檢查清單確認部署設定，否則會連不上。"; }
@@ -11838,8 +11857,10 @@ function cBindTeacherSetup(){
     var msg=c$("backendMsg");
     if(force) force.classList.add("hidden");
     if(!url){
-      cStore(LS_BACKEND,"");
+      cStore(LS_BACKEND,BACKEND_LOCAL); cAdmin=null;
       cRenderTeacher(); cRenderHome();
+      var clearedMsg=c$("backendMsg");
+      if(clearedMsg){ clearedMsg.className="msg info"; clearedMsg.textContent="已清除後端網址，這台裝置回到本機模式。按「恢復預設後端」可切回雲端。"; }
       return;
     }
     input.value=url; syncOpenBtn();
@@ -11850,7 +11871,7 @@ function cBindTeacherSetup(){
         return "<li>"+(st.ok?"✅ ":"❌ ")+cEsc(st.label)+"："+cEsc(st.detail)+"</li>";
       }).join("")+"</ul>";
       if(res.ok){
-        cStore(LS_BACKEND,res.url);
+        cSaveBackendUrl(res.url); cAdmin=null;
         msg.className="msg ok";
         msg.innerHTML="<strong>連線成功，已儲存！</strong>之後學生登入與所有使用紀錄都會存到你的 Google 雲端硬碟試算表。請讓學生重新登入一次。"+diag;
         cSyncState="ok"; cSyncMsg="已連線老師雲端";
@@ -11866,8 +11887,17 @@ function cBindTeacherSetup(){
   });
   var clear=c$("clearBackendBtn");
   if(clear) clear.addEventListener("click",function(){
-    cStore(LS_BACKEND,""); cAdmin=null;
+    cStore(LS_BACKEND,BACKEND_LOCAL); cAdmin=null;
     cRenderTeacher(); cRenderHome();
+    var msg=c$("backendMsg");
+    if(msg){ msg.className="msg info"; msg.textContent="已清除後端網址，這台裝置回到本機模式。按「恢復預設後端」可切回雲端。"; }
+  });
+  var restore=c$("restoreBackendBtn");
+  if(restore) restore.addEventListener("click",function(){
+    cStore(LS_BACKEND,null); cAdmin=null;
+    cRenderTeacher(); cRenderHome();
+    var msg=c$("backendMsg");
+    if(msg){ msg.className="msg ok"; msg.textContent="已恢復預設後端，這台裝置回到雲端模式。請讓學生重新登入一次。"; }
   });
   var copy=c$("copyBackendBtn");
   if(copy) copy.addEventListener("click",function(){
@@ -11959,7 +11989,7 @@ function cTeacherDashboardHtml(){
   var html='<div class="card"><h2>👩‍🏫 老師後台</h2>'
     +'<p class="sub">'+(cMode()==="cloud"
       ?"資料來自你 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。"
-      :"本機試用模式：只看得到這台裝置上的帳號。設定上方雲端後，全班紀錄都會進你的試算表。")
+      :"本機模式：只看得到這台裝置上的帳號。在上方恢復預設後端後，全班紀錄都會進你的試算表。")
     +'</p>'
     +'<div class="toolbar2"><div class="grow"><label class="f" for="adminDate">查看日期</label>'
     +'<input type="date" id="adminDate" value="'+date+'"></div>'
@@ -12335,7 +12365,7 @@ endToSetup=function(){
 
 /* ---------- 初始化 ---------- */
 function cInit(){
-  /* 後端網址只能由老師在「老師」頁手動填入，避免連結參數把資料導向不明端點 */
+  /* 預設後端寫在程式裡；老師可在「老師」頁改用其他網址或清除回本機。不接受連結參數，避免資料被導向不明端點 */
   c$("loginBtn").addEventListener("click",cDoLogin);
   ["loginNick","loginPin","loginPin2"].forEach(function(id){
     c$(id).addEventListener("keydown",function(e){ if(e.key==="Enter") cDoLogin(); });
