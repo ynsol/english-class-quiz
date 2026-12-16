@@ -644,6 +644,164 @@ ul.tight li{margin:4px 0}
 .fbspeak .volwrap{margin-left:0}
 .fbspeak .volhint{margin-left:0}
 .selfrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+/* ===== 口說優化：逐字三色 / KK 逐音 / 最小對比 / 跟讀 / 流暢度 / KK 教學彈窗 ===== */
+.kkbtn{background:none;border:0;border-bottom:2px dotted var(--teal);color:inherit;font:inherit;
+  padding:2px 5px;min-height:38px;cursor:pointer;border-radius:7px}
+.kkbtn:hover,.kkbtn:focus-visible{background:var(--teal-soft);outline:none}
+.wpill{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;margin:2px 1px;border-radius:999px;
+  border:1.5px solid var(--line);font-weight:800;font-size:16px;background:var(--surface)}
+.wpill small{font-size:12px;font-weight:800}
+.wpill.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.wpill.near{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+.wpill.miss{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.wpill.wait{color:var(--muted);border-style:dashed}
+.livepills{margin-top:5px}
+.kkanalysis{text-align:left;max-width:600px;margin:12px auto 0;border:1px solid var(--line);
+  border-radius:12px;padding:11px 13px;background:var(--surface)}
+.fbspeak .kkanalysis{margin-left:0}
+.kktitle{font-weight:800;font-size:15px}
+.kktitle .kkword{color:var(--muted);font-weight:700}
+.kkchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kkchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:40px;
+  min-height:44px;padding:4px 8px 7px;border-radius:10px;border:1.5px solid var(--line);
+  font-size:19px;font-weight:800;background:var(--surface);line-height:1.15}
+.kkchip small{font-size:12.5px;font-weight:800}
+.kkchip.ok{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.kkchip.near{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+.kkchip.miss{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.kkchip.extra{background:var(--surface2);color:var(--muted);border-style:dashed}
+.kkchip.hl{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+/* 音標分類：母音紅線、子音藍線、雙母音綠線（底線在 KTV 亮起時也保留） */
+.ph-v{box-shadow:inset 0 -4px 0 #d64541}
+.ph-c{box-shadow:inset 0 -4px 0 #2e86c1}
+.ph-d{box-shadow:inset 0 -4px 0 #229954}
+.kkteach-chip.ph-v{color:#b03a2e}
+.kkteach-chip.ph-c{color:#1f618d}
+.kkteach-chip.ph-d{color:#1e8449}
+@media (prefers-color-scheme:dark){
+  .kkteach-chip.ph-v{color:#ff9d93}
+  .kkteach-chip.ph-c{color:#85c1e9}
+  .kkteach-chip.ph-d{color:#82e0aa}
+}
+.kklegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.kklegend .sw{display:inline-block;width:22px;height:0;border-bottom:4px solid #d64541;border-radius:2px;
+  vertical-align:middle;margin-right:5px}
+.kklegend .sw.c{border-color:#2e86c1}
+.kklegend .sw.d{border-color:#229954}
+.kkissues{margin:9px 0 0;padding-left:20px;font-size:14.5px;line-height:1.6}
+.kkissues li{margin:4px 0}
+.kkok{margin-top:8px;color:var(--good);font-weight:800}
+.fluency{display:inline-flex;align-items:center;gap:7px;max-width:600px;margin-top:11px;padding:7px 13px;
+  border-radius:999px;border:1.5px solid var(--line);font-size:14.5px;font-weight:700;text-align:left}
+.fluency .fdot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--muted)}
+.fluency.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.fluency.good .fdot{background:var(--good)}
+.fluency.warn{background:var(--amber-soft);border-color:var(--amber);color:var(--amber-ink)}
+.fluency.warn .fdot{background:var(--amber)}
+.fluency.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.fluency.bad .fdot{background:var(--bad)}
+.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:14px auto 0}
+.paircard{border:2px solid var(--line);border-radius:16px;padding:14px 10px 12px;background:var(--surface);min-width:0}
+.paircard.target{border-color:var(--teal);background:var(--teal-soft)}
+.pairword{font-size:clamp(25px,6vw,36px);font-weight:800;line-height:1.15;word-break:break-word}
+.paircard .pairzh{color:var(--muted);font-size:14.5px;margin-top:2px}
+.paircard .kkchips{justify-content:center}
+.paircard .speakgroup{justify-content:center;margin-top:10px}
+.paircard .speakbtn{min-height:40px;padding:6px 11px;font-size:14px}
+.paircard .pairpick{margin-top:9px}
+.pairprompt{font-size:19px;font-weight:800;margin-top:16px}
+.pairprompt b{color:var(--teal-dark);font-size:23px}
+.contrasttag{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--amber-soft);
+  color:var(--amber-ink);font-weight:800;font-size:14px}
+.shadowsteps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:13px 0 4px}
+.shadowstep{display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 7px;border:1.5px solid var(--line);
+  border-radius:999px;font-weight:700;font-size:14.5px;background:var(--surface)}
+.shadowstep b{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;
+  background:var(--teal);color:#fff;font-size:13px}
+.shadowsent{font-size:clamp(21px,5.4vw,29px);font-weight:800;line-height:1.45;max-width:640px;margin:10px auto 0}
+.kword{border-radius:7px;padding:1px 3px;transition:background .15s,color .15s}
+.kword.playing,.kletter.playing{background:var(--amber);color:#3d2a05}
+.kword.played,.kletter.played{color:var(--teal-dark)}
+.kletter{border-radius:5px;transition:background .12s,color .12s}
+.shadowcompare{max-width:600px;margin:12px auto 0;border:1px solid var(--line);border-radius:14px;
+  padding:13px;background:var(--surface);text-align:center}
+.shadowcompare .shadowtitle{font-weight:800;font-size:16.5px}
+.kkpop-overlay{position:fixed;inset:0;z-index:120;background:rgba(10,35,32,.55);display:flex;
+  align-items:center;justify-content:center;padding:16px}
+.kkpop{background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:var(--shadow);
+  width:100%;max-width:580px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px 18px 20px;
+  padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.kkpop-head{display:flex;align-items:flex-start;gap:10px}
+.kkpop-word{font-size:clamp(30px,8vw,42px);font-weight:800;line-height:1.15;word-break:break-word}
+.kkpop-kk{color:var(--muted);font-size:19px;font-weight:700;margin-top:1px}
+.kkpop-zh{font-size:16.5px;margin-top:3px}
+.kkpop-pos{color:var(--muted);font-size:13.5px}
+.kkpop-close{margin-left:auto;flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--surface);font-size:21px;font-weight:800;line-height:1}
+.kkpop-sec{font-weight:800;margin:16px 0 7px;font-size:15.5px}
+.kkteach-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.kkteach-gap{width:14px}
+.kksegs{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch}
+.kkseg{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:56px;min-height:76px;padding:7px 11px 10px;border-radius:14px;border:2px solid var(--line);
+  background:var(--surface);line-height:1.15;transition:background .15s,color .15s,border-color .15s}
+.kkseg .seg-letters{font-size:26px;font-weight:800;color:var(--ink)}
+.kkseg .seg-ph{font-size:21px;font-weight:800;margin-top:1px}
+.kkseg small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.kkseg .stress{position:absolute;top:1px;right:7px;font-size:13px;color:var(--amber-ink)}
+.kkseg.ph-v .seg-ph{color:#b03a2e}
+.kkseg.ph-c .seg-ph{color:#1f618d}
+.kkseg.ph-d .seg-ph{color:#1e8449}
+@media (prefers-color-scheme:dark){
+  .kkseg.ph-v .seg-ph{color:#ff9d93}
+  .kkseg.ph-c .seg-ph{color:#85c1e9}
+  .kkseg.ph-d .seg-ph{color:#82e0aa}
+}
+.kkseg.sel{border-color:var(--teal);background:var(--teal-soft)}
+.kkseg.playing{background:var(--amber);border-color:var(--amber)}
+.kkseg.playing .seg-letters,.kkseg.playing .seg-ph{color:#3d2a05}
+.kkseg.playing small{color:#6b4d10}
+.kkseg.played{border-color:var(--good)}
+.kkseg.silent{border-style:dashed;color:var(--muted)}
+.kkseg.silent .seg-letters{color:var(--muted)}
+@media (max-width:560px){.kkseg{min-width:50px;min-height:70px;padding:6px 8px 9px}
+  .kkseg .seg-letters{font-size:23px}.kkseg .seg-ph{font-size:19px}}
+.kkteach-chip{position:relative;min-width:54px;min-height:58px;padding:6px 10px 9px;border-radius:13px;
+  border:2px solid var(--line);background:var(--surface);font-size:25px;font-weight:800;line-height:1.1;
+  transition:background .15s,color .15s,border-color .15s}
+.kkteach-chip small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.kkteach-chip .stress{position:absolute;top:1px;right:6px;font-size:13px;color:var(--amber-ink)}
+.kkteach-chip.sel{border-color:var(--teal);background:var(--teal-soft)}
+.kkteach-chip.playing{background:var(--amber);border-color:var(--amber);color:#3d2a05}
+.kkteach-chip.playing small{color:#6b4d10}
+.kkteach-chip.played{border-color:var(--good)}
+.kkdetail{margin-top:11px;border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:var(--surface2);
+  font-size:15px;line-height:1.65;text-align:left}
+.kkdetail .big{font-size:30px;font-weight:800;margin-right:8px}
+.kkcattag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:800;vertical-align:4px}
+.kkcattag.v{background:#fbe7e4;color:#b03a2e}
+.kkcattag.c{background:#e3eff8;color:#1f618d}
+.kkcattag.d{background:#e2f3e6;color:#1e8449}
+@media (prefers-color-scheme:dark){
+  .kkcattag.v{background:#45211d;color:#ff9d93}
+  .kkcattag.c{background:#17303f;color:#85c1e9}
+  .kkcattag.d{background:#173a26;color:#82e0aa}
+}
+.kkpop-example{border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--surface)}
+.kkpop-example .en{font-size:18px;font-weight:700;line-height:1.5}
+.kkpop-example .zh{color:var(--muted);font-size:14.5px;margin-top:2px}
+@media (max-width:560px){
+  .kkpop-overlay{align-items:flex-end;padding:0}
+  .kkpop{max-width:none;border-radius:20px 20px 0 0;max-height:94dvh;padding:16px 15px 18px;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .pairgrid{gap:9px}
+  .paircard{padding:12px 7px 10px}
+  .paircard .speakbtn{padding:6px 8px;font-size:13px}
+  .kkchip{min-width:36px;font-size:17.5px}
+  .wpill{font-size:15px}
+  .kkteach-chip{min-width:50px;font-size:23px}
+}
+
 .center{text-align:center}
 .hidden{display:none !important}
 .sheetpreview{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px;background:var(--surface);font-size:15px}
@@ -1012,7 +1170,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
   <section id="tab-speaking" class="hidden">
     <div class="card">
       <h2>口說跟讀</h2>
-      <p class="sub">先聽發音，再按麥克風跟著唸，程式會給你分數。唸的時候把手機拿近一點（約 20–30 公分）、大聲清楚地唸，辨識才準；不確定收音夠不夠大聲，先按「測試麥克風音量」看音量條。第一次使用若跳出麥克風權限詢問，請按「允許」；若之前按到「封鎖」，畫面會出現步驟教你改回允許，並可按「重新檢查權限」確認。自動評分需要語音辨識（Android／電腦 Chrome 效果最好）；若你是在 App 內建瀏覽器打開、唸完沒分數，請改用 Chrome 開啟連結，或用錄音回放自己評分（回放音量會自動放大）。</p>
+      <p class="sub">先聽發音，再按麥克風跟著唸：<b>逐字綠／黃／紅回饋</b>、<b>KK 音標逐音比對</b>指出哪個音唸錯怎麼唸、<b>最小對比</b>（eight／it、cat／cut）、<b>跟讀對比</b>（聽範例→錄自己→播放對比）、<b>流暢度提示</b>（太慢／停頓）。點 KK 音標可開教學小視窗，播放時逐段亮起像 KTV 字幕。錄音只在這台裝置播放、<b>不會上傳</b>；訪客不紀錄，登入才紀錄。唸的時候手機拿近一點（約 20–30 公分）大聲清楚地唸；自動評分需要語音辨識（Android／電腦 Chrome 最好），第一次跳出麥克風權限請按「允許」，被封鎖時畫面會教怎麼改回來。</p>
       <div class="chips" id="speakScopes"></div>
       <div class="chips" id="speakModes" style="margin-top:9px"></div>
       <div id="speakCard" style="margin-top:16px"></div>
@@ -1061,6 +1219,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
       <h2>發音設定</h2>
       <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美式／英式」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
       <div class="switchrow"><span>慢速發音<small>預設開啟：單字先自然速度唸一次，再清楚放慢唸一次；例句也會放慢。想只聽正常速度可關閉</small></span><button class="toggle" id="setSlow" role="switch" aria-checked="true" type="button" aria-label="慢速發音"></button></div>
+      <div class="switchrow"><span>高品質語音<small>預設開啟：自動選最高品質的美式／英式語音，不需手動設定。關閉改用裝置預設語音（一般品質），舊裝置反應較快。選擇會記在這台裝置</small></span><button class="toggle" id="setVoiceQuality" role="switch" aria-checked="true" type="button" aria-label="高品質語音"></button></div>
       <div class="btnrow" style="margin-top:10px"><button class="btn small" id="testSpeak" type="button">試聽發音</button></div>
       <p class="note" id="ttsStatus" style="margin:10px 0 0"></p>
       <p class="note" style="margin:6px 0 0">發音只用裝置內建語音，並自動挑選品質較好的美式／英式母語語音；每處發音都有「美式」「英式」兩顆按鈕，點了就用該口音唸並記住選擇，不會把單字或例句送到外部服務。若裝置沒有英式（或美式）語音，會先用裝置現有的英文語音唸並提示；若完全沒有英文語音，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
@@ -1074,6 +1233,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
         <li><b>離線備援</b>：離線或同步失敗時，當天彙總先存在這台裝置，連線恢復自動補傳，不會遺失。</li>
         <li><b>沒壓力設計</b>：吉祥物小狐狸全程陪伴鼓勵，答錯不扣分、不用紅叉，只會說「再試一次，你快答對了」；沒有生命值、沒有倒數計時，每日小任務自由選擇，完成任何練習都有慶祝動畫。</li>
         <li><b>內建字庫</b>（國小、國中、高中單字＋中文＋KK 音標＋例句）直接寫在這個網頁裡。發音只用裝置內建語音；匯入課本單字可拍照／選相簿照片在本機 OCR 辨識（照片不上傳），也可貼上相簿「複製照片文字」。</li>
+        <li><b>口說免費優化版</b>：逐字綠／黃／紅回饋、KK 音標逐音比對指出錯音與唸法、最小對比練習、跟讀錄音播放對比、流暢度（太慢／停頓）提示；點 KK 音標有逐符號教學小視窗（母音紅線、子音藍線、雙母音綠線），播放發音時逐音／逐字亮起。錄音只在這台裝置播放、不上傳，不用付費雲端；訪客不紀錄，登入才紀錄。</li>
         <li>手機、平板、電腦都能用，版面會自動調整。iPhone／iPad 的測驗、字庫、發音、匯入、Word 下載都正常；網頁震動與口說辨識是蘋果系統限制，可能無法使用。</li>
       </ul>
       <h3>字庫來源</h3>
@@ -7491,7 +7651,7 @@ const REVIEW_DAYS = [1,3,7,14,30];
 const historyLog = [];          // {time,scope,total,correct}
 const speakLog = {count:0,totalScore:0};
 let stats = {total:0, correct:0};
-const settings = {showKk:true, autoSpeak:false, sound:true, volume:70, autoLevel:true, buzz:true, shuffle:true, accent:"us", slow:true, showEmoji:true, showMascot:true, showAnim:true};
+const settings = {showKk:true, autoSpeak:false, sound:true, volume:70, autoLevel:true, buzz:true, shuffle:true, accent:"us", slow:true, voiceQuality:"high", showEmoji:true, showMascot:true, showAnim:true};
 /* 發音偏好（口音＋慢速）記在這台裝置，下次打開沿用；沒存過就用預設：美式、慢速。 */
 const VOICE_PREF_KEY = "eq_voice_pref";
 try{
@@ -7499,10 +7659,11 @@ try{
   if(vp){
     if(vp.accent==="gb" || vp.accent==="us") settings.accent = vp.accent;
     if(typeof vp.slow==="boolean") settings.slow = vp.slow;
+    if(vp.voiceQuality==="high" || vp.voiceQuality==="normal") settings.voiceQuality = vp.voiceQuality;
   }
 }catch(e){}
 function saveVoicePref(){
-  try{ window.localStorage.setItem(VOICE_PREF_KEY, JSON.stringify({accent:settings.accent, slow:settings.slow})); }catch(e){}
+  try{ window.localStorage.setItem(VOICE_PREF_KEY, JSON.stringify({accent:settings.accent, slow:settings.slow, voiceQuality:settings.voiceQuality})); }catch(e){}
 }
 
 /* ============ 表情圖示 + 兒童遊戲（全部本機、不用外部圖片） ============
@@ -8505,6 +8666,17 @@ function voiceScore(v,accent){
 }
 function pickEnVoice(voices,accent){
   const acc = (accent||settings.accent)==="gb" ? "gb" : "us";
+  /* 語音品質「一般」：用裝置預設英文語音，舊裝置反應較快，不做品質評分挑選。
+     預設「高品質」：依口音與品質評分自動選最佳語音，不需手動設定。 */
+  if(settings.voiceQuality==="normal"){
+    const list=voices||[];
+    const en=list.filter(function(v){ return voiceLang(v).indexOf("en")===0; });
+    if(!en.length) return null;
+    const want=acc==="gb"?"en-gb":"en-us";
+    return en.find(function(v){ return v.default; })
+      || en.find(function(v){ return voiceLang(v).indexOf(want)===0; })
+      || en[0];
+  }
   let best = null, bestScore = -Infinity;
   (voices||[]).forEach(function(v){
     const score = voiceScore(v,acc);
@@ -8520,7 +8692,7 @@ function updateTtsStatus(){
   }
   const voices = ttsVoices();
   const voice = pickEnVoice(voices);
-  if(voice) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+(settings.slow?"・清楚慢速":"・正常速度")+"），使用語音："+(voice.name||"英文語音")+"（"+(voice.lang||"en")+"）。"+(settings.slow?"單字會先用自然速度唸一次，再放慢清楚唸一次。":"");
+  if(voice) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+(settings.slow?"・清楚慢速":"・正常速度")+"・"+(settings.voiceQuality==="normal"?"一般品質（裝置預設語音）":"高品質（自動選最佳語音）")+"），使用語音："+(voice.name||"英文語音")+"（"+(voice.lang||"en")+"）。"+(settings.slow?"單字會先用自然速度唸一次，再放慢清楚唸一次。":"");
   else if(voices.length || nativeTtsBroken) el.textContent = "目前發音方式：裝置內建語音（這台裝置沒有可用的英文語音，發音無法使用；請改用手機、平板或電腦的 Chrome／Safari，或先看 KK 音標練習）。";
   else el.textContent = "目前發音方式：裝置內建語音（偵測中）。";
 }
@@ -8867,10 +9039,649 @@ document.addEventListener("click",function(e){
   box.setAttribute("data-ex-idx",idx);
   box.innerHTML=exampleInner(word,idx,true);
 });
-function kkHtml(word,cls){
-  if(!settings.showKk || !word.kk) return "";
-  return '<span class="'+(cls||"qkk")+'">'+esc(word.kk)+'</span>';
+function kkHtml(word,cls,force){
+  if(!word || !word.kk || (!force && !settings.showKk)) return "";
+  KK_POP_CACHE[String(word.en||"").toLowerCase()]=word;
+  return '<button type="button" class="kkbtn '+(cls||"qkk")+'" data-kkpop="'+esc(word.en)+'"'
+    + ' aria-label="看 KK 音標教學：'+esc(word.en)+'" title="點我看音標教學">'+esc(word.kk)+'</button>';
 }
+/* ============ KK 音標工具：拆音素、分類、唸法教學 ============ */
+/* 分類：母音紅線、子音藍線、雙母音綠線。KK 的 e／o 是雙母音（/eɪ/、/oʊ/）。 */
+const KK_VOWELS={i:1,"ɪ":1,"ɛ":1,"æ":1,"ɑ":1,"ɔ":1,"ʊ":1,u:1,"ʌ":1,"ə":1,"ɚ":1,"ɝ":1};
+const KK_DIPHTHONGS={e:1,o:1,"aɪ":1,"aʊ":1,"ɔɪ":1};
+function phonemeCat(ph){
+  if(KK_DIPHTHONGS[ph]) return "d";
+  if(KK_VOWELS[ph]) return "v";
+  return "c";
+}
+function phonemeCatName(ph){
+  const c=phonemeCat(ph);
+  return c==="d"?"雙母音":c==="v"?"母音":"子音";
+}
+/* 每個音素：名稱、嘴型唸法（給小朋友）、例字（用例字發音帶出這個音） */
+const KK_INFO={
+  i:{name:"長母音「依」",tip:"嘴角往兩邊拉，像微笑一樣唸長長的「依」，不要唸太短。",ex:"bee",exZh:"蜜蜂"},
+  "ɪ":{name:"短母音「一」",tip:"短促放鬆的「一」，嘴巴不要拉太開，唸短一點就好。",ex:"fish",exZh:"魚"},
+  e:{name:"雙母音「欸→依」",tip:"從「欸」滑向「依」，拉長一點。嘴巴先半開，再慢慢合起來。",ex:"cake",exZh:"蛋糕"},
+  "ɛ":{name:"短母音「欸」",tip:"嘴巴半開，短短的「欸」，不要拉長、不要滑動。",ex:"bed",exZh:"床"},
+  "æ":{name:"母音「ㄟ啊」之間",tip:"嘴巴張大、嘴角拉開，唸在「欸」和「啊」中間的音。",ex:"cat",exZh:"貓"},
+  "ɑ":{name:"母音「啊」",tip:"嘴巴大開，從喉嚨深處唸「啊」。",ex:"hot",exZh:"熱的"},
+  "ɔ":{name:"母音「喔」",tip:"嘴唇微圓，唸「喔」，嘴巴不要張太大。",ex:"ball",exZh:"球"},
+  o:{name:"雙母音「歐→烏」",tip:"嘴唇收圓，從「歐」滑向「烏」，拉長一點。",ex:"nose",exZh:"鼻子"},
+  "ʊ":{name:"短母音「烏」",tip:"嘴唇微圓放鬆，短短的「烏」，不要收太緊。",ex:"book",exZh:"書"},
+  u:{name:"長母音「烏」",tip:"嘴唇收小收圓，像吹口哨，唸長長的「烏」。",ex:"zoo",exZh:"動物園"},
+  "ʌ":{name:"短母音「啊」",tip:"嘴巴半開放鬆，短促的「啊」，不要張太大。",ex:"cup",exZh:"杯子"},
+  "ə":{name:"輕聲「呃」",tip:"輕輕帶過的「呃」，不要重唸、不要拉長。",ex:"about",exZh:"關於"},
+  "ɚ":{name:"捲舌輕聲「兒」",tip:"舌頭往後捲、不碰上顎，輕輕唸「兒」。",ex:"teacher",exZh:"老師"},
+  "ɝ":{name:"捲舌母音「兒」",tip:"舌頭往後捲、不碰任何地方，唸重一點的「兒」。",ex:"bird",exZh:"鳥"},
+  "aɪ":{name:"雙母音「啊→依」",tip:"從「啊」滑向「依」，嘴巴由大開慢慢合起來。",ex:"kite",exZh:"風箏"},
+  "aʊ":{name:"雙母音「啊→烏」",tip:"從「啊」滑向「烏」，嘴唇最後收圓。",ex:"cow",exZh:"牛"},
+  "ɔɪ":{name:"雙母音「喔→依」",tip:"從「喔」滑向「依」，嘴唇先圓再拉開。",ex:"boy",exZh:"男孩"},
+  p:{name:"子音 p",tip:"雙唇閉緊，再突然彈開送氣，像輕輕爆開。",ex:"pig",exZh:"豬"},
+  b:{name:"子音 b",tip:"雙唇閉緊再彈開，喉嚨要震動（手摸喉嚨有感覺）。",ex:"bear",exZh:"熊"},
+  t:{name:"子音 t",tip:"舌尖頂住上排牙齒後面，再彈開送氣。",ex:"ten",exZh:"十"},
+  d:{name:"子音 d",tip:"舌尖頂住上排牙齒後面彈開，喉嚨要震動。",ex:"dog",exZh:"狗"},
+  k:{name:"子音 k",tip:"舌頭後面頂住喉嚨上方，再彈開送氣。",ex:"kite",exZh:"風箏"},
+  g:{name:"子音 g",tip:"舌頭後面頂住再彈開，喉嚨要震動。",ex:"goat",exZh:"山羊"},
+  f:{name:"子音 f",tip:"上排牙齒輕咬下唇，吹氣出來，不要唸成「呼」。",ex:"fish",exZh:"魚"},
+  v:{name:"子音 v",tip:"上排牙齒輕咬下唇，喉嚨震動出聲，不要唸成 b。",ex:"van",exZh:"廂型車"},
+  "θ":{name:"子音 th（清音）",tip:"舌尖輕輕放在上下牙齒之間吹氣，不要唸成 s。",ex:"think",exZh:"想"},
+  "ð":{name:"子音 th（濁音）",tip:"舌尖輕放在上下牙齒之間，喉嚨震動出聲。",ex:"this",exZh:"這個"},
+  s:{name:"子音 s",tip:"舌尖靠近上排牙齒後面，氣流細細摩擦，像蛇的聲音。",ex:"sun",exZh:"太陽"},
+  z:{name:"子音 z",tip:"和 s 一樣的位置，但喉嚨震動，像蜜蜂嗡嗡聲。",ex:"zoo",exZh:"動物園"},
+  "ʃ":{name:"子音 sh",tip:"嘴唇微圓往前推，像叫別人安靜的「噓」。",ex:"shoe",exZh:"鞋子"},
+  "ʒ":{name:"子音 zh",tip:"和 sh 一樣的位置，喉嚨震動出聲。",ex:"television",exZh:"電視"},
+  "tʃ":{name:"子音 ch",tip:"先 t 再接 sh 連起來，像輕輕的「吃」。",ex:"chair",exZh:"椅子"},
+  "dʒ":{name:"子音 j",tip:"先 d 再接 zh 連起來，像輕輕的「知」，喉嚨震動。",ex:"jump",exZh:"跳"},
+  h:{name:"子音 h",tip:"喉嚨輕輕哈氣，像對鏡子吹氣。",ex:"hat",exZh:"帽子"},
+  m:{name:"子音 m",tip:"雙唇閉緊，聲音從鼻子出來。",ex:"moon",exZh:"月亮"},
+  n:{name:"子音 n",tip:"舌尖頂住上排牙齒後面，聲音從鼻子出來。",ex:"nose",exZh:"鼻子"},
+  "ŋ":{name:"子音 ng",tip:"舌頭後面頂住，聲音從鼻子出來，嘴巴不要閉起來。",ex:"sing",exZh:"唱歌"},
+  l:{name:"子音 l",tip:"舌尖頂住上排牙齒後面，聲音從舌頭兩邊出來。",ex:"lion",exZh:"獅子"},
+  r:{name:"子音 r",tip:"舌頭往後捲、不碰任何地方，嘴唇微圓，不要唸成 l。",ex:"rabbit",exZh:"兔子"},
+  w:{name:"子音 w",tip:"嘴唇收圓像吹口哨，再快速張開到下一個母音。",ex:"water",exZh:"水"},
+  j:{name:"子音 y",tip:"像快速的「依」，滑到下一個母音。",ex:"yes",exZh:"是的"},
+  "ḷ":{name:"子音 l（音節）",tip:"舌尖頂住，輕輕帶出一個短短的音，不用加母音。",ex:"apple",exZh:"蘋果"},
+  "ṇ":{name:"子音 n（音節）",tip:"舌尖頂住，鼻子輕輕出聲，不用加母音。",ex:"button",exZh:"按鈕"},
+  "ṃ":{name:"子音 m（音節）",tip:"雙唇閉緊，鼻子輕輕出聲，不用加母音。",ex:"rhythm",exZh:"節奏"}
+};
+function kkInfo(ph){
+  return KK_INFO[ph]||{name:phonemeCatName(ph)+" "+ph,tip:"聽一次例字，跟著唸這個音。",ex:"",exZh:""};
+}
+/* 注音輔助記音（台灣學生常用對照；注音沒有的音特別標明） */
+const KK_ZHUYIN={
+  i:"像拉長的「ㄧ」", "ɪ":"像短短的「ㄧ」，放鬆唸", e:"像「ㄟ」再滑向「ㄧ」",
+  "ɛ":"像短短的「ㄝ」", "æ":"在「ㄝ」和「ㄚ」之間，嘴巴張大", "ɑ":"像「ㄚ」，嘴巴大開",
+  "ɔ":"像「ㄛ」，嘴唇微圓", o:"像「ㄡ」再滑向「ㄨ」", "ʊ":"像短短的「ㄨ」，放鬆唸",
+  u:"像拉長的「ㄨ」，嘴唇收圓", "ʌ":"像短短的「ㄚ」，放鬆唸", "ə":"像輕聲的「ㄜ」，不要重唸",
+  "ɚ":"像輕聲的「ㄦ」", "ɝ":"像重一點的「ㄦ」，舌頭捲起",
+  "aɪ":"像「ㄞ」", "aʊ":"像「ㄠ」", "ɔɪ":"像「ㄛ」滑向「ㄧ」",
+  p:"像「ㄆ」", b:"像「ㄅ」", t:"像「ㄊ」", d:"像「ㄉ」", k:"像「ㄎ」", g:"像「ㄍ」",
+  f:"像「ㄈ」", v:"注音沒有這個音：像「ㄈ」但喉嚨震動",
+  "θ":"注音沒有這個音：咬舌吹氣", "ð":"注音沒有這個音：咬舌震動",
+  s:"像「ㄙ」", z:"像「ㄙ」但喉嚨震動", "ʃ":"近似「ㄕ」，但嘴唇要圓",
+  "ʒ":"近似「ㄖ」的摩擦音，喉嚨震動", "tʃ":"在「ㄑ」和「ㄔ」之間",
+  "dʒ":"在「ㄐ」和「ㄓ」之間，喉嚨震動", h:"像「ㄏ」", m:"像「ㄇ」", n:"像「ㄋ」",
+  "ŋ":"像「ㄥ」的尾音", l:"像「ㄌ」", r:"近似「ㄖ」，但舌頭捲起不碰上顎",
+  w:"像「ㄨ」開頭快速滑過去", j:"像「ㄧ」開頭快速滑過去",
+  "ḷ":"像輕帶的「ㄌ」", "ṇ":"像輕帶的「ㄋ」", "ṃ":"像輕帶的「ㄇ」"
+};
+/* 最小對比提醒：這個音唸錯會變成另一個字 */
+const KK_CONTRAST={
+  i:{a:"seat",b:"sit",note:"唸太短就變成 sit"},
+  "ɪ":{a:"sit",b:"seat",note:"唸太長就變成 seat"},
+  e:{a:"eight",b:"it",note:"母音不拉長就變成 it"},
+  "ɛ":{a:"bed",b:"bad",note:"嘴巴張太大就變成 bad"},
+  "æ":{a:"bad",b:"bed",note:"嘴巴張太小就變成 bed；cat 也不要唸成 ket"},
+  "ɑ":{a:"hot",b:"hat",note:"嘴角拉開就變成 hat"},
+  "ʊ":{a:"full",b:"fool",note:"唸太長、嘴唇收太圓就變成 fool"},
+  u:{a:"fool",b:"full",note:"唸太短就變成 full"},
+  "ʌ":{a:"cut",b:"cat",note:"嘴巴張太大就變成 cat"},
+  "ə":{a:"about",b:"",note:"弱讀音要輕輕帶過，唸太重聽起來不自然"},
+  "ɝ":{a:"bird",b:"bed",note:"母音後面的 r 要捲舌，漏掉就變成 bed"},
+  "θ":{a:"think",b:"sink",note:"舌尖不咬舌就變成 sink"},
+  "ð":{a:"they",b:"day",note:"舌尖不放牙齒之間就變成 day"},
+  v:{a:"very",b:"berry",note:"不咬下唇就變成 berry"},
+  f:{a:"fan",b:"van",note:"喉嚨震動就變成 van"},
+  s:{a:"bus",b:"buzz",note:"字尾喉嚨震動就變成 buzz"},
+  z:{a:"buzz",b:"bus",note:"字尾不震動就變成 bus"},
+  "ʃ":{a:"sheep",b:"cheap",note:"開頭多了 t 的彈開就變成 cheap"},
+  "tʃ":{a:"cheap",b:"jeep",note:"喉嚨震動就變成 jeep"},
+  "dʒ":{a:"jeep",b:"cheap",note:"喉嚨不震動就變成 cheap"},
+  l:{a:"light",b:"right",note:"舌尖不頂住就變成 right"},
+  r:{a:"right",b:"light",note:"舌頭不捲就變成 light"},
+  "ŋ":{a:"sing",b:"sin",note:"字尾舌尖頂住就變成 sin"},
+  p:{a:"pill",b:"bill",note:"喉嚨震動就變成 bill"},
+  t:{a:"town",b:"down",note:"喉嚨震動就變成 down"},
+  k:{a:"coat",b:"goat",note:"喉嚨震動就變成 goat"},
+  b:{a:"bill",b:"pill",note:"喉嚨不震動就變成 pill"},
+  d:{a:"down",b:"town",note:"喉嚨不震動就變成 town"},
+  g:{a:"goat",b:"coat",note:"喉嚨不震動就變成 coat"},
+  w:{a:"west",b:"vest",note:"咬下唇就變成 vest"},
+  j:{a:"yet",b:"jet",note:"開頭摩擦太重就變成 jet"}
+};
+/* 字母段與 KK 音素對齊：book → b/oo/k 對 b/ʊ/k。
+   用常見拼法規則做動態規劃對齊；無法完全對齊時合理切分（不發音字母標灰色）。 */
+const GRAPHEME_RULES={
+  eigh:[["e"]],igh:[["aɪ"]],ough:[["o"],["ɔ"],["ʌ","f"],["u"]],augh:[["ɔ"]],
+  tion:[["ʃ","ə","n"]],ture:[["tʃ","ɚ"]],cian:[["ʃ","ə","n"]],eau:[["j","u"]],eo:[["i"]],
+  tial:[["ʃ","ə","l"]],cial:[["ʃ","ə","l"]],
+  sh:[["ʃ"]],ch:[["tʃ"],["k"],["ʃ"]],th:[["θ"],["ð"]],ph:[["f"]],
+  wh:[["w"],["h"]],ck:[["k"]],ng:[["ŋ"],["ŋ","g"]],qu:[["k","w"]],
+  oo:[["ʊ"],["u"]],ee:[["i"]],ea:[["i"],["ɛ"],["e"]],ai:[["e"]],ay:[["e"]],
+  oa:[["o"]],ow:[["o"],["aʊ"]],ou:[["aʊ"],["ʌ"],["u"],["ɔ"]],oi:[["ɔɪ"]],oy:[["ɔɪ"]],
+  au:[["ɔ"]],aw:[["ɔ"]],ew:[["u"],["j","u"]],ue:[["u"],["j","u"]],ui:[["u"]],
+  ie:[["i"],["aɪ"]],ei:[["e"],["i"],["aɪ"]],ey:[["e"],["i"]],
+  er:[["ɝ"],["ɚ"]],ir:[["ɝ"]],ur:[["ɝ"],["ɚ"]],ar:[["ɑ","r"],["ɚ"]],or:[["ɔ","r"],["ɚ"]],
+  air:[["ɛ","r"]],ear:[["ɪ","r"],["ɛ","r"],["ɝ"]],our:[["aʊ","r"],["ɔ","r"]],
+  ire:[["aɪ","r"]],ure:[["ʊ","r"],["j","ʊ","r"]],
+  age:[["ɪ","dʒ"]],dge:[["dʒ"]],tch:[["tʃ"]],gue:[["g"]],que:[["k"]],
+  kn:[["n"]],wr:[["r"]],gn:[["n"],["g","n"]],rh:[["r"]],sc:[["s"],["s","k"]],
+  dg:[["dʒ"]],ti:[["ʃ"]],ci:[["ʃ"]],si:[["ʒ"],["ʃ"]],su:[["ʒ"],["ʃ"]],
+  tu:[["tʃ"]],du:[["dʒ"]],le:[["ḷ"]],el:[["ḷ"]],
+  on:[["ṇ"],["ə","n"]],en:[["ṇ"],["ə","n"]],em:[["ṃ"]],
+  mb:[["m"]],gh:[[],["f"],["g"]],ps:[["s"]],mn:[["m"]],
+  a:[["æ"],["e"],["ə"],["ɑ"],["ɔ"],["ʌ"]],e:[["ɛ"],["i"],["ə"],[]],
+  i:[["ɪ"],["aɪ"],["i"],["ə"]],o:[["ɑ"],["o"],["ʌ"],["ʊ"],["u"],["ə"],["ɔ"]],
+  u:[["ʌ"],["u"],["ʊ"],["ə"],["j","u"]],y:[["i"],["ɪ"],["j"],["aɪ"]],
+  c:[["k"],["s"]],g:[["g"],["dʒ"]],s:[["s"],["z"],["ʃ"],["ʒ"]],
+  t:[["t"],["ʃ"],["tʃ"]],d:[["d"],["dʒ"]],h:[["h"],[]],w:[["w"],[]],
+  l:[["l"],["ḷ"]],m:[["m"],["ṃ"]],n:[["n"],["ŋ"],["ṇ"]],r:[["r"]],
+  b:[["b"]],p:[["p"]],f:[["f"]],v:[["v"]],k:[["k"]],j:[["dʒ"]],
+  q:[["k"]],z:[["z"],["s"]],x:[["k","s"],["g","z"]]
+};
+function alignGraphemes(word,phonemes){
+  const w=String(word||"").toLowerCase().replace(/[^a-z']/g,"");
+  const ph=phonemes||[];
+  if(!w) return ph.map(function(p){ return {text:"",ph:[p]}; });
+  const memo={};
+  function solve(i,j){
+    const key=i+","+j;
+    if(memo[key]) return memo[key];
+    if(i>=w.length&&j>=ph.length) return memo[key]={cost:0,segs:[]};
+    let best=null;
+    function consider(cost,seg,ni,nj){
+      const rest=solve(ni,nj);
+      if(!rest) return;
+      const total=cost+rest.cost;
+      if(!best||total<best.cost-1e-9)
+        best={cost:total,segs:[seg].concat(rest.segs)};
+    }
+    for(let L=Math.min(5,w.length-i);L>=1;L--){
+      const g=w.substr(i,L);
+      let rules=GRAPHEME_RULES[g];
+      if(!rules&&L===2&&g[0]===g[1]) rules=GRAPHEME_RULES[g[0]]; /* 雙字母唸一個音 */
+      if(!rules) continue;
+      rules.forEach(function(seq){
+        let ok=true;
+        for(let k=0;k<seq.length;k++) if(ph[j+k]!==seq[k]){ ok=false; break; }
+        if(!ok) return;
+        const cost=(L>=2?0.05:0.25)+(seq.length===0?0.5:0)-L*0.01;
+        consider(cost,{text:word.substr(i,L),ph:seq.slice()},i+L,j+seq.length);
+      });
+    }
+    if(i<w.length&&j<ph.length)
+      consider(3,{text:word.substr(i,1),ph:[ph[j]]},i+1,j+1);
+    if(i<w.length)
+      consider(4,{text:word.substr(i,1),ph:[]},i+1,j);
+    if(j<ph.length)
+      consider(4,{text:"",ph:[ph[j]]},i,j+1);
+    return memo[key]=best;
+  }
+  const res=solve(0,0);
+  return res?res.segs:[{text:word,ph:ph.slice()}];
+}
+
+/* 把 KK 字串拆成音素：[ˋkæt] → [k,æ,t]；多字片語依空白分組，記重音位置 */
+function kkTokenize(kk){
+  const groups=[],stress={};
+  String(kk||"").replace(/[\[\]]/g,"").trim().split(/\s+/).filter(Boolean).forEach(function(part,gi){
+    const ph=[];let pendingStress=false;
+    for(let i=0;i<part.length;i++){
+      const ch=part[i],two=part.substr(i,2);
+      if(ch==="ˋ"){ pendingStress=true; continue; }
+      if(ch==="ˌ"||ch==="."||ch===","||ch===":"||ch==="˞"||ch==="'") continue;
+      let sym=null;
+      if(two==="tʃ"||two==="dʒ"||two==="aɪ"||two==="aʊ"||two==="ɔɪ"){ sym=two; i++; }
+      else if(ch==="ɡ") sym="g";
+      else if(ch==="ɹ") sym="r";
+      else sym=ch;
+      if(pendingStress){ stress[gi]=ph.length; pendingStress=false; }
+      ph.push(sym);
+    }
+    if(ph.length) groups.push(ph);
+  });
+  return {groups:groups,stress:stress};
+}
+function kkPhonemes(kk){
+  const out=[];
+  kkTokenize(kk).groups.forEach(function(g){ g.forEach(function(p){ out.push(p); }); });
+  return out;
+}
+/* 聽到的字不在字庫時，依拼字估計音素（僅供比對參考） */
+function g2pPhonemes(word){
+  let w=String(word||"").toLowerCase().replace(/[^a-z]/g,"");
+  if(!w) return [];
+  const whole={the:["ð","ə"],they:["ð","e"],this:["ð","ɪ","s"],that:["ð","æ","t"],
+    there:["ð","ɛ","r"],their:["ð","ɛ","r"],them:["ð","ɛ","m"],then:["ð","ɛ","n"],
+    with:["w","ɪ","ð"],of:["ʌ","v"],to:["t","u"],do:["d","u"],you:["j","u"],
+    are:["ɑ","r"],were:["w","ɝ"],was:["w","ʌ","z"],said:["s","ɛ","d"],says:["s","ɛ","z"],
+    one:["w","ʌ","n"],two:["t","u"],eight:["e","t"],eye:["aɪ"],i:["aɪ"],a:["ə"],
+    is:["ɪ","z"],his:["h","ɪ","z"],has:["h","æ","z"],does:["d","ʌ","z"]};
+  if(whole[w]) return whole[w].slice();
+  const ph=[];let i=0;
+  const magicE=/([aeiou])([bcdfgjklmnpqrstvwxz])e$/.test(w)&&w.length>3;
+  while(i<w.length){
+    const rest=w.slice(i),c=w[i],n=w[i+1]||"";
+    if(i===w.length-1&&c==="e"&&magicE){ i++; continue; }
+    if(rest.indexOf("tion")===0){ ph.push("ʃ","ə","n"); i+=4; continue; }
+    if(rest.indexOf("ture")===0){ ph.push("tʃ","ɚ"); i+=4; continue; }
+    if(rest.indexOf("eigh")===0){ ph.push("e"); i+=4; continue; }
+    if(rest.indexOf("igh")===0){ ph.push("aɪ"); i+=3; continue; }
+    const two=rest.substr(0,2);
+    const dig={sh:"ʃ",ch:"tʃ",ph:"f",wh:"w",ck:"k",qu:null,ee:"i",ea:"i",ai:"e",ay:"e",
+      oa:"o",oo:"u",ou:"aʊ",oi:"ɔɪ",oy:"ɔɪ",au:"ɔ",aw:"ɔ",ei:"e",ey:"e",ie:"aɪ",
+      ue:"u",ui:"u",ew:"u",er:"ɝ",ir:"ɝ",ur:"ɝ",ar:"ɑr",or:"ɔr"};
+    if(two==="qu"){ ph.push("k","w"); i+=2; continue; }
+    if(two==="th"){ ph.push("θ"); i+=2; continue; }
+    if(two==="ng"){ ph.push("ŋ"); i+=2; continue; }
+    if(two==="ow"){ ph.push(i+2>=w.length?"o":"aʊ"); i+=2; continue; }
+    if(two==="kn"&&i===0){ ph.push("n"); i+=2; continue; }
+    if(two==="wr"&&i===0){ ph.push("r"); i+=2; continue; }
+    if(two==="mb"&&i+2>=w.length){ ph.push("m"); i+=2; continue; }
+    if(two==="gh"){ i+=2; continue; }
+    if(dig[two]){ String(dig[two]).split("").forEach(function(x){ ph.push(x); });
+      if(dig[two]==="ɑr"||dig[two]==="ɔr"){ ph.pop(); ph.pop(); ph.push(dig[two][0],"r"); }
+      i+=2; continue; }
+    if("aeiou".indexOf(c)>=0){
+      if(magicE&&i===w.length-3){
+        ph.push({a:"e",e:"i",i:"aɪ",o:"o",u:"ju"}[c]==="ju"?"j":({a:"e",e:"i",i:"aɪ",o:"o",u:"u"}[c]));
+        if(c==="u") ph.push("u");
+      }else if(c==="a") ph.push(i===w.length-1?"ə":"æ");
+      else if(c==="e") ph.push(i===w.length-1?"i":"ɛ");
+      else if(c==="i") ph.push("ɪ");
+      else if(c==="o") ph.push(i===w.length-1?"o":"ɑ");
+      else ph.push("ʌ");
+      i++; continue;
+    }
+    if(c==="y"){ ph.push(i===w.length-1?"i":(i===0?"j":"ɪ")); i++; continue; }
+    if(c==="c"){ ph.push("eiy".indexOf(n)>=0?"s":"k"); i++; continue; }
+    if(c==="g"){ ph.push("eiy".indexOf(n)>=0&&w.length>3?"dʒ":"g"); i++; continue; }
+    if(c==="x"){ ph.push("k","s"); i++; continue; }
+    if(c==="j"){ ph.push("dʒ"); i++; continue; }
+    if("pbtdkgfvszhmnlrw".indexOf(c)>=0){ ph.push(c); i++; continue; }
+    i++;
+  }
+  return ph;
+}
+/* 單字的音素：優先用字庫 KK，找不到才依拼字估計 */
+function wordPhonemes(en,kkHint){
+  let kk=kkHint||"";
+  if(!kk){
+    const bw=builtinWord(en);
+    if(bw&&bw.kk) kk=bw.kk;
+    else{
+      const mw=myWords.find(function(x){ return x.en.toLowerCase()===String(en).toLowerCase(); });
+      if(mw&&mw.kk) kk=mw.kk;
+    }
+  }
+  if(kk){
+    const ph=kkPhonemes(kk);
+    if(ph.length) return {ph:ph,kk:kk,estimated:false};
+  }
+  const ph=g2pPhonemes(en);
+  return {ph:ph,kk:ph.length?"["+ph.join("")+"]":"",estimated:true};
+}
+function kkLegendHtml(){
+  return '<div class="kklegend" aria-label="音標分類圖例">'
+    + '<span><span class="sw"></span>母音（紅線）</span>'
+    + '<span><span class="sw c"></span>子音（藍線）</span>'
+    + '<span><span class="sw d"></span>雙母音（綠線）</span></div>';
+}
+
+/* ============ KTV 逐音／逐字亮起 ============ */
+let karaokeTimer=null,karaokeGroups=null,karaokeDone=null;
+function applyKaraoke(groups,p){
+  groups.forEach(function(els){
+    if(!els.length) return;
+    const idx=Math.min(els.length-1,Math.floor(p*els.length));
+    els.forEach(function(el,i){
+      el.classList.toggle("playing",p<1&&i===idx);
+      el.classList.toggle("played",p>=1||i<idx);
+    });
+  });
+}
+function clearKaraokeClasses(groups){
+  (groups||[]).forEach(function(els){
+    els.forEach(function(el){ el.classList.remove("playing","played"); });
+  });
+}
+function cancelKaraoke(){
+  if(karaokeTimer){ clearInterval(karaokeTimer); karaokeTimer=null; }
+  if(karaokeGroups) clearKaraokeClasses(karaokeGroups);
+  karaokeGroups=null;
+  if(karaokeDone){ const f=karaokeDone; karaokeDone=null; f(); }
+}
+/* 依估計時間推進（repeat=2 時配合慢速唸兩次，跑兩輪） */
+function startKaraokeTimer(groups,durMs,repeat,onDone){
+  cancelKaraoke();
+  karaokeGroups=groups; karaokeDone=onDone||null;
+  const t0=Date.now(),rep=repeat||1,seg=Math.max(300,durMs/rep);
+  applyKaraoke(groups,0);
+  karaokeTimer=setInterval(function(){
+    const el=Date.now()-t0;
+    if(el>=durMs){
+      clearInterval(karaokeTimer); karaokeTimer=null;
+      applyKaraoke(groups,1);
+      setTimeout(function(){
+        if(karaokeGroups===groups){ clearKaraokeClasses(groups); karaokeGroups=null; }
+        if(karaokeDone){ const f=karaokeDone; karaokeDone=null; f(); }
+      },650);
+      return;
+    }
+    applyKaraoke(groups,rep>1?(el%seg)/seg:el/durMs);
+  },60);
+}
+function wrapKaraokeWords(el){
+  const orig=el.innerHTML,text=el.textContent;
+  el.innerHTML=text.split(/(\s+)/).map(function(tok){
+    return /^\s+$/.test(tok)||!tok?esc(tok):'<span class="kword">'+esc(tok)+'</span>';
+  }).join("");
+  return {spans:Array.from(el.querySelectorAll(".kword")),
+    restore:function(){ el.innerHTML=orig; }};
+}
+function wrapKaraokeLetters(el){
+  const orig=el.innerHTML,text=el.textContent;
+  el.innerHTML=Array.from(text).map(function(ch){
+    return ch===" "?" ":'<span class="kletter">'+esc(ch)+'</span>';
+  }).join("");
+  return {spans:Array.from(el.querySelectorAll(".kletter")),
+    restore:function(){ el.innerHTML=orig; }};
+}
+/* 彈窗內發音：單一 utterance，優先用 boundary 事件推進，沒有才用估時 */
+function speakKaraoke(text,accent,rate,groups,estMs){
+  cancelKaraoke();
+  if(accent==="us"||accent==="gb"){
+    settings.accent=accent; saveVoicePref(); refreshAccentUI();
+  }
+  const acc=settings.accent==="gb"?"gb":"us";
+  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+    speak(text,false,acc);
+    startKaraokeTimer(groups,estMs,1);
+    return;
+  }
+  stopSpeak();
+  const synth=window.speechSynthesis;
+  const voice=pickEnVoice(ttsVoices(),acc);
+  if(ttsVoices().length&&!voice){ speak(text,false,acc); startKaraokeTimer(groups,estMs,1); return; }
+  const u=new SpeechSynthesisUtterance(spokenText(text));
+  u.lang=voice?String(voice.lang||"en").replace(/_/g,"-"):(acc==="gb"?"en-GB":"en-US");
+  u.rate=rate; u.pitch=1; u.volume=1;
+  if(voice) u.voice=voice;
+  karaokeGroups=groups;
+  let clockStart=0,boundaryP=0,finished=false;
+  applyKaraoke(groups,0);
+  function finish(){
+    if(finished) return; finished=true;
+    if(karaokeTimer){ clearInterval(karaokeTimer); karaokeTimer=null; }
+    applyKaraoke(groups,1);
+    setTimeout(function(){
+      if(karaokeGroups===groups){ clearKaraokeClasses(groups); karaokeGroups=null; }
+    },650);
+  }
+  karaokeTimer=setInterval(function(){
+    if(!clockStart) return;
+    const p=Math.min(0.98,(Date.now()-clockStart)/estMs);
+    applyKaraoke(groups,Math.max(p,boundaryP));
+  },60);
+  u.onstart=function(){ clockStart=Date.now(); };
+  u.onboundary=function(e){
+    if(!clockStart) clockStart=Date.now();
+    if(typeof e.charIndex==="number"&&text.length)
+      boundaryP=Math.min(0.98,e.charIndex/text.length);
+  };
+  u.onend=finish;
+  u.onerror=function(e){
+    const err=e&&e.error;
+    if(err==="interrupted"||err==="canceled"||err==="cancelled"){ cancelKaraoke(); return; }
+    finish();
+  };
+  setTimeout(function(){ if(!clockStart) clockStart=Date.now(); },700);
+  setTimeout(function(){ try{ synth.speak(u); }catch(e){ finish(); } },60);
+  setTimeout(finish,estMs+6000);
+}
+/* 例句／口說卡的發音按鈕：同步 KTV 亮起（估時推進） */
+document.addEventListener("click",function(e){
+  const b=(e.target&&e.target.closest)?e.target.closest("[data-speak]"):null;
+  if(!b||b.closest(".kkpop")) return;
+  const text=b.getAttribute("data-speak")||"";
+  const words=text.split(/\s+/).filter(Boolean);
+  const exBox=b.closest(".example");
+  if(exBox){
+    const enEl=exBox.querySelector(".en");
+    if(enEl){
+      const w=wrapKaraokeWords(enEl);
+      startKaraokeTimer([w.spans],Math.max(900,words.length*(settings.slow?540:470)),1,w.restore);
+    }
+    return;
+  }
+  const pairCard=b.closest(".paircard");
+  if(pairCard){
+    const wordEl=pairCard.querySelector(".pairword");
+    const chips=Array.from(pairCard.querySelectorAll(".kkchip"));
+    if(wordEl){
+      const w=wrapKaraokeLetters(wordEl);
+      const ph=wordPhonemes(text).ph.length||words.length;
+      startKaraokeTimer([chips,w.spans],Math.max(800,ph*(settings.slow?430:240)),
+        settings.slow?2:1,w.restore);
+    }
+    return;
+  }
+  const speakCard=b.closest("#speakCard");
+  if(speakCard&&typeof speakState!=="undefined"){
+    if(speakState.mode==="shadow"){
+      const sent=speakCard.querySelector(".shadowsent");
+      if(sent){
+        const spans=Array.from(sent.querySelectorAll(".kword"));
+        if(spans.length) startKaraokeTimer([spans],Math.max(900,spans.length*(settings.slow?540:470)),1);
+      }
+    }else if(speakState.mode==="word"&&words.length<=2){
+      const q=speakCard.querySelector(".qword");
+      if(q){
+        const w=wrapKaraokeLetters(q);
+        const ph=wordPhonemes(text).ph.length||4;
+        startKaraokeTimer([w.spans],Math.max(800,ph*(settings.slow?430:240)),
+          settings.slow?2:1,w.restore);
+      }
+    }
+  }
+});
+
+/* ============ KK 音標教學小視窗 ============ */
+const KK_POP_CACHE={};
+let kkPopEl=null,kkPopWord=null,kkPopReturnFocus=null;
+function kkPopLookup(en){
+  const key=String(en||"").toLowerCase();
+  if(KK_POP_CACHE[key]) return KK_POP_CACHE[key];
+  const bw=builtinWord(en);
+  if(bw) return bw;
+  const mw=myWords.find(function(x){ return x.en.toLowerCase()===key; });
+  if(mw) return mw;
+  return {en:en,zh:"",kk:"",pos:"",exEn:"",exZh:""};
+}
+function kkDetailHtml(ph){
+  const info=kkInfo(ph),cat=phonemeCat(ph);
+  let html='<span class="big">'+esc(ph)+'</span>'
+    + '<span class="kkcattag '+cat+'">'+phonemeCatName(ph)+'</span> '
+    + '<b>'+esc(info.name)+'</b>';
+  if(KK_ZHUYIN[ph]) html+='<br>注音輔助：'+esc(KK_ZHUYIN[ph])+'。';
+  html+='<br>嘴型：'+esc(info.tip);
+  if(info.ex){
+    html+='<br>例字：<b>'+esc(info.ex)+'</b>'+(info.exZh?"（"+esc(info.exZh)+"）":"")
+      + ' <button class="btn small" type="button" data-kkexword="'+esc(info.ex)+'">再聽例字</button>';
+  }
+  const con=KK_CONTRAST[ph];
+  if(con){
+    html+='<br>最小對比：<b>'+esc(con.a)+'</b>'
+      +(con.b?' 和 <b>'+esc(con.b)+'</b> 只差這個音，':' ')
+      +esc(con.note)+'。'
+      +(con.b?' <button class="btn small" type="button" data-kkpair="'+esc(con.a)+'|'+esc(con.b)
+        +'">聽兩個字對比</button>':"");
+  }
+  return html;
+}
+function openKkPopup(word){
+  kkPopWord=word;
+  if(!kkPopEl){
+    kkPopEl=document.createElement("div");
+    kkPopEl.className="kkpop-overlay";
+    kkPopEl.setAttribute("role","dialog");
+    kkPopEl.setAttribute("aria-modal","true");
+    kkPopEl.setAttribute("aria-label","KK 音標教學");
+    document.body.appendChild(kkPopEl);
+    kkPopEl.addEventListener("click",function(e){
+      if(e.target===kkPopEl){ closeKkPopup(); return; }
+      const chip=e.target.closest?e.target.closest("[data-kkph]"):null;
+      if(chip){ selectKkPhoneme(chip); return; }
+      const pairBtn=e.target.closest?e.target.closest("[data-kkpair]"):null;
+      if(pairBtn){
+        const parts=pairBtn.getAttribute("data-kkpair").split("|");
+        speakKaraoke(parts[0],settings.accent,0.8,[[]],900);
+        setTimeout(function(){
+          if(kkPopEl&&kkPopEl.style.display!=="none")
+            speakKaraoke(parts[1],settings.accent,0.8,[[]],900);
+        },1150);
+        return;
+      }
+      const play=e.target.closest?e.target.closest("[data-kkplay]"):null;
+      if(play){
+        const segs=Array.from(kkPopEl.querySelectorAll(".kkseg"));
+        speakKaraoke(kkPopWord.en,play.getAttribute("data-kkplay"),0.78,
+          [segs],Math.max(800,segs.length*260+250));
+        return;
+      }
+      const ex=e.target.closest?e.target.closest("[data-kkex]"):null;
+      if(ex&&kkPopWord.exEn){
+        const spans=Array.from(kkPopEl.querySelectorAll(".kkpop-example .kword"));
+        speakKaraoke(kkPopWord.exEn,ex.getAttribute("data-kkex"),0.84,
+          [spans],Math.max(1000,spans.length*540));
+        return;
+      }
+      const exw=e.target.closest?e.target.closest("[data-kkexword]"):null;
+      if(exw){ speak(exw.getAttribute("data-kkexword")); return; }
+      const close=e.target.closest?e.target.closest("[data-kkclose]"):null;
+      if(close) closeKkPopup();
+    });
+  }
+  const info=wordPhonemes(word.en,word.kk);
+  const tok=word.kk?kkTokenize(word.kk):{groups:[info.ph],stress:{}};
+  const wordParts=word.en.split(/\s+/).filter(Boolean);
+  let chipsHtml="";
+  tok.groups.forEach(function(group,gi){
+    if(gi>0) chipsHtml+='<span class="kkteach-gap" aria-hidden="true"></span>';
+    const part=wordParts.length===tok.groups.length?wordParts[gi]:word.en;
+    const segs=alignGraphemes(part,group);
+    let phPos=0;
+    segs.forEach(function(seg){
+      const stressed=tok.stress[gi]!=null
+        &&tok.stress[gi]>=phPos&&tok.stress[gi]<phPos+Math.max(1,seg.ph.length);
+      phPos+=seg.ph.length;
+      if(!seg.ph.length){
+        chipsHtml+='<button type="button" class="kkseg silent" data-kkph="" data-kkseg="'+esc(seg.text)+'"'
+          + ' aria-label="字母 '+esc(seg.text)+'，不發音">'
+          + '<span class="seg-letters">'+esc(seg.text)+'</span>'
+          + '<span class="seg-ph">—</span><small>不發音</small></button>';
+        return;
+      }
+      const firstPh=seg.ph[0];
+      chipsHtml+='<button type="button" class="kkseg ph-'+phonemeCat(firstPh)+'" data-kkph="'+esc(firstPh)
+        +'" data-kkseg="'+esc(seg.text)+'"'
+        + ' aria-label="字母段 '+esc(seg.text)+'，音標 '+esc(seg.ph.join(""))+'，'+phonemeCatName(firstPh)+'">'
+        + (stressed?'<span class="stress" title="重音">ˋ</span>':"")
+        + '<span class="seg-letters">'+esc(seg.text||"·")+'</span>'
+        + '<span class="seg-ph">'+esc(seg.ph.join(""))+'</span>'
+        + '<small>'+phonemeCatName(firstPh)+'</small></button>';
+    });
+  });
+  const lettersHtml=esc(word.en);
+  const exHtml=word.exEn
+    ? '<div class="kkpop-sec">例句（播放時逐字亮起，跟著唸）</div>'
+      + '<div class="kkpop-example"><div class="en">'
+      + word.exEn.split(/(\s+)/).map(function(t){
+          return /^\s+$/.test(t)||!t?esc(t):'<span class="kword">'+esc(t)+'</span>';
+        }).join("")
+      + '</div>'+(word.exZh?'<div class="zh">'+esc(word.exZh)+'</div>':"")
+      + '<div class="btnrow" style="margin-top:9px">'
+      + '<button class="btn small" type="button" data-kkex="us">美式唸例句</button>'
+      + '<button class="btn small" type="button" data-kkex="gb">英式唸例句</button></div></div>'
+    : "";
+  kkPopEl.innerHTML='<div class="kkpop">'
+    + '<div class="kkpop-head"><div style="min-width:0">'
+    + '<div class="kkpop-word">'+lettersHtml+'</div>'
+    + '<div class="kkpop-kk">'+esc(info.kk||word.kk||"")
+    + (info.estimated?' <span class="note">（依拼字估計）</span>':"")+'</div>'
+    + (word.zh?'<div class="kkpop-zh">'+esc(word.zh)
+      +(word.pos?' <span class="kkpop-pos">'+esc(word.pos)+'</span>':"")+'</div>':"")
+    + '</div>'
+    + '<button class="kkpop-close" type="button" data-kkclose aria-label="關閉音標教學">✕</button></div>'
+    + '<div class="btnrow" style="margin-top:12px">'
+    + '<button class="btn primary" type="button" data-kkplay="us">美式發音</button>'
+    + '<button class="btn" type="button" data-kkplay="gb">英式發音</button>'
+    + '<span class="note">播放時字母段與音標會一起逐段亮起</span></div>'
+    + '<div class="kkpop-sec">字母段對音標（點一段看唸法、聽例字）</div>'
+    + '<div class="note" style="margin:-2px 0 8px">KK 音標共 41 個符號：17 個母音（含雙母音）＋ 24 個子音。'
+    + '上面是英文拼字、下面是對應的音，一段字母對一個音。</div>'
+    + '<div class="kksegs">'+chipsHtml+'</div>'
+    + kkLegendHtml()
+    + '<div class="kkdetail" id="kkDetail">點上面任何一段，這裡會顯示分類、注音輔助、嘴型提示和最小對比，並播放例字示範。'
+    + '有 <b>ˋ</b> 的音節要唸重一點，灰色段落是不發音的字母。</div>'
+    + exHtml
+    + '<div class="btnrow" style="margin-top:16px;justify-content:center">'
+    + '<button class="btn" type="button" data-kkclose style="min-width:160px">關閉</button></div>'
+    + '</div>';
+  kkPopReturnFocus=document.activeElement;
+  kkPopEl.style.display="flex";
+  document.body.style.overflow="hidden";
+  const closeBtn=kkPopEl.querySelector(".kkpop-close");
+  if(closeBtn) closeBtn.focus();
+}
+function selectKkPhoneme(chip){
+  if(!kkPopEl) return;
+  kkPopEl.querySelectorAll(".kkseg").forEach(function(c){
+    c.classList.toggle("sel",c===chip);
+  });
+  const ph=chip.getAttribute("data-kkph");
+  const detail=kkPopEl.querySelector("#kkDetail");
+  if(!ph){
+    if(detail) detail.innerHTML='<b>'+esc(chip.getAttribute("data-kkseg")||"")
+      +'</b> 在這個字裡不發音，不用唸出來。很多英文字尾的 e 都不發音，'
+      +'但它會讓前面的母音唸長一點（例如 cake 的 a）。';
+    return;
+  }
+  if(detail) detail.innerHTML=kkDetailHtml(ph);
+  const info=kkInfo(ph);
+  if(info.ex) speak(info.ex);
+}
+function closeKkPopup(){
+  if(!kkPopEl) return;
+  cancelKaraoke();
+  stopSpeak();
+  kkPopEl.style.display="none";
+  document.body.style.overflow="";
+  if(kkPopReturnFocus&&kkPopReturnFocus.focus) kkPopReturnFocus.focus();
+  kkPopReturnFocus=null;
+}
+document.addEventListener("click",function(e){
+  const b=(e.target&&e.target.closest)?e.target.closest("[data-kkpop]"):null;
+  if(!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openKkPopup(kkPopLookup(b.getAttribute("data-kkpop")));
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&kkPopEl&&kkPopEl.style.display!=="none") closeKkPopup();
+});
+
 
 /* ============ 分頁 ============ */
 const TABS = [
@@ -8898,7 +9709,7 @@ function goTab(id){
   window.scrollTo(0,0);
   if(id==="words" && window.__dataReady){ mergeStoredMyWords(); renderWordList(); }
   if(id==="more" && window.__dataReady) renderSheetScope();
-  if(id==="speaking" && window.__dataReady && !speakState.word) nextSpeakWord();
+  if(id==="speaking" && window.__dataReady && !speakState.word && !speakState.pair) nextSpeakWord();
 }
 document.addEventListener("click",function(e){
   const b = (e.target && e.target.closest) ? e.target.closest("[data-tab]") : null;
@@ -9102,6 +9913,7 @@ bindToggle("setBuzz",function(){return settings.buzz;},function(v){settings.buzz
 bindToggle("setShuffle",function(){return settings.shuffle;},function(v){settings.shuffle=v;});
 bindToggle("setAccent",function(){return settings.accent==="gb";},function(v){settings.accent=v?"gb":"us";saveVoicePref();refreshAccentUI();});
 bindToggle("setSlow",function(){return settings.slow;},function(v){settings.slow=v;saveVoicePref();updateTtsStatus();});
+bindToggle("setVoiceQuality",function(){return settings.voiceQuality!=="normal";},function(v){settings.voiceQuality=v?"high":"normal";saveVoicePref();updateTtsStatus();});
 $("testBuzz").addEventListener("click",function(){
   const was=settings.buzz; settings.buzz=true;
   const ok=buzz([120,60,120]); settings.buzz=was;
@@ -9488,7 +10300,7 @@ function feedbackHtml(word,correct,answerText){
         +((session.gameStreak||0)>=3&&correct?' 🔥 連續答對 '+session.gameStreak+' 題！':"")+'</div>':"")
     + '</div></div>'
     + gameFeedbackNoteHtml(true)
-    + '<div class="fbword">'+emojiHtml(word.en,"fbemoji")+esc(word.en)+' '+(settings.showKk&&word.kk?'<span class="kk">'+esc(word.kk)+'</span> ':"")+speakBtn(word.en)+'</div>'
+    + '<div class="fbword">'+emojiHtml(word.en,"fbemoji")+esc(word.en)+' '+kkHtml(word,"kk")+' '+speakBtn(word.en)+'</div>'
     + '<div style="font-size:17px">'+esc(word.zh)+(word.pos?' <span class="qpos">（'+esc(word.pos)+'）</span>':"")+'</div>'
     + (session.levelUpMsg?'<div style="margin-top:8px;font-weight:800;color:var(--amber-ink)">'+esc(session.levelUpMsg)+'</div>':"")
     + highlightExample(word)
@@ -9839,7 +10651,7 @@ function renderMatch(q){
           + '<div class="verdict">'+(allCorrect?"全部配對成功！🎉":"配對完成，你很努力！（再試了 "+mistakes+" 次）")+'</div></div>'
           + gameFeedbackNoteHtml(false)
           + words.map(function(w2){
-              return '<div style="margin-top:8px">'+emojiHtml(w2.en)+'<b>'+esc(w2.en)+'</b> '+(settings.showKk&&w2.kk?'<span class="kk" style="color:var(--muted)">'+esc(w2.kk)+'</span> ':"")
+              return '<div style="margin-top:8px">'+emojiHtml(w2.en)+'<b>'+esc(w2.en)+'</b> '+kkHtml(w2,"kk")+' '
                 + esc(w2.zh)+' '+speakBtn(w2.en,"發音")
                 + ' <button class="fbspeakbtn" type="button" data-fbspeak="'+esc(w2.en)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg>口說練習</button></div>'+highlightExample(w2);
             }).join("")
@@ -9953,7 +10765,7 @@ function renderSummary(){
         + uniqWrongs.map(function(r){
             const w=r.word;
             return '<div class="wrongitem">'+emojiHtml(w.en)+'<span class="en">'+esc(w.en)+'</span> '
-              + (settings.showKk&&w.kk?'<span class="kk">'+esc(w.kk)+'</span> ':"")+speakBtn(w.en)
+              + kkHtml(w,"kk")+' '+speakBtn(w.en)
               + '<div>'+esc(w.zh)+(r.answer?' <span class="note">（你的答案：'+esc(r.answer)+'）</span>':"")+'</div>'
               + highlightExample(w)+'</div>';
           }).join("")+'</div>'
@@ -10022,7 +10834,7 @@ function renderWordList(){
   $("wordList").innerHTML=list.map(function(w){
     return '<div class="wordrow"><input type="checkbox" data-mine-check="'+esc(w.en)+'" aria-label="勾選 '+esc(w.en)+'">'
       + '<div class="main">'+emojiHtml(w.en)+'<span class="en">'+esc(w.en)+'</span>'
-      + (w.kk?'<span class="kk">'+esc(w.kk)+'</span>':"")+' '+speakBtn(w.en)
+      + kkHtml(w,"kk",true)+' '+speakBtn(w.en)
       + '<div class="zh">'+esc(w.zh)+(w.pos?' <span class="pos">（'+esc(w.pos)+'）</span>':"")+'</div>'
       + (w.exEn?'<div class="ex">'+esc(w.exEn)+(w.exZh?' <span>'+esc(w.exZh)+'</span>':"")+'</div>':"")
       + '</div>'
@@ -10245,7 +11057,7 @@ function renderImportPreview(note){
         return '<div class="previewrow"><input type="checkbox" data-draft="'+i+'" aria-label="勾選匯入 '+esc(d.en||d.zh)+'"'+(exists?"":" checked")+'>'
           + '<input type="text" class="pin" data-draft-en="'+i+'" value="'+esc(d.en)+'" placeholder="英文單字" aria-label="英文單字">'
           + '<input type="text" class="pin" data-draft-zh="'+i+'" value="'+esc(d.zh)+'" placeholder="中文意思（可自己補）" aria-label="中文意思">'
-          + '<span class="kk">'+esc(d.kk||"")+(d.pos?"（"+esc(d.pos)+"）":"")
+          + kkHtml(d,"kk",true)+'<span class="kk">'+(d.pos?"（"+esc(d.pos)+"）":"")
           + (exists?' 已在單字庫':"")
           + ((!d.en||!d.zh)?' <span style="color:var(--bad)">缺的欄位可以直接在框框裡補齊</span>':"")
           + '</span></div>';
@@ -10475,7 +11287,7 @@ $("ocrToText").addEventListener("click",function(){
   $("importText").scrollIntoView({behavior:"smooth",block:"center"});
 });
 /* ============ 口說跟讀 ============ */
-const speakState={scope:"elem-all",mode:"word",word:null,queue:[],listening:false,rec:null,recording:false,recorder:null,stream:null,audioUrl:null,settled:false,interim:"",watchdog:null,recTimer:null,selfScored:false,recToken:0,volSession:null,micTest:null,volNote:""};
+const speakState={scope:"elem-all",mode:"word",word:null,queue:[],listening:false,rec:null,recording:false,recorder:null,stream:null,audioUrl:null,settled:false,interim:"",watchdog:null,recTimer:null,selfScored:false,recToken:0,volSession:null,micTest:null,volNote:"",pair:null,pairQueue:[],pairTarget:0,fluNote:"",shadowScore:null};
 const SPEAK_SCOPES=[
   {id:"elem-all",name:"國小常用"},{id:"junior-basic",name:"國中基本"},
   {id:"junior-adv",name:"國中進階"},{id:"hs12",name:"高中 L1–2"},{id:"mine",name:"我的單字庫"}
@@ -10489,7 +11301,10 @@ function speakPool(){
     c.words.forEach(function(en){ const w=builtinWord(en); if(w) map.set(en.toLowerCase(),w); });
   });
   let pool=Array.from(map.values());
-  if(speakState.mode==="sentence") pool=pool.filter(function(w){return w.exEn;});
+  if(speakState.mode==="sentence"||speakState.mode==="shadow"){
+    const withEx=pool.filter(function(w){return w.exEn;});
+    if(withEx.length||speakState.mode==="sentence") pool=withEx;
+  }
   return pool;
 }
 function renderSpeakChips(){
@@ -10502,21 +11317,34 @@ function renderSpeakChips(){
       renderSpeakChips(); nextSpeakWord();
     });
   });
-  $("speakModes").innerHTML=[{id:"word",name:"唸單字"},{id:"sentence",name:"唸例句"}].map(function(m){
+  $("speakScopes").style.display=speakState.mode==="pair"?"none":"";
+  $("speakModes").innerHTML=[{id:"word",name:"唸單字"},{id:"sentence",name:"唸例句"},
+    {id:"pair",name:"最小對比"},{id:"shadow",name:"跟讀對比"}].map(function(m){
     return '<button class="chip" type="button" data-smode="'+m.id+'" aria-pressed="'+(speakState.mode===m.id)+'">'+m.name+'</button>';
   }).join("");
   document.querySelectorAll("[data-smode]").forEach(function(b){
     b.addEventListener("click",function(){
-      speakState.mode=b.getAttribute("data-smode"); speakState.queue=[];
+      speakState.mode=b.getAttribute("data-smode"); speakState.queue=[]; speakState.pairQueue=[];
       renderSpeakChips(); nextSpeakWord();
     });
   });
 }
 function nextSpeakWord(){
   stopAllSpeak();
+  cancelKaraoke();
   if(speakState.audioUrl){ URL.revokeObjectURL(speakState.audioUrl); speakState.audioUrl=null; }
   speakState.selfScored=false;
+  speakState.fluNote=""; speakState.shadowScore=null;
   hideMsg("speakMsg");
+  if(speakState.mode==="pair"){
+    if(!speakState.pairQueue.length)
+      speakState.pairQueue=shuffle(MINIMAL_PAIRS.map(function(_,i){ return i; }));
+    speakState.pair=MINIMAL_PAIRS[speakState.pairQueue.shift()];
+    speakState.pairTarget=Math.random()<0.5?0:1;
+    speakState.word=null;
+    renderSpeakCard("");
+    return;
+  }
   if(!speakState.queue.length) speakState.queue=shuffle(speakPool());
   speakState.word=speakState.queue.shift()||null;
   renderSpeakCard("");
@@ -10730,21 +11558,36 @@ function scoreSpeaking(target,transcript){
   });
   return Math.round(points/t.length*100);
 }
-function speakingDiff(target,transcript){
+/* 每個目標單字對到聽到的最佳單字與相似度（逐字三色與 KK 比對共用） */
+function wordFeedback(target,transcript){
   const heard=speakNormWords(transcript);
   const used=new Set();
-  return speakNormWords(target).map(function(w){
-    let bestI=-1,bestSim=0;
+  return speakNormWords(target).map(function(w,i){
+    let bestI=-1,bestSim=0,bestWord="";
     heard.forEach(function(x,idx){
       if(used.has(idx)) return;
       const sim=speakWordSim(w,x);
-      if(sim>bestSim){ bestSim=sim; bestI=idx; }
+      if(sim>bestSim){ bestSim=sim; bestI=idx; bestWord=x; }
     });
     if(bestI>=0&&bestSim>=0.5) used.add(bestI);
-    const cls=bestSim>=0.88?"diff-ok":bestSim>=0.5?"diff-near":"diff-miss";
-    return '<span class="'+cls+'">'+esc(w)+'</span>';
+    return {word:w,index:i,sim:bestSim,heard:bestSim>=0.5?bestWord:"",heardCount:heard.length};
+  });
+}
+/* 逐字綠／黃／紅標籤；partial=辨識進行中，還沒唸到的字先灰色虛線 */
+function speakingDiff(target,transcript,partial){
+  return wordFeedback(target,transcript).map(function(f){
+    let cls,mark,label;
+    if(f.sim>=0.88){ cls="ok"; mark="✓"; label="唸對"; }
+    else if(f.sim>=0.5){ cls="near"; mark="~"; label="接近"; }
+    else if(partial&&f.index>=f.heardCount){ cls="wait"; mark="…"; label="還沒唸到"; }
+    else{ cls="miss"; mark="✕"; label="沒唸對"; }
+    return '<span class="wpill '+cls+'" role="img" aria-label="'+esc(f.word)+' '+label
+      +(f.heard&&f.heard!==f.word?'，聽到 '+esc(f.heard):"")+'"'
+      +(f.heard&&f.heard!==f.word?' title="聽到：'+esc(f.heard)+'"':"")
+      +'>'+esc(f.word)+'<small aria-hidden="true">'+mark+'</small></span>';
   }).join(" ");
 }
+const SPEAK_LEGEND="綠色唸對、黃色接近（部分分數）、紅色沒唸對或沒聽到。";
 /* 依差異類型給提示：同音、母音、字尾、漏字 */
 function speakingHint(target,heard,score){
   const t=speakNormWords(target), h=speakNormWords(heard);
@@ -10781,6 +11624,157 @@ function speakingHint(target,heard,score){
   }
   return "";
 }
+
+/* ============ KK 音標逐音比對：指出哪個音唸錯、怎麼唸 ============ */
+const PH_VOICING={p:"b",b:"p",t:"d",d:"t",k:"g",g:"k",f:"v",v:"f",s:"z",z:"s",
+  "ʃ":"ʒ","ʒ":"ʃ","tʃ":"dʒ","dʒ":"tʃ","θ":"ð","ð":"θ"};
+function phonemeNear(a,b){
+  if(a===b) return true;
+  if(PH_VOICING[a]===b) return true;
+  const ca=phonemeCat(a),cb=phonemeCat(b);
+  if(ca!=="c"&&cb!=="c") return true; /* 母音唸成另一個母音：接近 */
+  if("mnŋ".indexOf(a)>=0&&"mnŋ".indexOf(b)>=0) return true;
+  if((a==="l"&&b==="r")||(a==="r"&&b==="l")) return true;
+  if((a==="θ"&&b==="s")||(a==="s"&&b==="θ")) return true;
+  if((a==="ʃ"&&b==="tʃ")||(a==="tʃ"&&b==="ʃ")) return true;
+  if((a==="v"&&b==="w")||(a==="w"&&b==="v")) return true;
+  if((a==="v"&&b==="b")||(a==="b"&&b==="v")) return true;
+  return false;
+}
+/* 音素對齊（編輯距離回溯）：回傳 [{t:目標音,h:聽到音,kind:ok/near/miss/extra}] */
+function alignPhonemes(target,heard){
+  const m=target.length,n=heard.length;
+  const dp=[];
+  for(let i=0;i<=m;i++){ dp.push(new Array(n+1).fill(0)); dp[i][0]=i; }
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const sub=dp[i-1][j-1]+(target[i-1]===heard[j-1]?0:phonemeNear(target[i-1],heard[j-1])?0.55:1);
+    dp[i][j]=Math.min(sub,dp[i-1][j]+1,dp[i][j-1]+1);
+  }
+  const ops=[];let i=m,j=n;
+  while(i>0||j>0){
+    if(i>0&&j>0){
+      const cost=target[i-1]===heard[j-1]?0:phonemeNear(target[i-1],heard[j-1])?0.55:1;
+      if(Math.abs(dp[i][j]-(dp[i-1][j-1]+cost))<1e-9){
+        ops.unshift({t:target[i-1],h:heard[j-1],
+          kind:cost===0?"ok":cost<1?"near":"miss",pos:i-1});
+        i--; j--; continue;
+      }
+    }
+    if(i>0&&Math.abs(dp[i][j]-(dp[i-1][j]+1))<1e-9){
+      ops.unshift({t:target[i-1],h:"",kind:"miss",pos:i-1}); i--; continue;
+    }
+    ops.unshift({t:"",h:heard[j-1],kind:"extra",pos:i}); j--;
+  }
+  return ops;
+}
+function kkChipHtml(ph,cls,sub){
+  return '<span class="kkchip '+cls+' ph-'+phonemeCat(ph)+'">'+esc(ph)
+    +(sub?'<small>'+esc(sub)+'</small>':"")+'</span>';
+}
+/* 單字 KK 比對區塊：目標音素逐個上色，錯音附唸法說明 */
+function kkAnalysisHtml(targetWord,heardWord){
+  const t=wordPhonemes(targetWord);
+  if(!t.ph.length) return "";
+  const h=heardWord?wordPhonemes(heardWord):{ph:[],kk:"",estimated:false};
+  const ops=alignPhonemes(t.ph,h.ph);
+  let chips="",issues=[];
+  ops.forEach(function(op){
+    if(op.kind==="extra"){
+      chips+=kkChipHtml(op.h,"extra","+多唸");
+      issues.push("多唸了 <b>"+esc(op.h)+"</b> 這個音，目標字裡沒有，唸的時候不要加上去。");
+      return;
+    }
+    chips+=kkChipHtml(op.t,op.kind,
+      op.kind==="ok"?"":op.h?"→"+op.h:"沒唸到");
+    if(op.kind==="ok") return;
+    const info=kkInfo(op.t);
+    if(!op.h){
+      if(op.pos===t.ph.length-1&&phonemeCat(op.t)==="c")
+        issues.push("字尾的 <b>"+esc(op.t)+"</b> 沒有唸出來："+esc(info.tip)
+          +"字尾音要輕輕收尾，不要吞掉，也不要在後面加母音。");
+      else
+        issues.push("<b>"+esc(op.t)+"</b> 這個音漏掉了："+esc(info.tip));
+    }else{
+      issues.push("<b>"+esc(op.t)+"</b> 唸成了 <b>"+esc(op.h)+"</b>："
+        +esc(op.t)+" 要"+esc(info.tip)
+        +(info.ex?"（例字 "+esc(info.ex)+(info.exZh?"，"+esc(info.exZh):"")+"）":""));
+    }
+  });
+  const allOk=ops.every(function(op){ return op.kind==="ok"; });
+  let html='<div class="kkanalysis"><div class="kktitle">KK 音標比對：<b>'+esc(targetWord)+'</b> '
+    +'<span class="kkword">'+esc(t.kk)+'</span>'
+    +(heardWord&&heardWord.toLowerCase()!==targetWord.toLowerCase()
+      ?' → 聽到 <b>'+esc(heardWord)+'</b> <span class="kkword">'+esc(h.kk)+'</span>'
+      :heardWord?' → 聽到 <b>'+esc(heardWord)+'</b>':" → 沒有聽到這個字")
+    +'</div><div class="kkchips">'+chips+'</div>'
+    + kkLegendHtml();
+  if(allOk) html+='<div class="kkok">每個音都唸對了，很棒！</div>';
+  else if(issues.length)
+    html+='<ul class="kkissues">'+issues.slice(0,3).map(function(x){
+      return "<li>"+x+"</li>"; }).join("")+"</ul>";
+  if(h.estimated&&heardWord)
+    html+='<div class="note" style="margin-top:6px">聽到的字不在字庫裡，它的音標是依拼字估計，僅供參考。</div>';
+  html+='</div>';
+  return html;
+}
+/* 目標是單字就比對該字；例句就挑唸錯最明顯的 1–2 個字比對 */
+function kkCompareHtml(target,heard){
+  const fb=wordFeedback(target,heard);
+  if(fb.length===1) return kkAnalysisHtml(fb[0].word,fb[0].heard);
+  const bad=fb.filter(function(f){ return f.sim<0.88; })
+    .sort(function(a,b){ return a.sim-b.sim; }).slice(0,2);
+  if(!bad.length) return "";
+  return bad.map(function(f){ return kkAnalysisHtml(f.word,f.heard); }).join("");
+}
+
+/* ============ 流暢度提示（太慢／停頓／太晚開口） ============ */
+/* flu: {waitMs,speakMs,pauses,longestPauseMs,spanMs,voice} */
+function fluencyHtml(flu,target){
+  if(!flu) return "";
+  const words=speakNormWords(target).length||1;
+  const notes=[];let level="good",label="順暢";
+  const speakMs=flu.spanMs||flu.speakMs||0;
+  if(words>=3&&speakMs>0){
+    const eff=Math.max(400,speakMs-(flu.voice?0:400));
+    const wpm=Math.round(words/(eff/60000));
+    if(wpm<40){ level="bad"; label="唸得太慢";
+      notes.push("大約每分鐘 "+wpm+" 個字。先聽一次範例，跟著它的節奏連著唸，不要一個字一個字停。");
+    }else if(wpm<65){ if(level==="good"){ level="warn"; label="有點慢"; }
+      notes.push("大約每分鐘 "+wpm+" 個字，再連貫一點會更自然。");
+    }else notes.push("大約每分鐘 "+wpm+" 個字，節奏很好。");
+  }
+  if(flu.pauses>0&&words>=3){
+    if(level==="good"){ level="warn"; label="停頓較多"; }
+    notes.push("中間停頓了 "+flu.pauses+" 次"
+      +(flu.longestPauseMs>1500?"（最長約 "+(flu.longestPauseMs/1000).toFixed(1)+" 秒）":"")
+      +"。試著把句子分成小段，一段連著唸完再換氣。");
+  }
+  if(flu.waitMs>3500){
+    if(level==="good"){ level="warn"; label="太晚開口"; }
+    notes.push("按麥克風後想了比較久才開口。先在心裡唸一次，再按麥克風馬上唸。");
+  }
+  if(words<=2&&speakMs>3200&&!flu.voice){
+    if(level==="good"){ level="warn"; label="唸得有點拖"; }
+    notes.push("單字唸得有點拖，母音不要拉太長，唸完就停。");
+  }
+  if(flu.voice&&speakMs>0){
+    const expect=words*0.46;
+    notes.push("你唸了約 "+(speakMs/1000).toFixed(1)+" 秒，範例大約 "+expect.toFixed(1)+" 秒。");
+    if(words>=3&&speakMs/1000>expect*1.9&&level==="good"){ level="warn"; label="唸得太慢"; }
+  }
+  if(!notes.length) return "";
+  return '<div><span class="fluency '+level+'" role="status"><span class="fdot"></span>'
+    +'<span>流暢度：'+label+'。'+esc(notes.join(" "))+'</span></span></div>';
+}
+/* 錄音音量活動 → 流暢度資料（停頓＝有聲段之間超過 0.8 秒靜音） */
+function voiceFluency(session){
+  const v=session&&session.voice;
+  if(!v||!v.first||!v.last||v.last<=v.first) return null;
+  return {voice:true,spanMs:v.last-v.first,pauses:v.pauses||0,
+    longestPauseMs:v.longest||0,waitMs:0,speakMs:v.last-v.first};
+}
+
 function speakSupport(){
   const ua=navigator.userAgent||"";
   return {
@@ -10945,6 +11939,17 @@ function runVolMeter(analyser,fillId,hintId,session){
     rms=Math.sqrt(rms/buf.length);
     if(peak>session.peak) session.peak=peak;
     if(rms>session.rmsPeak) session.rmsPeak=rms;
+    const nowMs=Date.now();
+    if(!session.voice) session.voice={first:0,last:0,prev:0,pauses:0,longest:0};
+    if(rms>=0.014){
+      const v=session.voice;
+      if(!v.first) v.first=nowMs;
+      if(v.prev&&nowMs-v.prev>800){
+        v.pauses++;
+        if(nowMs-v.prev>v.longest) v.longest=nowMs-v.prev;
+      }
+      v.last=nowMs; v.prev=nowMs;
+    }
     const fill=$(fillId),hint=$(hintId);
     if(fill){
       const pct=Math.max(0,Math.min(100,Math.round(Math.sqrt(rms)*165)));
@@ -11088,8 +12093,11 @@ function stopAllSpeak(){
   if(st.stream){ st.stream.getTracks().forEach(function(t){t.stop();}); st.stream=null; }
 }
 function speakTarget(){
+  if(speakState.mode==="pair"&&speakState.pair)
+    return speakState.pair.words[speakState.pairTarget];
   const w=speakState.word;
-  return w?(speakState.mode==="sentence"&&w.exEn?w.exEn:w.en):"";
+  if(!w) return "";
+  return (speakState.mode==="sentence"||speakState.mode==="shadow")&&w.exEn?w.exEn:w.en;
 }
 function failHtml(title,detail){
   return '<div class="speakfail"><strong>'+esc(title)+'</strong><br>'+detail
@@ -11100,7 +12108,7 @@ function failHtml(title,detail){
     + '<button class="btn small" type="button" data-action="mictest">測試麥克風音量</button>'
     + '</div></div>';
 }
-function scoreHtml(score,heard,target,self,alts){
+function scoreHtml(score,heard,target,self,alts,flu){
   const stars=score>=90?5:score>=75?4:score>=55?3:score>=35?2:1;
   const praise=score>=90?"唸得非常好！":score>=75?"很好，再注意一點點細節。":score>=55?"不錯，聽一次發音再跟讀看看。":"再試一次，先聽發音慢慢唸。";
   let html='<div class="stars">'+"★".repeat(stars)+"☆".repeat(5-stars)+'</div>'
@@ -11109,9 +12117,11 @@ function scoreHtml(score,heard,target,self,alts){
   if(!self){
     const hint=speakingHint(target,heard,score);
     html+='<div style="margin-top:6px">目標：'+speakingDiff(target,heard)+'</div>'
-      + '<div class="note">綠色唸對、橘色接近（部分分數）、紅色波浪線沒聽到。聽到你唸：「'+esc(heard)+'」'
+      + '<div class="note">'+SPEAK_LEGEND+'聽到你唸：「'+esc(heard)+'」'
       + (alts&&alts.length>1?'；其他可能聽到的：'+alts.slice(1,4).map(function(x){return "「"+esc(x)+"」";}).join("、"):"")
       + '</div>'
+      + kkCompareHtml(target,heard)
+      + fluencyHtml(flu,target)
       + (hint?'<div class="note" style="margin-top:5px">💡 '+esc(hint)+'</div>':"")
       + (score<55?'<div class="note" style="margin-top:5px">🔊 分數偏低也可能是音量太小或環境太吵：把手機拿近一點（約 20–30 公分）、到安靜一點的地方大聲唸，或先測試麥克風音量。口說分數不會卡住進度，可以直接換下一個字。</div>':"");
   }
@@ -11136,75 +12146,27 @@ function wireSpeakActions(root,target){
   root.querySelectorAll("[data-action]").forEach(function(b){
     b.addEventListener("click",function(){
       const a=b.getAttribute("data-action");
-      if(a==="next") nextSpeakWord();
+      if(a==="next"||a==="nextpair") nextSpeakWord();
       else if(a==="record") startRecording(target);
       else if(a==="mictest") startMicTest();
       else if(a==="recheckmic") recheckMicPermission();
+      else if(a==="swaptarget"){
+        stopAllSpeak(); cancelKaraoke();
+        speakState.pairTarget=1-speakState.pairTarget;
+        speakState.selfScored=false;
+        renderSpeakCard("");
+      }
+      else if(a==="playmine") playShadowMine();
+      else if(a==="playboth") playShadowBoth(target);
       else if(a==="retry"){
-        if(speakSupport().recognition) toggleListening(target);
+        if(speakState.mode==="shadow") startRecording(target);
+        else if(speakSupport().recognition) toggleListening(target);
         else startRecording(target);
       }
     });
   });
 }
-function renderSpeakCard(resultHtml){
-  const w=speakState.word;
-  const box=$("speakCard");
-  if(!w){
-    box.innerHTML='<div class="empty">這個範圍目前沒有單字。我的單字庫是空的時，先匯入單字或改選內建字庫。</div>';
-    return;
-  }
-  const target=speakTarget();
-  const sup=speakSupport();
-  let warn="";
-  if(!sup.recognition)
-    warn='<div class="speakwarn"><strong>這個瀏覽器不支援語音辨識，唸完不會自動給分。</strong><br>'
-      + '請複製這個頁面的連結，改用 <strong>Android Chrome</strong>（或電腦 Chrome／Edge）開啟再唸；'
-      + '也可以直接用下方「錄音回放＋自己評分」，一樣可以練習。</div>';
-  else if(sup.inApp)
-    warn='<div class="speakwarn">你看起來是在 <strong>App 內建瀏覽器</strong>裡開啟，麥克風和語音辨識常被擋住、唸完沒分數。'
-      + '建議複製連結改用 <strong>Chrome</strong> 開啟；也可以用下方「錄音回放＋自己評分」。</div>';
-  else if(!sup.secure)
-    warn='<div class="speakwarn">目前不是安全連線（https），瀏覽器不會開放麥克風。請改用 https 連結或 Chrome 開啟。</div>';
-  box.innerHTML='<div class="center">'
-    + warn
-    + emojiHtml(w.en,"qemoji")
-    + '<div class="qword">'+esc(w.en)+'</div>'
-    + '<div>'+kkHtml(w)+' <span class="qpos">'+esc(w.zh)+'</span></div>'
-    + (speakState.mode==="sentence"&&w.exEn?highlightExample(w,{swap:false}):"")
-    + '<div class="btnrow" style="justify-content:center;margin:14px 0">'
-    + speakBtn(target)
-    + '<button class="btn small" type="button" id="speakNext">換一個字</button></div>'
-    + '<button class="micbtn" type="button" id="micBtn">'
-    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg>'
-    + '<span id="micLabel">'+(sup.recognition?"按我跟讀":"錄音跟讀")+'</span></button>'
-    + volMeterHtml("speakVolFill","speakVolHint")
-    + '<div class="note" style="margin-top:2px">唸的時候把手機拿近一點（約 20–30 公分），大聲清楚地唸。</div>'
-    + '<div class="liveheard" id="speakLive" aria-live="polite"></div>'
-    + '<div id="micPermBox"></div>'
-    + '<div class="selfrow"><button class="btn small" type="button" data-action="record">錄音回放＋自己評分</button>'
-    + '<button class="btn small" type="button" id="micTestBtn" data-action="mictest">測試麥克風音量</button></div>'
-    + '<div id="speakResult" style="margin-top:14px">'+(resultHtml||"")
-    + (resultHtml&&speakState.audioUrl?'<div style="margin-top:10px"><div class="note">聽聽自己剛才唸的（回放音量已自動放大）：</div><audio controls preload="auto" src="'+speakState.audioUrl+'" style="width:100%;max-width:340px;margin-top:6px"></audio>'
-        + (speakState.volNote?'<div class="note" style="margin-top:6px">'+esc(speakState.volNote)+'</div>':"")+'</div>':"")
-    + '</div></div>';
-  $("speakNext").addEventListener("click",nextSpeakWord);
-  $("micBtn").addEventListener("click",function(){
-    if(speakState.recording){ stopRecording(); return; }
-    if(speakState.listening&&speakState.rec){ speakState.rec.stop(); return; }
-    if(!speakSupport().recognition){ startRecording(target); return; }
-    toggleListening(target);
-  });
-  wireSpeakActions(box,target);
-  /* 一進口說頁就先偵測：權限已被封鎖時直接顯示步驟，不用等唸完才失敗 */
-  if(!resultHtml){
-    queryMicPermState().then(function(state){
-      const permBox=$("micPermBox");
-      if(state!=="denied"||!permBox||!document.contains(permBox)) return;
-      permBox.innerHTML=micDeniedGuideHtml({title:"偵測到麥克風權限目前是「封鎖」，口說會收不到聲音。先照下面步驟改成「允許」："});
-      wireSpeakActions(permBox,target);
-    });
-  }
+function wireSelfScore(box,target){
   box.querySelectorAll("[data-selfscore]").forEach(function(b){
     b.addEventListener("click",function(){
       const score=parseInt(b.getAttribute("data-selfscore"),10)||0;
@@ -11215,10 +12177,321 @@ function renderSpeakCard(resultHtml){
       }
       buzz(score>=55?60:[90,60,90]);
       playFeedbackSound(score>=55);
-      renderSpeakCard(scoreHtml(score,"",target,true));
+      if(speakState.mode==="shadow"){
+        speakState.shadowScore=score;
+        renderSpeakCard(shadowResultHtml(score));
+      }else if(speakState.mode==="pair"){
+        renderSpeakCard(pairScoreHtml(score,"",null,null,true));
+      }else{
+        renderSpeakCard(scoreHtml(score,"",target,true));
+      }
     });
   });
 }
+function speakWarnHtml(sup){
+  if(!sup.recognition)
+    return '<div class="speakwarn"><strong>這個瀏覽器不支援語音辨識，唸完不會自動給分。</strong><br>'
+      + '請複製這個頁面的連結，改用 <strong>Android Chrome</strong>（或電腦 Chrome／Edge）開啟再唸；'
+      + '也可以直接用下方「錄音回放＋自己評分」，一樣可以練習。</div>';
+  if(sup.inApp)
+    return '<div class="speakwarn">你看起來是在 <strong>App 內建瀏覽器</strong>裡開啟，麥克風和語音辨識常被擋住、唸完沒分數。'
+      + '建議複製連結改用 <strong>Chrome</strong> 開啟；也可以用下方「錄音回放＋自己評分」。</div>';
+  if(!sup.secure)
+    return '<div class="speakwarn">目前不是安全連線（https），瀏覽器不會開放麥克風。請改用 https 連結或 Chrome 開啟。</div>';
+  return "";
+}
+function micBlockHtml(sup,label){
+  return '<button class="micbtn" type="button" id="micBtn">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg>'
+    + '<span id="micLabel">'+esc(label||(sup.recognition?"按我跟讀":"錄音跟讀"))+'</span></button>'
+    + volMeterHtml("speakVolFill","speakVolHint")
+    + '<div class="note" style="margin-top:2px">唸的時候把手機拿近一點（約 20–30 公分），大聲清楚地唸。</div>'
+    + '<div class="liveheard" id="speakLive" aria-live="polite"></div>'
+    + '<div id="micPermBox"></div>';
+}
+function wireSpeakCardCommon(box,target,resultHtml){
+  const nextBtn=$("speakNext");
+  if(nextBtn) nextBtn.addEventListener("click",nextSpeakWord);
+  $("micBtn").addEventListener("click",function(){
+    if(speakState.recording){ stopRecording(); return; }
+    if(speakState.listening&&speakState.rec){ speakState.rec.stop(); return; }
+    if(speakState.mode==="shadow"){ startRecording(target); return; }
+    if(!speakSupport().recognition){ startRecording(target); return; }
+    toggleListening(target);
+  });
+  wireSpeakActions(box,target);
+  if(!resultHtml){
+    queryMicPermState().then(function(state){
+      const permBox=$("micPermBox");
+      if(state!=="denied"||!permBox||!document.contains(permBox)) return;
+      permBox.innerHTML=micDeniedGuideHtml({title:"偵測到麥克風權限目前是「封鎖」，口說會收不到聲音。先照下面步驟改成「允許」："});
+      wireSpeakActions(permBox,target);
+    });
+  }
+  wireSelfScore(box,target);
+}
+function speakResultAudioHtml(){
+  if(!speakState.audioUrl||speakState.mode==="shadow") return "";
+  return '<div style="margin-top:10px"><div class="note">聽聽自己剛才唸的（回放音量已自動放大，錄音只在這台裝置播放、不上傳）：</div>'
+    + '<audio controls preload="auto" src="'+speakState.audioUrl+'" style="width:100%;max-width:340px;margin-top:6px"></audio>'
+    + (speakState.volNote?'<div class="note" style="margin-top:6px">'+esc(speakState.volNote)+'</div>':"")
+    + '</div>';
+}
+
+/* ============ 最小對比練習：只差一個音，唸錯意思就變了 ============ */
+const MINIMAL_PAIRS=[
+  {words:["eight","it"],contrast:"母音 e / ɪ",tip:"eight 的 e 要拉長滑向「依」；it 的 ɪ 短短放鬆。母音拉長短不同，意思完全不同。"},
+  {words:["ship","sheep"],contrast:"母音 ɪ / i",tip:"ship 的 ɪ 短促；sheep 的 i 嘴角拉開唸長「依」。"},
+  {words:["sit","seat"],contrast:"母音 ɪ / i",tip:"sit 唸短；seat 唸長。把 i 拉長才不會變成 sit。"},
+  {words:["live","leave"],contrast:"母音 ɪ / i",tip:"live 短音；leave 長音，嘴角往兩邊拉。"},
+  {words:["cat","cut"],contrast:"母音 æ / ʌ",tip:"cat 嘴巴張大拉開；cut 嘴巴半開放鬆，短短的「啊」。"},
+  {words:["cap","cup"],contrast:"母音 æ / ʌ",tip:"cap 張大嘴；cup 放鬆短音。"},
+  {words:["bed","bad"],contrast:"母音 ɛ / æ",tip:"bed 嘴巴半開短「欸」；bad 嘴巴張更大、嘴角拉開。"},
+  {words:["pen","pan"],contrast:"母音 ɛ / æ",tip:"pen 半開；pan 張大。聽聽兩個發音再唸。"},
+  {words:["bet","bat"],contrast:"母音 ɛ / æ",tip:"bet 是短「欸」；bat 嘴巴張大。"},
+  {words:["full","fool"],contrast:"母音 ʊ / u",tip:"full 嘴唇微圓短「烏」；fool 嘴唇收小收圓唸長。"},
+  {words:["pull","pool"],contrast:"母音 ʊ / u",tip:"pull 短音放鬆；pool 長音收圓。"},
+  {words:["hat","hot"],contrast:"母音 æ / ɑ",tip:"hat 嘴角拉開張大；hot 嘴巴大開唸深處的「啊」。"},
+  {words:["look","luck"],contrast:"母音 ʊ / ʌ",tip:"look 嘴唇微圓；luck 嘴巴半開短「啊」。"},
+  {words:["pin","pen"],contrast:"母音 ɪ / ɛ",tip:"pin 嘴巴小一點短「一」；pen 嘴巴半開「欸」。"},
+  {words:["desk","disk"],contrast:"母音 ɛ / ɪ",tip:"desk 半開；disk 短促放鬆。"},
+  {words:["think","sink"],contrast:"子音 θ / s",tip:"think 舌尖要放在上下牙齒之間吹氣；sink 舌尖不碰牙齒。"},
+  {words:["three","tree"],contrast:"子音 θ / t",tip:"three 開頭咬舌吹氣；tree 舌尖頂住彈開。"},
+  {words:["thin","tin"],contrast:"子音 θ / t",tip:"thin 咬舌；tin 舌尖彈開。"},
+  {words:["mouth","mouse"],contrast:"字尾 θ / s",tip:"mouth 字尾咬舌吹氣；mouse 字尾是細細的 s。字尾音要唸出來。"},
+  {words:["they","day"],contrast:"子音 ð / d",tip:"they 舌尖放牙齒之間震動；day 舌尖頂住彈開。"},
+  {words:["very","berry"],contrast:"子音 v / b",tip:"very 上牙咬下唇震動；berry 雙唇閉緊彈開。"},
+  {words:["vest","west"],contrast:"子音 v / w",tip:"vest 咬下唇；west 嘴唇收圓像吹口哨。"},
+  {words:["fan","van"],contrast:"子音 f / v",tip:"fan 只吹氣喉嚨不震；van 喉嚨要震動。"},
+  {words:["wine","vine"],contrast:"子音 w / v",tip:"wine 嘴唇收圓；vine 咬下唇震動。"},
+  {words:["light","right"],contrast:"子音 l / r",tip:"light 舌尖頂住上齒後面；right 舌頭往後捲不碰任何地方。"},
+  {words:["grass","glass"],contrast:"子音 r / l",tip:"grass 的 r 捲舌；glass 的 l 舌尖頂住。"},
+  {words:["pray","play"],contrast:"子音 r / l",tip:"pray 捲舌；play 舌尖頂住。"},
+  {words:["cheap","jeep"],contrast:"子音 tʃ / dʒ",tip:"cheap 喉嚨不震；jeep 喉嚨震動。"},
+  {words:["wash","watch"],contrast:"子音 ʃ / tʃ",tip:"wash 是長長的「噓」；watch 開頭先有 t 的彈開。"},
+  {words:["sheep","cheap"],contrast:"子音 ʃ / tʃ",tip:"sheep 直接吹氣；cheap 先彈開再吹氣。"},
+  {words:["zoo","sue"],contrast:"子音 z / s",tip:"zoo 喉嚨震動像蜜蜂；sue 只吹氣。"},
+  {words:["bus","buzz"],contrast:"字尾 s / z",tip:"bus 字尾只吹氣；buzz 字尾喉嚨震動。字尾不要吞掉。"},
+  {words:["back","bag"],contrast:"字尾 k / g",tip:"back 字尾 k 輕輕收尾；bag 字尾 g 喉嚨震動。"},
+  {words:["leaf","leave"],contrast:"字尾 f / v",tip:"leaf 字尾咬唇吹氣；leave 字尾咬唇震動。"},
+  {words:["sing","sin"],contrast:"字尾 ŋ / n",tip:"sing 字尾舌根頂住、鼻子出聲嘴巴不閉；sin 舌尖頂住。"},
+  {words:["yet","jet"],contrast:"子音 j / dʒ",tip:"yet 像快速的「依」滑過去；jet 先彈開再摩擦。"},
+  {words:["coat","goat"],contrast:"子音 k / g",tip:"coat 送氣喉嚨不震；goat 喉嚨震動。"},
+  {words:["pill","bill"],contrast:"子音 p / b",tip:"pill 雙唇彈開送氣；bill 喉嚨震動。"},
+  {words:["town","down"],contrast:"子音 t / d",tip:"town 舌尖彈開送氣；down 喉嚨震動。"}
+];
+function pairWordObj(en){
+  return builtinWord(en)||{en:en,zh:"",kk:wordPhonemes(en).kk,pos:"",exEn:"",exZh:""};
+}
+function pairKkChipsHtml(en,otherEn){
+  const a=wordPhonemes(en).ph,b=wordPhonemes(otherEn).ph;
+  const diffPos={};
+  alignPhonemes(a,b).forEach(function(op){
+    if(op.kind!=="ok"&&op.t) diffPos[op.pos]=true;
+  });
+  return '<div class="kkchips">'+a.map(function(ph,i){
+    return kkChipHtml(ph,diffPos[i]?"hl":"",diffPos[i]?"差在這":"");
+  }).join("")+'</div>';
+}
+function renderPairCard(box,warn,resultHtml){
+  const pair=speakState.pair,target=speakTarget();
+  const sup=speakSupport();
+  const cards=pair.words.map(function(en,side){
+    const w=pairWordObj(en),isTarget=side===speakState.pairTarget;
+    return '<div class="paircard'+(isTarget?" target":"")+'">'
+      + '<div class="pairword">'+esc(en)+'</div>'
+      + pairKkChipsHtml(en,pair.words[1-side])
+      + '<div class="pairzh">'+esc(firstSense(w.zh))+' '+kkHtml(w,"kk")+'</div>'
+      + speakBtn(en)
+      + '<div class="pairpick">'+(isTarget
+          ? '<span class="contrasttag">要唸這個</span>'
+          : '<button class="btn small" type="button" data-pairside="'+side+'">改唸這個</button>')
+      + '</div></div>';
+  }).join("");
+  const targetObj=pairWordObj(target);
+  box.innerHTML='<div class="center">'
+    + warn
+    + '<div><span class="contrasttag">最小對比・'+esc(pair.contrast)+'</span></div>'
+    + '<div class="note" style="margin-top:7px">兩個字只差一個音（黃色標出的音），唸錯意思就變了。先各聽一次發音，再唸目標字。</div>'
+    + '<div class="pairgrid">'+cards+'</div>'
+    + kkLegendHtml()
+    + '<div class="note" style="margin-top:8px;max-width:600px;margin-left:auto;margin-right:auto">💡 '+esc(pair.tip)+'</div>'
+    + '<div class="pairprompt">請唸：<b>'+esc(target)+'</b>（'+esc(firstSense(targetObj.zh))+'）</div>'
+    + '<div class="btnrow" style="justify-content:center;margin:12px 0">'
+    + speakBtn(target,"正確發音")
+    + '<button class="btn small" type="button" data-action="swaptarget">唸另一邊</button>'
+    + '<button class="btn small" type="button" id="speakNext">換一組</button></div>'
+    + micBlockHtml(sup)
+    + '<div class="selfrow"><button class="btn small" type="button" data-action="record">錄音回放＋自己評分</button>'
+    + '<button class="btn small" type="button" id="micTestBtn" data-action="mictest">測試麥克風音量</button></div>'
+    + '<div id="speakResult" style="margin-top:14px">'+(resultHtml||"")
+    + (resultHtml?speakResultAudioHtml():"")
+    + '</div></div>';
+  box.querySelectorAll("[data-pairside]").forEach(function(b){
+    b.addEventListener("click",function(){
+      stopAllSpeak(); cancelKaraoke();
+      speakState.pairTarget=parseInt(b.getAttribute("data-pairside"),10)||0;
+      speakState.selfScored=false;
+      renderSpeakCard("");
+    });
+  });
+  wireSpeakCardCommon(box,target,resultHtml);
+}
+function pairScoreValue(target,heard){
+  const pair=speakState.pair;
+  const other=pair?pair.words[1-speakState.pairTarget]:"";
+  const heardWords=speakNormWords(heard);
+  const simT=Math.max.apply(null,heardWords.map(function(x){ return speakWordSim(target,x); }).concat([0]));
+  const simO=other?Math.max.apply(null,heardWords.map(function(x){ return speakWordSim(other,x); }).concat([0])):0;
+  const otherMatched=!!other&&simO>=0.88&&simO>simT;
+  let score;
+  if(otherMatched) score=40;
+  else if(simT>=0.97) score=100;
+  else if(simT>=0.88) score=90;
+  else score=Math.min(70,scoreSpeaking(target,heard));
+  return {score:score,other:other,otherMatched:otherMatched,simT:simT};
+}
+function pairScoreHtml(score,heard,alts,flu,self){
+  const target=speakTarget();
+  const pair=speakState.pair;
+  const stars=score>=90?5:score>=75?4:score>=55?3:score>=35?2:1;
+  const res=self?{otherMatched:false,other:""}:pairScoreValue(target,heard);
+  let praise;
+  if(self) praise="自己評分完成，換另一邊再練一次對比。";
+  else if(res.otherMatched)
+    praise="聽起來像「"+res.other+"」，不是「"+target+"」。差別就在那一個音，聽一次正確發音再唸。";
+  else if(score>=90) praise="唸得很準，這個音分得很清楚！";
+  else if(score>=55) praise="接近了，再注意黃色標出的那個音。";
+  else praise="再試一次，先各聽一次兩個字的發音，分清楚再唸。";
+  let html='<div class="stars">'+"★".repeat(stars)+"☆".repeat(5-stars)+'</div>'
+    + '<div style="font-size:26px;font-weight:800">'+score+' 分'
+    + (self?' <span class="note">（自己評分）</span>':"")+'</div>'
+    + '<div>'+esc(praise)+'</div>';
+  if(!self){
+    const fb=wordFeedback(target,heard)[0];
+    html+='<div style="margin-top:6px">目標：'+speakingDiff(target,heard)+'</div>'
+      + '<div class="note">'+SPEAK_LEGEND+'聽到你唸：「'+esc(heard)+'」</div>'
+      + kkAnalysisHtml(target,fb?fb.heard:"")
+      + fluencyHtml(flu,target)
+      + (pair?'<div class="note" style="margin-top:6px">💡 '+esc(pair.tip)+'</div>':"");
+  }
+  html+='<div class="selfrow">'
+    + '<button class="btn small primary" type="button" data-action="retry">再唸一次</button>'
+    + speakBtn(target,"正確發音")
+    + '<button class="btn small" type="button" data-action="swaptarget">唸另一邊</button>'
+    + '<button class="btn small" type="button" data-action="nextpair">下一組</button></div>';
+  return html;
+}
+
+/* ============ 跟讀對比：聽範例 → 錄自己 → 播放對比 ============ */
+function shadowResultHtml(score){
+  const target=speakTarget();
+  let html='<div class="shadowcompare"><div class="shadowtitle">播放對比</div>'
+    + '<div class="note" style="margin:4px 0 9px">先聽範例，再聽自己的，聽聽哪裡不一樣。錄音只在這台裝置播放、不上傳，換一句就消失。</div>'
+    + '<div class="btnrow" style="justify-content:center">'
+    + speakBtn(target,"範例")
+    + '<button class="btn small" type="button" data-action="playmine">我的錄音</button>'
+    + '<button class="btn small primary" type="button" data-action="playboth">連續播放：範例 → 我的</button></div>';
+  if(speakState.audioUrl)
+    html+='<audio id="shadowAudio" controls preload="auto" src="'+speakState.audioUrl
+      +'" style="width:100%;max-width:360px;margin-top:10px"></audio>';
+  if(speakState.fluNote) html+=speakState.fluNote;
+  if(speakState.volNote)
+    html+='<div class="note" style="margin-top:6px">'+esc(speakState.volNote)+'</div>';
+  if(score==null) html+=selfScoreHtml();
+  else html+='<div style="margin-top:10px;font-size:22px;font-weight:800">'+score
+    +' 分 <span class="note">（自己評分）</span></div>';
+  html+='<div class="selfrow">'
+    + '<button class="btn small" type="button" data-action="record">再錄一次</button>'
+    + '<button class="btn small primary" type="button" data-action="next">下一句</button></div>'
+    + '</div>';
+  return html;
+}
+function playShadowMine(){
+  stopSpeak(); cancelKaraoke();
+  const a=$("shadowAudio");
+  if(!a) return;
+  try{ a.currentTime=0; }catch(e){}
+  const p=a.play();
+  if(p&&p.catch) p.catch(function(){});
+}
+function playShadowBoth(target){
+  const a=$("shadowAudio");
+  const sent=document.querySelector("#speakCard .shadowsent");
+  const spans=sent?Array.from(sent.querySelectorAll(".kword")):[];
+  const words=speakNormWords(target).length||spans.length||1;
+  speakKaraoke(target,settings.accent,0.84,[spans],Math.max(1000,words*540));
+  if(!a) return;
+  const t0=Date.now();
+  const timer=setInterval(function(){
+    const synth=window.speechSynthesis;
+    const speaking=synth&&(synth.speaking||synth.pending);
+    if((Date.now()-t0>900&&!speaking)||Date.now()-t0>20000){
+      clearInterval(timer);
+      if(!document.contains(a)) return;
+      try{ a.currentTime=0; }catch(e){}
+      const p=a.play();
+      if(p&&p.catch) p.catch(function(){});
+    }
+  },220);
+}
+
+function renderSpeakCard(resultHtml){
+  const box=$("speakCard");
+  const sup=speakSupport();
+  const warn=speakWarnHtml(sup);
+  if(speakState.mode==="pair"){
+    if(!speakState.pair) nextSpeakWord();
+    else renderPairCard(box,warn,resultHtml);
+    return;
+  }
+  const w=speakState.word;
+  if(!w){
+    box.innerHTML='<div class="empty">這個範圍目前沒有單字。我的單字庫是空的時，先匯入單字或改選內建字庫。</div>';
+    return;
+  }
+  const target=speakTarget();
+  let body;
+  if(speakState.mode==="shadow"){
+    const sentHtml=target.split(/(\s+)/).map(function(t){
+      return /^\s+$/.test(t)||!t?esc(t):'<span class="kword">'+esc(t)+'</span>';
+    }).join("");
+    body=warn
+      + '<div class="shadowsteps">'
+      + '<span class="shadowstep"><b>1</b>聽範例</span>'
+      + '<span class="shadowstep"><b>2</b>錄自己</span>'
+      + '<span class="shadowstep"><b>3</b>播放對比</span></div>'
+      + emojiHtml(w.en,"qemoji")
+      + '<div style="font-size:17px;font-weight:700">'+esc(w.en)+' '+kkHtml(w,"kk")
+      + ' <span class="qpos">'+esc(w.zh)+'</span></div>'
+      + '<div class="shadowsent">'+sentHtml+'</div>'
+      + (w.exZh?'<div class="note" style="margin-top:5px">'+esc(w.exZh)+'</div>':"")
+      + '<div class="btnrow" style="justify-content:center;margin:14px 0">'
+      + speakBtn(target,"範例發音")
+      + '<button class="btn small" type="button" id="speakNext">換一句</button></div>'
+      + micBlockHtml(sup,"開始錄音")
+      + '<div class="selfrow"><button class="btn small" type="button" id="micTestBtn" data-action="mictest">測試麥克風音量</button></div>'
+      + '<div class="note" style="margin-top:6px">錄音只存在這台裝置的這個頁面，不會上傳；未登入不紀錄，登入自己評分後才紀錄。</div>';
+  }else{
+    body=warn
+      + emojiHtml(w.en,"qemoji")
+      + '<div class="qword">'+esc(w.en)+'</div>'
+      + '<div>'+kkHtml(w)+' <span class="qpos">'+esc(w.zh)+'</span></div>'
+      + (speakState.mode==="sentence"&&w.exEn?highlightExample(w,{swap:false}):"")
+      + '<div class="btnrow" style="justify-content:center;margin:14px 0">'
+      + speakBtn(target)
+      + '<button class="btn small" type="button" id="speakNext">換一個字</button></div>'
+      + micBlockHtml(sup)
+      + '<div class="selfrow"><button class="btn small" type="button" data-action="record">錄音回放＋自己評分</button>'
+      + '<button class="btn small" type="button" id="micTestBtn" data-action="mictest">測試麥克風音量</button></div>';
+  }
+  box.innerHTML='<div class="center">'+body
+    + '<div id="speakResult" style="margin-top:14px">'+(resultHtml||"")
+    + (resultHtml?speakResultAudioHtml():"")
+    + '</div></div>';
+  wireSpeakCardCommon(box,target,resultHtml);
+}
+
 function setMicUi(label,listening){
   const b=$("micBtn"),l=$("micLabel");
   if(b) b.classList.toggle("listening",!!listening);
@@ -11227,6 +12500,10 @@ function setMicUi(label,listening){
 function setLive(text){
   const el=$("speakLive");
   if(el) el.textContent=text||"";
+}
+function setLiveHtml(html){
+  const el=$("speakLive");
+  if(el) el.innerHTML=html||"";
 }
 /* 錄音回放（不做辨識）：和語音辨識分開用，避免兩邊同時搶麥克風導致辨識沒結果 */
 function startRecording(target){
@@ -11278,13 +12555,22 @@ function startRecording(target){
         if(st.audioUrl){ URL.revokeObjectURL(st.audioUrl); st.audioUrl=null; }
         st.audioUrl=URL.createObjectURL(res.blob);
         st.volNote=volNoteText(res,session.peak);
-        renderSpeakCard('<div style="font-weight:700">錄好了，播放聽聽自己唸的，再自己評分。</div>'+selfScoreHtml());
+        st.fluNote=fluencyHtml(voiceFluency(session),target);
+        if(speakState.mode==="shadow") renderSpeakCard(shadowResultHtml(null));
+        else if(speakState.mode==="pair")
+          renderSpeakCard('<div style="font-weight:700">錄好了，播放聽聽自己唸的，和兩個字的正確發音對比，再自己評分。</div>'
+            +st.fluNote+selfScoreHtml());
+        else
+          renderSpeakCard('<div style="font-weight:700">錄好了，播放聽聽自己唸的，再自己評分。</div>'
+            +st.fluNote+selfScoreHtml());
       });
     };
     stopSpeak();
     recorder.start();
     setMicUi("停止錄音",true);
-    setLive("錄音中…把手機拿近一點大聲唸，看音量條有沒有跳動，唸完按麥克風停止。");
+    setLive(speakState.mode==="shadow"
+      ?"錄音中…跟著範例的節奏唸完整句，唸完按麥克風停止，再播放對比。"
+      :"錄音中…把手機拿近一點大聲唸，看音量條有沒有跳動，唸完按麥克風停止。");
     if(graph) session.meterStop=runVolMeter(graph.analyser,"speakVolFill","speakVolHint",session);
     st.recTimer=setTimeout(stopRecording,20000);
   }).catch(function(err){
@@ -11319,6 +12605,29 @@ function recognitionError(code){
   return msgs[code]||["語音辨識發生問題（"+code+"），所以沒有分數。",
     "請再唸一次；若一直失敗，複製連結改用 Chrome 開啟，或用錄音回放自己評分。"];
 }
+function fluTrackStart(target){
+  return {startAt:Date.now(),firstAt:0,lastWordAt:0,wordCount:0,pauses:0,
+    longestPauseMs:0,targetWords:speakNormWords(target).length};
+}
+function fluTrackUpdate(flu,text){
+  if(!flu||!text) return;
+  const now=Date.now();
+  if(!flu.firstAt) flu.firstAt=now;
+  const wc=speakNormWords(text).length;
+  if(wc>flu.wordCount){
+    if(flu.lastWordAt&&flu.targetWords>=3){
+      const gap=now-flu.lastWordAt;
+      if(gap>1500){ flu.pauses++; if(gap>flu.longestPauseMs) flu.longestPauseMs=gap; }
+    }
+    flu.lastWordAt=now; flu.wordCount=wc;
+  }
+}
+function fluTrackDone(flu){
+  if(!flu||!flu.firstAt) return null;
+  const now=Date.now();
+  return {waitMs:flu.firstAt-flu.startAt,speakMs:now-flu.firstAt,
+    pauses:flu.pauses,longestPauseMs:flu.longestPauseMs};
+}
 function toggleListening(target){
   const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Ctor){ startRecording(target); return; }
@@ -11330,6 +12639,7 @@ function toggleListening(target){
   stopSpeak();
   const rec=new Ctor();
   const st=speakState;
+  const flu=fluTrackStart(target);
   st.rec=rec; st.settled=false; st.interim="";
   rec.lang=settings.accent==="gb"?"en-GB":"en-US";
   rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=10;
@@ -11341,12 +12651,16 @@ function toggleListening(target){
     const r=$("speakResult"); if(r) setTimeout(function(){ r.scrollIntoView({behavior:"smooth",block:"nearest"}); },60);
   }
   function settleScore(heard,alts){
-    const score=scoreSpeaking(target,heard);
+    const fluDone=fluTrackDone(flu);
+    const score=speakState.mode==="pair"
+      ? pairScoreValue(target,heard).score : scoreSpeaking(target,heard);
     buzz(score>=55?60:[90,60,90]);
     playFeedbackSound(score>=55);
     speakLog.count++; speakLog.totalScore+=score; renderHistory();
     if(window.__classOnSpeaking) __classOnSpeaking(target,score,false);
-    settle(scoreHtml(score,heard,target,false,alts));
+    settle(speakState.mode==="pair"
+      ? pairScoreHtml(score,heard,alts,fluDone,false)
+      : scoreHtml(score,heard,target,false,alts,fluDone));
   }
   rec.onstart=function(){
     st.listening=true;
@@ -11377,13 +12691,16 @@ function toggleListening(target){
       }
     }
     if(finalBest){
+      fluTrackUpdate(flu,finalBest);
       altSet.sort(function(x,y){ return scoreSpeaking(target,y)-scoreSpeaking(target,x); });
       settleScore(finalBest.trim(),altSet);
       return;
     }
     if(interim.trim()){
       st.interim=interim.trim();
-      setLive("聽到你唸："+st.interim);
+      fluTrackUpdate(flu,st.interim);
+      setLiveHtml("聽到你唸："+esc(st.interim)
+        +'<div class="livepills">'+speakingDiff(target,st.interim,true)+'</div>');
     }
   };
   rec.onerror=function(e){
@@ -11403,6 +12720,7 @@ function toggleListening(target){
       "可能原因：聲音太小、唸得太快、麥克風權限被擋，或 App 內建瀏覽器不支援辨識。請先按下方「測試麥克風音量」確認收音夠大聲，再靠近手機大聲按「再唸一次」；若一直沒分數，複製連結改用 Chrome 開啟，或用錄音回放自己評分（回放會自動放大）。"));
   };
   try{
+    flu.startAt=Date.now();
     rec.start();
     st.listening=true;
     setMicUi("聆聽中…唸完稍等",true);
@@ -11531,16 +12849,18 @@ function fbRecheckMicPermission(){
     else fbShow(fbFailHtml("還是無法開啟麥克風。",micOtherErrText(err)));
   });
 }
-function fbScoreHtml(score,heard,self,alts){
+function fbScoreHtml(score,heard,self,alts,flu){
   const stars=score>=90?5:score>=75?4:score>=55?3:score>=35?2:1;
   let html='<span class="stars">'+"★".repeat(stars)+"☆".repeat(5-stars)+'</span> '
     + '<strong style="font-size:20px">'+score+' 分</strong>'+(self?' <span class="note">（自己評分）</span>':"");
   if(!self){
     const hint=speakingHint(fbSpeak.target,heard,score);
     html+='<div>目標：'+speakingDiff(fbSpeak.target,heard)+'</div>'
-      + '<div class="note">綠色唸對、橘色接近（部分分數）、紅色波浪線沒聽到。聽到你唸：「'+esc(heard)+'」'
+      + '<div class="note">'+SPEAK_LEGEND+'聽到你唸：「'+esc(heard)+'」'
       + (alts&&alts.length>1?'；其他可能聽到的：'+alts.slice(1,4).map(function(x){return "「"+esc(x)+"」";}).join("、"):"")
       + '</div>'
+      + kkCompareHtml(fbSpeak.target,heard)
+      + fluencyHtml(flu,fbSpeak.target)
       + (hint?'<div class="note" style="margin-top:5px">💡 '+esc(hint)+'</div>':"")
       + (score<55?'<div class="note" style="margin-top:5px">🔊 也可能是音量太小或環境太吵：靠近一點（約 20–30 公分）、安靜處大聲唸，或先測試麥克風音量。口說不影響本題成績與進度。</div>':"");
   }
@@ -11577,6 +12897,7 @@ function fbSpeakPractice(target,btn){
   }
   stopSpeak();
   const rec=new Ctor();
+  const flu=fluTrackStart(target);
   st.rec=rec; st.settled=false; st.interim="";
   rec.lang=settings.accent==="gb"?"en-GB":"en-US";
   rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=10;
@@ -11592,7 +12913,7 @@ function fbSpeakPractice(target,btn){
     buzz(score>=55?60:[90,60,90]); playFeedbackSound(score>=55);
     speakLog.count++; speakLog.totalScore+=score; renderHistory();
     if(window.__classOnSpeaking) __classOnSpeaking(target,score,false);
-    settle(fbScoreHtml(score,heard,false,alts));
+    settle(fbScoreHtml(score,heard,false,alts,fluTrackDone(flu)));
   }
   rec.onstart=function(){
     st.listening=true; fbSetBtn("聆聽中…",true);
@@ -11621,13 +12942,17 @@ function fbSpeakPractice(target,btn){
       }
     }
     if(best){
+      fluTrackUpdate(flu,best);
       altSet.sort(function(x,y){ return scoreSpeaking(target,y)-scoreSpeaking(target,x); });
       settleScore(best.trim(),altSet);
       return;
     }
     if(interim.trim()){
       st.interim=interim.trim();
-      const live=$("fbLive"); if(live) live.textContent="聽到你唸："+st.interim;
+      fluTrackUpdate(flu,st.interim);
+      const live=$("fbLive");
+      if(live) live.innerHTML="聽到你唸："+esc(st.interim)
+        +'<div class="livepills">'+speakingDiff(target,st.interim,true)+'</div>';
     }
   };
   rec.onerror=function(e){
@@ -11646,6 +12971,7 @@ function fbSpeakPractice(target,btn){
       "多半是聲音太小。請先按「測試麥克風音量」確認收音夠大聲，再靠近手機大聲唸一次；若一直沒分數，複製連結改用 Chrome 開啟，或用錄音回放自己評分（回放會自動放大）。"));
   };
   try{
+    flu.startAt=Date.now();
     rec.start();
     st.listening=true; fbSetBtn("聆聽中…",true);
     fbShow('正在開啟麥克風…若跳出權限詢問，請按「允許」，然後唸：<strong>'+esc(target)+'</strong>');
@@ -11710,6 +13036,7 @@ function fbStartRecording(){
         fbShow('<strong>錄好了，播放聽聽自己唸的，再自己評分。</strong>'
           + '<div style="margin-top:8px"><audio controls preload="auto" src="'+st.audioUrl+'" style="width:100%;max-width:340px"></audio></div>'
           + '<div class="note" style="margin-top:6px">'+esc(volNoteText(res,session.peak))+'</div>'
+          + fluencyHtml(voiceFluency(session),st.target)
           + fbSelfHtml());
       });
     };
