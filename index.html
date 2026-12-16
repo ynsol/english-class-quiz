@@ -787,8 +787,13 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
   .bottomnav .tabbtn{font-size:11px;padding:6px 1px}
   .bottomnav .tabbtn svg{width:19px;height:19px}
 }
-/* 登入按鍵：手機/平板/電腦都要看得到、好按 */
+/* 登入按鍵：同一個畫面只出現一個。
+   電腦/平板（>760px）用上方導覽右側那顆，主畫面與排名頁的橫幅只留說明文字；
+   手機（<=760px）上方導覽隱藏，改用橫幅裡那顆大按鍵。 */
 #homeLoginBtn{min-height:48px;padding:12px 22px;font-size:16.5px}
+@media (min-width:761px){
+  #homeLoginBtn,#rankLoginBtn{display:none}
+}
 .classhome.guesthome{padding:14px 16px}
 .classhome .ch-main{flex:1;min-width:0}
 @media (max-width:760px){
@@ -849,7 +854,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
   <nav class="topnav" aria-label="主選單">
     <div class="brand">英文<span>測驗</span><span class="classbadge">班級版</span></div>
     <span id="topTabs"><button class="tabbtn" role="tab" type="button" data-tab="quiz" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>測驗</button><button class="tabbtn" role="tab" type="button" data-tab="words" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>單字庫</button><button class="tabbtn" role="tab" type="button" data-tab="import" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>匯入</button><button class="tabbtn" role="tab" type="button" data-tab="speaking" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg>口說</button><button class="tabbtn" role="tab" type="button" data-tab="rank" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/></svg>排名</button><button class="tabbtn" role="tab" type="button" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>更多</button></span>
-    <button class="btn primary" id="topLoginBtn" type="button" style="margin-left:auto">登入</button>
+    <button class="btn primary" id="topLoginBtn" type="button" style="margin-left:auto">登入（開始紀錄）</button>
   </nav>
 
   <!-- ===== 測驗 ===== -->
