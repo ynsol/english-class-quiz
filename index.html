@@ -581,9 +581,6 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none !impo
 .example .en{font-size:17.5px;font-weight:600}
 .example .en b{color:var(--teal-dark)}
 .example .zh{color:var(--muted);font-size:14.5px;margin-top:2px}
-.qexample{text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
-.qexample .blank{display:inline-block;min-width:64px;border-bottom:3px solid var(--amber);color:transparent;user-select:none}
-.qexample .exrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .flash:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .nextrow{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 .fbspeakgroup{display:inline-flex;gap:6px;margin-right:auto;flex-wrap:wrap}
@@ -785,6 +782,44 @@ ul.tight li{margin:4px 0}
 .kkseg.played{border-color:var(--good)}
 .kkseg.silent{border-style:dashed;color:var(--muted)}
 .kkseg.silent .seg-letters{color:var(--muted)}
+/* 音節拆解學習：視窗主體。先看共幾段、逐段唸、再合起來；字母段降為卡內輔助 */
+.kksteps{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.kkstep{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border:1.5px solid var(--line);
+  border-radius:999px;font-weight:700;font-size:13.5px;background:var(--surface2)}
+.kkstep b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;
+  background:var(--teal);color:#fff;font-size:12.5px;flex:none}
+.kksyl-sum{font-size:16px;line-height:1.6;margin:2px 0 10px}
+.kksyl-sum b{font-size:18px}
+.kksyls{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.kksyl{flex:1 1 210px;min-width:0;border:2px solid var(--line);border-radius:16px;padding:12px 13px 13px;
+  background:var(--surface);transition:background .15s,border-color .15s}
+.kksyl.stressed{border-color:var(--amber);background:var(--amber-soft)}
+.kksyl.sel{border-color:var(--teal);background:var(--teal-soft)}
+.kksyl.playing{background:var(--amber);border-color:var(--amber)}
+.kksyl.played{border-color:var(--good)}
+.kksyl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kksyl-no{font-weight:800;font-size:13.5px;color:var(--muted)}
+.kksyl-tag{padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--surface2);color:var(--muted)}
+.kksyl-tag.primary{background:var(--amber);color:#3d2a05}
+.kksyl-tag.secondary{background:var(--teal-soft);color:var(--teal-dark)}
+.kksyl-kk{font-size:clamp(30px,8vw,38px);font-weight:800;line-height:1.25;margin-top:4px;word-break:break-word}
+.kksyl-kk .syl-nuc{border-bottom:4px solid #d64541;border-radius:2px;padding:0 1px}
+.kksyl-kk .syl-nuc.v{color:#b03a2e}
+.kksyl-kk .syl-nuc.d{color:#1e8449;border-bottom-color:#229954}
+.kksyl-kk .syl-nuc.sylcons{color:#1f618d;border-bottom-color:#2e86c1;border-bottom-style:dotted}
+@media (prefers-color-scheme:dark){
+  .kksyl-kk .syl-nuc.v{color:#ff9d93}
+  .kksyl-kk .syl-nuc.d{color:#82e0aa}
+  .kksyl-kk .syl-nuc.sylcons{color:#85c1e9}
+}
+.kksyl-desc{font-size:14.5px;line-height:1.65;margin-top:5px}
+.kksyl-play{margin-top:9px}
+.kksyl-letters{margin-top:11px;border-top:1px dashed var(--line);padding-top:9px}
+.kksyl-letters-label{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.kksyl .kksegs{gap:7px}
+.kksyl .kkseg{min-width:46px;min-height:62px;padding:5px 8px 8px}
+.kksyl .kkseg .seg-letters{font-size:21px}
+.kksyl .kkseg .seg-ph{font-size:18px}
 @media (max-width:560px){.kkseg{min-width:50px;min-height:70px;padding:6px 8px 9px}
   .kkseg .seg-letters{font-size:23px}.kkseg .seg-ph{font-size:19px}}
 .kkteach-chip{position:relative;min-width:54px;min-height:58px;padding:6px 10px 9px;border-radius:13px;
@@ -9089,8 +9124,9 @@ function exampleVariants(word){
   const seen=new Set();
   return out.filter(function(v){ const k=v.en.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; });
 }
-/* 每個字的主要例句（英文＋中文意思，保證有中文）：測驗、回饋、KK 教學、
-   字卡、口說、單字庫都用這一句，顯示與唸的內容一致。 */
+/* 每個字的主要例句（英文＋中文意思，保證有中文）：答完回饋、KK 教學、
+   字卡翻面、口說、單字庫都用這一句，顯示與唸的內容一致。
+   測驗題目作答前不顯示例句（所有題型），答完才在回饋顯示。 */
 function primaryExample(word){ return exampleVariants(word)[0]; }
 function collocationPhrase(word){
   if(word.exEn&&word.exZh){
@@ -9139,40 +9175,6 @@ function highlightExample(word,opts){
   return '<div class="example" data-ex-box data-ex-word="'+esc(word.en)+'" data-ex-idx="0" data-ex-swapable="'+(swap?"1":"0")+'">'
     + exampleInner(word,0,swap) + '</div>';
 }
-/* 測驗題目直接顯示例句（完整畫面，不只單字＋KK）：
-   mode="en"：題目已顯示英文單字，給英文例句＋唸例句，中文翻譯答完才在回饋顯示（不洩漏中文答案）。
-   mode="blank"：答案是英文單字，把例句裡的單字挖空，附中文翻譯幫助理解，不給唸例句（避免唸出答案）。 */
-function questionExampleHtml(word,mode){
-  if(!word) return "";
-  const ex=primaryExample(word);
-  let html=esc(ex.en);
-  const base=word.en.replace(/[^A-Za-z' -]/g,"").trim();
-  let blanked=false;
-  if(base){
-    const pat=base.split(/\s+/).map(function(w){
-      return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-    }).join("\\s+");
-    try{
-      const re=new RegExp("\\b("+pat+")(s|es|ed|ing|er|est|ly|d)?\\b",mode==="blank"?"gi":"i");
-      if(mode==="blank"){
-        html=html.replace(re,function(){ blanked=true;
-          return '<span class="blank" aria-label="空格">＿＿＿</span>'; });
-      }else{
-        html=html.replace(re,"<b>$1$2</b>");
-      }
-    }catch(err){}
-  }
-  /* 例句用了不規則變化、挖不到目標字時不顯示，避免直接洩漏要作答的英文 */
-  if(mode==="blank"&&!blanked) return "";
-  /* 挖空題附中文翻譯幫助理解；但中文若直接寫出英文單字（造句型例句）就先不顯示，
-     答完在回饋的例句區會連中文一起顯示，不洩漏答案。 */
-  let zhLeaks=false;
-  try{ zhLeaks=new RegExp("\\b"+word.en.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(ex.zh); }catch(err){}
-  return '<div class="example qexample"><div class="en">例句：'+html+'</div>'
-    + (mode==="blank"&&ex.zh&&!zhLeaks?'<div class="zh">'+esc(ex.zh)+'</div>':"")
-    + (mode==="en"?'<div class="exrow">'+speakBtn(ex.en,"唸例句")+'</div>':"")
-    + '</div>';
-}
 document.addEventListener("click",function(e){
   const b=(e.target && e.target.closest) ? e.target.closest("[data-ex-swap]") : null;
   if(!b) return;
@@ -9196,6 +9198,8 @@ function kkHtml(word,cls,force){
 /* 分類：母音紅線、子音藍線、雙母音綠線。KK 的 e／o 是雙母音（/eɪ/、/oʊ/）。 */
 const KK_VOWELS={i:1,"ɪ":1,"ɛ":1,"æ":1,"ɑ":1,a:1,"ɔ":1,"ʊ":1,u:1,"ʌ":1,"ə":1,"ɚ":1,"ɝ":1};
 const KK_DIPHTHONGS={e:1,o:1,"aɪ":1,"aʊ":1,"ɔɪ":1};
+/* 成音節子音：l／n／m 下方有一點（ḷ／ṇ／ṃ），本身就能當一個音節，不用加 ə */
+const KK_SYLLABIC={"ḷ":"l","ṇ":"n","ṃ":"m"};
 function phonemeCat(ph){
   if(KK_DIPHTHONGS[ph]) return "d";
   if(KK_VOWELS[ph]) return "v";
@@ -9248,9 +9252,9 @@ const KK_INFO={
   r:{name:"子音 r",tip:"舌頭往後捲、不碰任何地方，嘴唇微圓，不要唸成 l。",ex:"rabbit",exZh:"兔子"},
   w:{name:"子音 w",tip:"嘴唇收圓像吹口哨，再快速張開到下一個母音。",ex:"water",exZh:"水"},
   j:{name:"子音 y",tip:"像快速的「依」，滑到下一個母音。",ex:"yes",exZh:"是的"},
-  "ḷ":{name:"子音 l（音節）",tip:"舌尖頂住，輕輕帶出一個短短的音，不用加母音。",ex:"apple",exZh:"蘋果"},
-  "ṇ":{name:"子音 n（音節）",tip:"舌尖頂住，鼻子輕輕出聲，不用加母音。",ex:"button",exZh:"按鈕"},
-  "ṃ":{name:"子音 m（音節）",tip:"雙唇閉緊，鼻子輕輕出聲，不用加母音。",ex:"rhythm",exZh:"節奏"}
+  "ḷ":{name:"成音節子音 l",tip:"l 下方有一點，叫做「成音節子音」：舌尖頂住上排牙齒後面，l 本身就能當一段來唸，不需要另外加上母音 ə。",ex:"apple",exZh:"蘋果"},
+  "ṇ":{name:"成音節子音 n",tip:"n 下方有一點，叫做「成音節子音」：舌尖頂住、鼻子輕輕出聲，n 本身就能當一段來唸，不需要另外加上母音 ə。",ex:"button",exZh:"按鈕"},
+  "ṃ":{name:"成音節子音 m",tip:"m 下方有一點，叫做「成音節子音」：雙唇閉緊、鼻子輕輕出聲，m 本身就能當一段來唸，不需要另外加上母音 ə。",ex:"rhythm",exZh:"節奏"}
 };
 function kkInfo(ph){
   return KK_INFO[ph]||{name:phonemeCatName(ph)+" "+ph,tip:"聽一次例字，跟著唸這個音。",ex:"",exZh:""};
@@ -9621,29 +9625,121 @@ function alignGraphemes(word,phonemes){
 
 /* 把 KK 字串拆成音素：[ˋkæt] → [k,æ,t]；多字片語依空白分組，記重音位置 */
 function kkTokenize(kk){
-  const groups=[],stress={};
+  const groups=[],stress={},stressMarks={};
   String(kk||"").replace(/[\[\]]/g,"").trim().split(/\s+/).filter(Boolean).forEach(function(part,gi){
-    const ph=[];let pendingStress=false;
+    const ph=[];let pendingStress=null;
     for(let i=0;i<part.length;i++){
       const ch=part[i],two=part.substr(i,2);
-      if(ch==="ˋ"||ch==="ˈ"){ pendingStress=true; continue; }
-      if(ch==="ˌ"||ch==="."||ch===","||ch===":"||ch==="˞"||ch==="'"||ch==="("||ch===")"||ch==="\\"||ch==="-") continue;
+      if(ch==="ˋ"||ch==="ˈ"){ pendingStress="primary"; continue; }
+      if(ch==="ˌ"){ pendingStress="secondary"; continue; }
+      if(ch==="."||ch===","||ch===":"||ch==="˞"||ch==="'"||ch==="("||ch===")"||ch==="\\"||ch==="-") continue;
       let sym=null;
       if(two==="tʃ"||two==="dʒ"||two==="aɪ"||two==="aʊ"||two==="ɔɪ"){ sym=two; i++; }
       else if(ch==="ɡ"||ch==="^") sym="g"; /* 少數字庫的 g 損壞成 ^，還原成 g */
       else if(ch==="ɹ") sym="r";
       else sym=ch;
-      if(pendingStress){ stress[gi]=ph.length; pendingStress=false; }
+      if(pendingStress){
+        if(pendingStress==="primary") stress[gi]=ph.length;
+        (stressMarks[gi]=stressMarks[gi]||[]).push({pos:ph.length,type:pendingStress});
+        pendingStress=null;
+      }
       ph.push(sym);
     }
     if(ph.length) groups.push(ph);
   });
-  return {groups:groups,stress:stress};
+  return {groups:groups,stress:stress,stressMarks:stressMarks};
 }
 function kkPhonemes(kk){
   const out=[];
   kkTokenize(kk).groups.forEach(function(g){ g.forEach(function(p){ out.push(p); }); });
   return out;
+}
+/* ============ 音節拆解：依母音／雙母音／成音節子音切段 ============
+   每個音節的中心（nucleus）是一個母音、雙母音，或成音節子音 ḷ／ṇ／ṃ。
+   兩個中心之間的子音盡量歸下一段的開頭（英文唸法），但要符合英文
+   開頭能出現的子音組合；歸不了的留在上一段結尾。
+   例：pencil [ˋpɛnsḷ] 中心是 ɛ 和 ḷ，中間 n、s 分開 → ˋpɛn ＋ sḷ（2 段）。
+   apple [ˋæpḷ] 中心 æ、ḷ 中間只有 p，p 留在上一段 → ˋæp ＋ ḷ。 */
+function kkIsNucleus(ph){ return phonemeCat(ph)!=="c"||!!KK_SYLLABIC[ph]; }
+function kkValidOnset(cluster){
+  if(!cluster.length) return false;
+  if(cluster.length===1) return cluster[0]!=="ŋ"; /* ŋ 不能當音節開頭 */
+  if(cluster.length===2){
+    const a=cluster[0],b=cluster[1];
+    if(b==="r") return "pbtdkgfθʃ".indexOf(a)>=0;
+    if(b==="l") return "pbkgfs".indexOf(a)>=0;
+    if(b==="j") return "pbtdkgfvmnh".indexOf(a)>=0;
+    if(b==="w") return "kgtds".indexOf(a)>=0;
+    if(a==="s") return "ptkmnf".indexOf(b)>=0;
+    return false;
+  }
+  if(cluster.length===3)
+    return cluster[0]==="s"&&"ptk".indexOf(cluster[1])>=0
+      &&"rljw".indexOf(cluster[2])>=0;
+  return false;
+}
+function kkSyllabifyGroup(ph,marks){
+  const nuclei=[];
+  ph.forEach(function(p,i){ if(kkIsNucleus(p)) nuclei.push(i); });
+  if(!nuclei.length)
+    return [{ph:ph.slice(),start:0,end:ph.length,nucleus:null,nucleusPos:-1,stress:null}];
+  const bounds=[0];
+  for(let n=0;n+1<nuclei.length;n++){
+    const a=nuclei[n],b=nuclei[n+1];
+    const between=ph.slice(a+1,b);
+    let boundary;
+    if(!between.length) boundary=b; /* 兩個母音相鄰，各自一段 */
+    else if(KK_SYLLABIC[ph[b]]&&between.length===1) boundary=b; /* æp.ḷ、bʌt.ṇ */
+    else{
+      let onset=0;
+      for(let k=Math.min(3,between.length);k>=1;k--){
+        if(kkValidOnset(between.slice(between.length-k))){ onset=k; break; }
+      }
+      boundary=b-onset;
+    }
+    bounds.push(boundary);
+  }
+  bounds.push(ph.length);
+  const syls=[];
+  for(let n=0;n<nuclei.length;n++){
+    const start=bounds[n],end=bounds[n+1];
+    let stress=null;
+    (marks||[]).forEach(function(m){
+      if(m.pos>=start&&m.pos<end) stress=m.type;
+    });
+    syls.push({ph:ph.slice(start,end),start:start,end:end,
+      nucleus:ph[nuclei[n]],nucleusPos:nuclei[n]-start,stress:stress});
+  }
+  return syls;
+}
+/* 一段的 KK 寫法：重音節前面加 ˋ、次重音節加 ˌ（例：ˋpɛn、sḷ） */
+function kkSyllableText(syl){
+  return (syl.stress==="primary"?"ˋ":syl.stress==="secondary"?"ˌ":"")+syl.ph.join("");
+}
+/* 給小朋友的簡單說明：重音怎麼唸、母音是哪個、成音節子音是什麼 */
+function kkSyllableDesc(syl,total){
+  const lines=[];
+  if(syl.stress==="primary")
+    lines.push("重音節：前面有 <b>ˋ</b>，這一段唸<b>大聲一點、清楚一點</b>。");
+  else if(syl.stress==="secondary")
+    lines.push("次重音節：前面有 <b>ˌ</b>，唸得比輕音節重一點，但沒有 ˋ 那麼重。");
+  else if(total>1)
+    lines.push("輕音節：唸<b>輕一點、短一點</b>就好。");
+  else
+    lines.push("只有這一段，唸清楚就好。");
+  const nuc=syl.nucleus;
+  if(nuc&&KK_SYLLABIC[nuc]){
+    lines.push("成音節子音 <b>"+esc(nuc)+"</b>："+esc(KK_SYLLABIC[nuc])
+      +" 下方有一點，叫做「成音節子音」。"+esc(KK_SYLLABIC[nuc])
+      +" 本身就能當一段來唸，<b>不需要另外加上母音 ə</b>。");
+  }else if(nuc&&phonemeCat(nuc)==="d"){
+    lines.push("雙母音 <b>"+esc(nuc)+"</b>（"+esc(kkInfo(nuc).name)
+      +"）：這一段的聲音中心，嘴巴要滑過去，不要停住。");
+  }else if(nuc){
+    lines.push("母音 <b>"+esc(nuc)+"</b>（"+esc(kkInfo(nuc).name)
+      +"）：這一段的聲音中心。");
+  }
+  return lines.join("<br>");
 }
 /* 聽到的字不在字庫時，依拼字估計音素（僅供比對參考） */
 function g2pPhonemes(word){
@@ -9961,7 +10057,7 @@ document.addEventListener("click",function(e){
 
 /* ============ KK 音標教學小視窗 ============ */
 const KK_POP_CACHE={};
-let kkPopEl=null,kkPopWord=null,kkPopReturnFocus=null;
+let kkPopEl=null,kkPopWord=null,kkPopReturnFocus=null,kkPopSyllables=[],kkSylSeqToken=0;
 function kkPopLookup(en){
   const key=String(en||"").toLowerCase();
   if(KK_POP_CACHE[key]) return KK_POP_CACHE[key];
@@ -9974,7 +10070,7 @@ function kkPopLookup(en){
 function kkDetailHtml(ph){
   const info=kkInfo(ph),cat=phonemeCat(ph);
   let html='<span class="big">'+esc(ph)+'</span>'
-    + '<span class="kkcattag '+cat+'">'+phonemeCatName(ph)+'</span> '
+    + '<span class="kkcattag '+cat+'">'+(KK_SYLLABIC[ph]?"成音節子音":phonemeCatName(ph))+'</span> '
     + '<b>'+esc(info.name)+'</b>';
   if(KK_ZHUYIN[ph]) html+='<br>注音輔助：'+esc(KK_ZHUYIN[ph])+'。';
   html+='<br>嘴型：'+esc(info.tip);
@@ -10003,6 +10099,11 @@ function openKkPopup(word){
     document.body.appendChild(kkPopEl);
     kkPopEl.addEventListener("click",function(e){
       if(e.target===kkPopEl){ closeKkPopup(); return; }
+      const playAll=e.target.closest?e.target.closest("[data-kkplayall]"):null;
+      if(playAll){ playKkSyllablesSeq(); return; }
+      kkSylSeqToken++; /* 點了別的東西，取消「一段一段連著唸」 */
+      const sylBtn=e.target.closest?e.target.closest("[data-kksyl]"):null;
+      if(sylBtn){ selectKkSyllable(Number(sylBtn.getAttribute("data-kksyl"))); return; }
       const segPlay=e.target.closest?e.target.closest("[data-kksegplay]"):null;
       if(segPlay){
         speakPhonemeSeq(segPlay.getAttribute("data-kksegplay").split(" ").filter(Boolean),
@@ -10023,9 +10124,10 @@ function openKkPopup(word){
       }
       const play=e.target.closest?e.target.closest("[data-kkplay]"):null;
       if(play){
+        const cards=Array.from(kkPopEl.querySelectorAll(".kksyl"));
         const segs=Array.from(kkPopEl.querySelectorAll(".kkseg"));
         speakKaraoke(kkPopWord.en,play.getAttribute("data-kkplay"),0.78,
-          [segs],Math.max(800,segs.length*260+250));
+          [cards,segs],Math.max(900,kkPopSyllables.length*540));
         return;
       }
       const ex=e.target.closest?e.target.closest("[data-kkex]"):null;
@@ -10045,20 +10147,30 @@ function openKkPopup(word){
     });
   }
   const info=wordPhonemes(word.en,word.kk);
-  const tok=word.kk?kkTokenize(word.kk):{groups:[info.ph],stress:{}};
+  const tok=word.kk?kkTokenize(word.kk):{groups:[info.ph],stress:{},stressMarks:{}};
   const wordParts=word.en.split(/\s+/).filter(Boolean);
-  let chipsHtml="";
-  tok.groups.forEach(function(group,gi){
-    if(gi>0) chipsHtml+='<span class="kkteach-gap" aria-hidden="true"></span>';
-    const part=wordParts.length===tok.groups.length?wordParts[gi]:word.en;
-    const segs=alignGraphemes(part,group);
+  const groupsData=tok.groups.map(function(group,gi){
+    return {group:group,
+      part:wordParts.length===tok.groups.length?wordParts[gi]:word.en,
+      syls:kkSyllabifyGroup(group,(tok.stressMarks||{})[gi])};
+  });
+  const totalSyl=groupsData.reduce(function(n,gd){ return n+gd.syls.length; },0);
+  kkPopSyllables=[];
+  let sylCardsHtml="";
+  groupsData.forEach(function(gd,gi){
+    /* 字母段對音標降為輔助：依音素位置歸到所屬音節卡下方 */
+    const segHtmlBySyl=gd.syls.map(function(){ return ""; });
+    const segs=alignGraphemes(gd.part,gd.group);
     let phPos=0;
     segs.forEach(function(seg){
+      const segStart=phPos;
       const stressed=tok.stress[gi]!=null
         &&tok.stress[gi]>=phPos&&tok.stress[gi]<phPos+Math.max(1,seg.ph.length);
       phPos+=seg.ph.length;
+      let sylIdx=gd.syls.findIndex(function(sy){ return segStart>=sy.start&&segStart<sy.end; });
+      if(sylIdx<0) sylIdx=gd.syls.length-1;
       if(!seg.ph.length){
-        chipsHtml+='<button type="button" class="kkseg silent" data-kkphs="" data-kkseg="'+esc(seg.text)+'"'
+        segHtmlBySyl[sylIdx]+='<button type="button" class="kkseg silent" data-kkphs="" data-kkseg="'+esc(seg.text)+'"'
           + ' aria-label="字母 '+esc(seg.text)+'，不發音">'
           + '<span class="seg-letters">'+esc(seg.text)+'</span>'
           + '<span class="seg-ph">—</span><small>不發音</small></button>';
@@ -10067,10 +10179,10 @@ function openKkPopup(word){
       const firstPh=seg.ph[0];
       const catNames=[];
       seg.ph.forEach(function(p){
-        const n=phonemeCatName(p);
+        const n=KK_SYLLABIC[p]?"成音節子音":phonemeCatName(p);
         if(catNames.indexOf(n)<0) catNames.push(n);
       });
-      chipsHtml+='<button type="button" class="kkseg ph-'+phonemeCat(firstPh)+'" data-kkphs="'+esc(seg.ph.join(" "))
+      segHtmlBySyl[sylIdx]+='<button type="button" class="kkseg ph-'+phonemeCat(firstPh)+'" data-kkphs="'+esc(seg.ph.join(" "))
         +'" data-kkseg="'+esc(seg.text)+'"'
         + ' aria-label="字母段 '+esc(seg.text)+'，音標 '+esc(seg.ph.join(""))+'，'+catNames.join("加")+'，點了聽這一段的音">'
         + (stressed?'<span class="stress" title="重音">ˋ</span>':"")
@@ -10078,7 +10190,39 @@ function openKkPopup(word){
         + '<span class="seg-ph">'+esc(seg.ph.join(""))+'</span>'
         + '<small>'+catNames.join("＋")+'</small></button>';
     });
+    gd.syls.forEach(function(syl,si){
+      const idx=kkPopSyllables.length;
+      const desc=kkSyllableDesc(syl,totalSyl);
+      kkPopSyllables.push({ph:syl.ph,text:kkSyllableText(syl),desc:desc,
+        stress:syl.stress,total:totalSyl,no:idx+1});
+      const tag=syl.stress==="primary"?'<span class="kksyl-tag primary">重音節 ˋ</span>'
+        :syl.stress==="secondary"?'<span class="kksyl-tag secondary">次重音節 ˌ</span>'
+        :totalSyl>1?'<span class="kksyl-tag">輕音節</span>'
+        :'<span class="kksyl-tag">只有一段</span>';
+      const kkBig=(syl.stress==="primary"?"ˋ":syl.stress==="secondary"?"ˌ":"")
+        +syl.ph.map(function(p,pi){
+            if(pi===syl.nucleusPos){
+              const cls=KK_SYLLABIC[p]?"sylcons":phonemeCat(p);
+              return '<span class="syl-nuc '+cls+'" title="這一段的聲音中心">'+esc(p)+'</span>';
+            }
+            return esc(p);
+          }).join("");
+      sylCardsHtml+='<div class="kksyl'+(syl.stress==="primary"?" stressed":"")+'" data-kksylcard="'+idx+'">'
+        + '<div class="kksyl-top"><span class="kksyl-no">第 '+(idx+1)+' 段</span>'+tag
+        + (groupsData.length>1?'<span class="kksyl-no">'+esc(gd.part)+'</span>':"")+'</div>'
+        + '<div class="kksyl-kk">'+kkBig+'</div>'
+        + '<div class="kksyl-desc">'+desc+'</div>'
+        + '<button class="btn small primary kksyl-play" type="button" data-kksyl="'+idx
+        + '" aria-label="唸第 '+(idx+1)+' 段 '+esc(kkSyllableText(syl))+'">▶ 唸這一段</button>'
+        + '<div class="kksyl-letters"><div class="kksyl-letters-label">字母對照（點一小段，聽那個音本身）</div>'
+        + '<div class="kksegs">'+segHtmlBySyl[si]+'</div></div></div>';
+    });
   });
+  const sylSummary='<div class="kksyl-sum">'+esc(info.kk||word.kk||"")
+    +' 的發音共有 <b>'+totalSyl+' 段</b>（'+totalSyl+' 個音節）：<b>'
+    + kkPopSyllables.map(function(sy){ return esc(sy.text); }).join(" ＋ ")+'</b>。'
+    + (totalSyl>1?'先一段一段唸熟，再合起來唸整字。':'唸清楚這一段，再合起來唸整字。')
+    + '</div>';
   const lettersHtml=esc(word.en);
   const kkEx=primaryExample(word);
   const exHtml='<div class="kkpop-sec">例句（播放時逐字亮起，跟著唸）</div>'
@@ -10099,17 +10243,26 @@ function openKkPopup(word){
       +(word.pos?' <span class="kkpop-pos">'+esc(word.pos)+'</span>':"")+'</div>':"")
     + '</div>'
     + '<button class="kkpop-close" type="button" data-kkclose aria-label="關閉音標教學">✕</button></div>'
+    + '<div class="kksteps"><span class="kkstep"><b>1</b>看有幾段</span>'
+    + '<span class="kkstep"><b>2</b>一段一段唸</span>'
+    + '<span class="kkstep"><b>3</b>合起來唸整字</span></div>'
+    + '<div class="kkpop-sec">音節拆解</div>'
+    + sylSummary
+    + '<div class="kksyls">'+sylCardsHtml+'</div>'
     + '<div class="btnrow" style="margin-top:12px">'
+    + '<button class="btn primary" type="button" data-kkplayall>▶ 一段一段連著唸</button>'
+    + '<span class="note">也可以點每張卡的「唸這一段」，跟著唸。</span></div>'
+    + kkLegendHtml()
+    + '<div class="note" style="margin-top:6px">有底線的是每一段的聲音中心（母音、雙母音或成音節子音）。'
+    + '卡片下方是字母對照：上面英文拼字、下面對應的音，點一小段就唸那個音本身（s 唸 sss、k 唸短短的 k）；灰色是不發音的字母。'
+    + 'KK 音標共 41 個符號：17 個母音（含雙母音）＋ 24 個子音。</div>'
+    + '<div class="kkdetail" id="kkDetail">先點第 1 段的「唸這一段」跟著唸，唸熟了再唸下一段，'
+    + '最後合起來唸整字。點卡片下方的字母小段，可以聽單個音的唸法、注音輔助和嘴型提示。</div>'
+    + '<div class="kkpop-sec">合起來唸整字</div>'
+    + '<div class="btnrow">'
     + '<button class="btn primary" type="button" data-kkplay="us">美式發音</button>'
     + '<button class="btn" type="button" data-kkplay="gb">英式發音</button>'
-    + '<span class="note">播放時字母段與音標會一起逐段亮起</span></div>'
-    + '<div class="kkpop-sec">字母段對音標（點一段，聽這一段的音）</div>'
-    + '<div class="note" style="margin:-2px 0 8px">KK 音標共 41 個符號：17 個母音（含雙母音）＋ 24 個子音。'
-    + '上面是英文拼字、下面是對應的音，一段字母對一個音。</div>'
-    + '<div class="kksegs">'+chipsHtml+'</div>'
-    + kkLegendHtml()
-    + '<div class="kkdetail" id="kkDetail">點上面任何一段，就唸出那一段 KK 音標本身的音（s 唸 sss、k 唸短短的 k，不會唸字母名稱或例字；一段有兩個音就依序唸兩個），這裡也會顯示分類、注音輔助、嘴型提示和最小對比。'
-    + '有 <b>ˋ</b> 的音節要唸重一點，灰色段落是不發音的字母。</div>'
+    + '<span class="note">播放時每段音節會逐段亮起，跟著唸。</span></div>'
     + exHtml
     + '<div class="btnrow" style="margin-top:16px;justify-content:center">'
     + '<button class="btn" type="button" data-kkclose style="min-width:160px">關閉</button></div>'
@@ -10120,8 +10273,67 @@ function openKkPopup(word){
   const closeBtn=kkPopEl.querySelector(".kkpop-close");
   if(closeBtn) closeBtn.focus();
 }
+function highlightKkSyllable(idx){
+  if(!kkPopEl) return null;
+  let card=null;
+  kkPopEl.querySelectorAll(".kksyl").forEach(function(c){
+    const on=Number(c.getAttribute("data-kksylcard"))===idx;
+    c.classList.toggle("sel",on);
+    if(on) card=c;
+  });
+  return card;
+}
+function kkSyllableDetailHtml(idx){
+  const sy=kkPopSyllables[idx];
+  if(!sy) return "";
+  return '<b>第 '+sy.no+' 段：'+esc(sy.text)+'</b>'
+    + ' <button class="btn small" type="button" data-kksyl="'+idx+'">再聽這一段</button><br>'
+    + sy.desc+'<br><span class="note">'
+    + (idx+1<sy.total?'跟著唸熟了，再唸下一段。':'每一段都唸熟了，最後合起來唸整字。')
+    + '</span>';
+}
+function selectKkSyllable(idx){
+  const sy=kkPopSyllables[idx];
+  if(!kkPopEl||!sy) return;
+  const card=highlightKkSyllable(idx);
+  kkPopEl.querySelectorAll(".kkseg").forEach(function(c){ c.classList.remove("sel"); });
+  const detail=kkPopEl.querySelector("#kkDetail");
+  if(detail) detail.innerHTML=kkSyllableDetailHtml(idx);
+  speakPhonemeSeq(sy.ph,card);
+}
+/* 估計一段唸多久（連播時等這一段唸完再唸下一段） */
+function kkPhonemeDurMs(ph){
+  if(KK_VOWEL_DUR[ph]) return KK_VOWEL_DUR[ph]*1000;
+  if("szʃʒ".indexOf(ph)>=0) return 700;
+  if("fvθðh".indexOf(ph)>=0) return 600;
+  if(ph==="tʃ"||ph==="dʒ") return 470;
+  if("pbtdkg".indexOf(ph)>=0) return 260;
+  return 560; /* 鼻音、l、r、成音節子音 */
+}
+function playKkSyllablesSeq(){
+  if(!kkPopEl||!kkPopSyllables.length) return;
+  const token=++kkSylSeqToken;
+  let i=0;
+  const step=function(){
+    if(token!==kkSylSeqToken||!kkPopEl||kkPopEl.style.display==="none") return;
+    const detail=kkPopEl.querySelector("#kkDetail");
+    if(i>=kkPopSyllables.length){
+      if(detail) detail.innerHTML='每一段都唸完了，現在<b>合起來唸整字</b>：點下面「美式發音」或「英式發音」跟著唸。';
+      return;
+    }
+    const idx=i++,sy=kkPopSyllables[idx];
+    const card=highlightKkSyllable(idx);
+    if(detail) detail.innerHTML=kkSyllableDetailHtml(idx);
+    speakPhonemeSeq(sy.ph,card);
+    const dur=sy.ph.reduce(function(n,ph){ return n+kkPhonemeDurMs(ph); },0)
+      +90*Math.max(0,sy.ph.length-1)+480;
+    setTimeout(step,dur);
+  };
+  step();
+}
 function selectKkPhoneme(chip){
   if(!kkPopEl) return;
+  kkSylSeqToken++;
   kkPopEl.querySelectorAll(".kkseg").forEach(function(c){
     c.classList.toggle("sel",c===chip);
   });
@@ -10149,6 +10361,7 @@ function selectKkPhoneme(chip){
 }
 function closeKkPopup(){
   if(!kkPopEl) return;
+  kkSylSeqToken++;
   cancelKaraoke();
   stopSpeak();
   kkStopPhoneme();
@@ -10936,7 +11149,7 @@ function renderQuestion(){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
       + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
-      + questionExampleHtml(w,"en")+'</div>'
+      + '</div>'
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.zh)+'</span></button>';
         }).join("")+'</div><div id="fbSlot"></div>';
@@ -10945,7 +11158,7 @@ function renderQuestion(){
   }else if(q.type==="choiceZh"){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div>'+(w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'</div>':"")
-      + questionExampleHtml(w,"blank")+'</div>'
+      + '</div>'
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.en)
             + (settings.showKk&&o.kk?'<small>'+esc(o.kk)+'</small>':"")+'</span></button>';
@@ -10956,7 +11169,6 @@ function renderQuestion(){
     const opts=shuffle([w].concat(distractors(session.pool,w,3)));
     body='<div class="qzh">聽發音，選出正確的單字</div><div style="margin:10px 0">'+speakBtn(w.en)+'</div>'
       + '<div class="qpos">中文意思：'+esc(w.zh)+(w.pos?'（'+esc(w.pos)+'）':"")+'</div>'
-      + questionExampleHtml(w,"blank")
       + '<div class="options">'+opts.map(function(o,i){
           return '<button class="opt" type="button" data-opt="'+esc(o.en)+'"><span class="letter">'+"ABCD"[i]+'</span><span>'+esc(o.en)
             + (settings.showKk&&o.kk?'<small>'+esc(o.kk)+'</small>':"")+'</span></button>';
@@ -10972,7 +11184,6 @@ function renderQuestion(){
         + '<div class="qpos">中文意思：'+esc(w.zh)+'</div>'
       : '<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
         + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')+'</div>')
-      + questionExampleHtml(w,"blank")
       + letterBoxes(w)
       + (canFillMissing?'<div class="note" style="margin-top:8px">可只填空格缺少的字母，也可輸入完整單字</div>':"")
       + '<div class="answerrow"><input type="text" id="ansInput" placeholder="'
@@ -10999,7 +11210,7 @@ function renderQuestion(){
   }else if(q.type==="writeZh"){
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qword">'+esc(w.en)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
       + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
-      + questionExampleHtml(w,"en")+'</div>'
+      + '</div>'
       + '<div class="answerrow"><input type="text" id="ansInput" placeholder="輸入中文意思" autocomplete="off">'
       + '<button class="btn primary" type="button" id="submitAns">送出</button></div><div id="fbSlot"></div>';
     play.innerHTML='<div class="card">'+qHead(q)+body+'</div>';
@@ -11022,7 +11233,7 @@ function renderQuestion(){
     const letters=shuffle(w.en.split(""));
     body='<div class="center">'+emojiHtml(w.en,"qemoji")+'<div class="qzh">'+esc(w.zh)+'</div><div>'+kkHtml(w)+' '+speakBtn(w.en)+'</div>'
       + (w.pos?'<div class="qpos">詞性：'+esc(w.pos)+'・點 KK 音標看發音教學</div>':'<div class="qpos">點 KK 音標看發音教學</div>')
-      + questionExampleHtml(w,"blank")+'</div>'
+      + '</div>'
       + '<div class="built" id="built"></div>'
       + '<div class="tiles" id="tiles">'+letters.map(function(c,i){
           return '<button class="tile" type="button" data-tile="'+i+'" data-letter="'+esc(c)+'">'+esc(c)+'</button>';
@@ -11066,7 +11277,7 @@ function renderQuestion(){
       + '<span class="note" id="flashHint">點卡片看中文意思・點 KK 音標看發音教學</span>'
       + '<span id="flashBack" class="hidden"><span class="qzh" style="display:block">'+esc(w.zh)+'</span></span>'
       + '</div>'
-      + '<div id="flashExample">'+questionExampleHtml(w,"en")+'</div>'
+      + '<div id="flashExample"></div>'
       + '<div class="btnrow hidden" id="flashGrade" style="margin-top:14px;justify-content:center">'
       + '<button class="btn" type="button" id="flashNo">還不熟</button>'
       + '<button class="btn primary" type="button" id="flashYes">我認識</button></div>'
