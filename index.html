@@ -746,6 +746,23 @@ body.class-locked .wrap,body.class-locked .bottomnav{display:none}
   .acctactions .btn{flex:1 1 42%}
   .acctpanel .btn{flex:1 1 100%}
 }
+.reptable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.reptable th{text-align:left;color:var(--muted);padding:7px 5px;font-size:12.5px;white-space:nowrap}
+.reptable td{padding:8px 5px;border-top:1px solid var(--line);vertical-align:middle}
+.reptable .num{text-align:right;white-space:nowrap;font-weight:700}
+.reptable th.num{text-align:right}
+.repbar{height:7px;border-radius:99px;background:var(--surface2);margin-top:4px;overflow:hidden}
+.repbar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.histchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.histchips .chip{min-height:44px}
+.histrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;background:var(--surface);min-height:52px}
+.histrow.on{border-color:var(--teal);background:var(--teal-soft)}
+.histrow .rmain{flex:1;min-width:0}
+.histrow .rname{font-weight:800;font-size:15.5px;word-break:break-all}
+.histrow .rsub{color:var(--muted);font-size:12.5px;line-height:1.5}
+.histrow .rscore{font-weight:800;color:var(--teal-dark);white-space:nowrap;text-align:right}
+.histrow .rscore small{display:block;color:var(--muted);font-size:11.5px}
+@media (max-width:640px){.reptable{font-size:12.5px}.reptable td,.reptable th{padding:7px 3px}}
 .evrow{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
 .evrow:last-child{border-bottom:0}
 .evrow .evtime{color:var(--muted);white-space:nowrap;font-size:13px;padding-top:1px}
@@ -903,7 +920,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
           <div id="reviewBox"></div>
           <h3>學習紀錄</h3>
           <div id="historyBox"></div>
-          <p class="note">登入後，班級版會把你的測驗狀況、星星、連續天數與逐筆使用紀錄記在帳號裡，並同步到老師的 Google 雲端硬碟試算表；測驗做到一半的進度也存在這台裝置，關掉重開可以接著做。未登入可以直接練習，但不會紀錄，關掉頁面就消失。</p>
+          <p class="note">登入後，班級版會把你每天的學習彙總（答題數、正確率、星星、口說與遊戲次數、練習的範圍與題型）記在帳號裡，並同步到老師的 Google 雲端硬碟試算表；不會逐題記錄你答了哪個單字。測驗做到一半的進度也存在這台裝置，關掉重開可以接著做。未登入可以直接練習，但不會紀錄，關掉頁面就消失。</p>
           <h3>內建字庫</h3>
           <ul class="tight" id="bankOverview"></ul>
           <p class="note">國小 12 主題、國中基本＋進階＋主題分類、高中 Level 1–6，全部附中文、KK 音標、發音與例句。點「自訂勾選」可以混搭不同學段與主題。</p>
@@ -1048,8 +1065,8 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
       <h2>班級版的資料放在哪裡？</h2>
       <ul class="tight">
         <li><b>學生帳號</b>：用暱稱＋4 位 PIN 登入，第一次使用自動建立帳號。PIN 只以雜湊儲存，老師也看不到 PIN。排名只顯示暱稱，不用真名。</li>
-        <li><b>老師雲端</b>：後端網址已寫在程式裡，任何裝置第一次開啟就是雲端模式，不用逐台設定。主畫面不須登入就能練習，未登入不會紀錄任何資料；登入後，開始測驗、每題作答、測驗完成、口說、配對遊戲、聽音釣魚、字母雨、單字賓果、闖關、星星貼紙、每日任務、加入／匯入單字等使用行為，才會逐筆同步到老師 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。管理者登入後台可依日期／學生查看每日學習狀況與逐筆紀錄。</li>
-        <li><b>離線備援</b>：離線或同步失敗時紀錄先存在這台裝置的佇列，連線恢復自動補傳，不會遺失。</li>
+        <li><b>老師雲端</b>：後端網址已寫在程式裡，任何裝置第一次開啟就是雲端模式，不用逐台設定。主畫面不須登入就能練習，未登入不會紀錄任何資料；登入後，程式會把每天的學習彙總（答題數、答對數、星星、測驗／口說／遊戲次數，以及各測驗範圍、各題型的題數與正確率）定時與每次測驗完成時彙總上傳到老師 Google 雲端硬碟的試算表「英文測驗班級版資料庫」，一天一人一列，不會逐題、逐單字記錄。管理者登入後台可看今日總覽、學生清單、本週排行與歷史報表（可選日期範圍、看範圍與題型分布、匯出 CSV）。</li>
+        <li><b>離線備援</b>：離線或同步失敗時，當天彙總先存在這台裝置，連線恢復自動補傳，不會遺失。</li>
         <li><b>沒壓力設計</b>：吉祥物小狐狸全程陪伴鼓勵，答錯不扣分、不用紅叉，只會說「再試一次，你快答對了」；沒有生命值、沒有倒數計時，每日小任務自由選擇，完成任何練習都有慶祝動畫。</li>
         <li><b>內建字庫</b>（國小、國中、高中單字＋中文＋KK 音標＋例句）直接寫在這個網頁裡。發音只用裝置內建語音；匯入課本單字可拍照／選相簿照片在本機 OCR 辨識（照片不上傳），也可貼上相簿「複製照片文字」。</li>
         <li>手機、平板、電腦都能用，版面會自動調整。iPhone／iPad 的測驗、字庫、發音、匯入、Word 下載都正常；網頁震動與口說辨識是蘋果系統限制，可能無法使用。</li>
@@ -9034,17 +9051,18 @@ function fmtDate(ts){
 function dueReviews(){
   const now=Date.now();
   return Array.from(reviewMap.values()).filter(function(r){return r.due<=now;})
-    .sort(function(a,b){return a.due-b.due;});
+    .sort(function(a,b){return (isLeech(b)?1:0)-(isLeech(a)?1:0)||a.due-b.due;});
 }
 function renderReview(){
   const box=$("reviewBox"); if(!box) return;
   const all=Array.from(reviewMap.values()).sort(function(a,b){return a.due-b.due;});
   const due=dueReviews();
-  let html='<p class="note" style="margin:0 0 6px">錯題本 '+wrongBook.size+' 字・排程中 '+all.length+' 字・今日到期 '+due.length+' 字。答錯後依 1、3、7、14、30 天間隔複習，答對就往下一階段。</p>';
+  let html='<p class="note" style="margin:0 0 6px">錯題本 '+wrongBook.size+' 字・排程中 '+all.length+' 字・今日到期 '+due.length+' 字。答對間隔會拉長（快忘記前再複習），答錯隔天再來；錯 4 次以上的常錯字會特別標記加強。</p>';
   if(all.length){
     html+=all.slice(0,8).map(function(r){
-      return '<div class="reviewrow"><span>'+emojiHtml(r.word.en)+'<b>'+esc(r.word.en)+'</b> '+esc(firstSense(r.word.zh))+'</span>'
-        + '<span class="due">'+(r.due<=Date.now()?"今天到期":"下次 "+fmtDate(r.due))+'・第 '+(r.stage+1)+' 階段</span></div>';
+      return '<div class="reviewrow"><span>'+emojiHtml(r.word.en)+'<b>'+esc(r.word.en)+'</b> '+esc(firstSense(r.word.zh))
+        + (isLeech(r)?' <b style="color:var(--bad)">常錯加強</b>':"")+'</span>'
+        + '<span class="due">'+(r.due<=Date.now()?"今天到期":"下次 "+fmtDate(r.due))+'・'+maturityLabel(r)+'</span></div>';
     }).join("");
     if(all.length>8) html+='<p class="note">還有 '+(all.length-8)+' 字在排程中。</p>';
   }else{
@@ -9302,10 +9320,27 @@ function startQuiz(poolOverride,labelOverride,opts){
   }
   if(!types.length){ showMsg("setupMsg","自選題型還沒有勾任何題型，請至少選一種。","err"); return; }
   const questions = buildQuestions(pool,types,quizCfg.count);
+  /* 自動混入到期錯字複習：一般測驗（含每日任務）優先排入最多 3 個到期字，
+     闖關與複習測驗本身不混入。未到期不混，照間隔走。 */
+  let reviewMixed=0;
+  if(!opts.catId && labelOverride!=="到期複習" && labelOverride!=="錯題複習" && labelOverride!=="錯題再測"){
+    const due=dueReviews();
+    const inQ=new Set(questions.filter(function(q){return q.word;})
+      .map(function(q){return q.word.en.toLowerCase();}));
+    const inject=due.filter(function(r){return !inQ.has(r.word.en.toLowerCase());})
+      .slice(0,Math.min(3,Math.max(1,Math.floor(questions.length/4))));
+    inject.forEach(function(r,i){
+      const pos=Math.min(questions.length-1,i*3+1);
+      if(questions[pos] && questions[pos].type!=="match"){
+        questions[pos]={type:questions[pos].type,word:r.word,review:true};
+        reviewMixed++;
+      }
+    });
+  }
   const levelIdx = ["easy","mid","hard"].indexOf(quizCfg.level);
   session = {pool:pool,questions:questions,index:0,results:[],startedAt:Date.now(),answered:false,
     scopeLabel:labelOverride||scopeLabel(),levelIdx:levelIdx>=0?levelIdx:null,streak:0,levelUpMsg:"",recorded:false,
-    catId:opts.catId||null,daily:!!opts.daily,starsEarned:0,stickersEarned:[],gameStreak:0,
+    catId:opts.catId||null,daily:!!opts.daily,reviewMixed:reviewMixed,starsEarned:0,stickersEarned:[],gameStreak:0,
     lastCorrect:false,lastStars:0,pendingSticker:[],pendingDaily:false,gameRecorded:false};
   $("quizSetup").classList.add("hidden");
   $("quizSummary").classList.add("hidden");
@@ -9423,15 +9458,41 @@ function bindFeedback(word){
   const fb=$("feedback"); if(fb) setTimeout(function(){ fb.scrollIntoView({behavior:"smooth",block:"nearest"}); },60);
   try{ $("nextQ").focus({preventScroll:true}); }catch(e){ $("nextQ").focus(); }
 }
+/* 簡化版 FSRS 精神（適合小朋友）：每字保存難度 difficulty(1-10)、
+   記憶間隔 interval(天，≈穩定度)、到期日 due、連對 streak、錯誤次數 count。
+   答對依難度拉長間隔（越難拉得越慢），在快忘記前複習；
+   答錯很快回來（隔天），難度上升。介面只顯示到期清單，沒壓力。 */
+function reviewIntervalOf(r){
+  if(r&&r.interval) return Number(r.interval)||1;
+  const st=r?Math.min(REVIEW_DAYS.length-1,Math.max(0,r.stage|0)):0;
+  return REVIEW_DAYS[st];
+}
+function maturityLabel(r){
+  const iv=reviewIntervalOf(r);
+  if(!r||!(r.streak>0)) return "新字";
+  if(iv>=45) return "熟練 45天+";
+  if(iv>=14) return "記得 14天+";
+  if(iv>=4) return "記得 4天+";
+  return "學習中";
+}
+function isLeech(r){ return !!(r&&(r.count|0)>=4); } /* 常錯字：錯 4 次以上特別加強 */
 function updateReviewSchedule(word,correct){
   const key=word.en.toLowerCase();
   const cur=reviewMap.get(key);
+  const now=Date.now();
   if(!correct){
-    reviewMap.set(key,{word:word,stage:0,due:Date.now()+REVIEW_DAYS[0]*86400000});
+    reviewMap.set(key,{word:word,stage:0,interval:1,
+      difficulty:Math.min(10,((cur&&cur.difficulty)||5)+1),
+      due:now+86400000,streak:0,count:(cur?cur.count|0:0)+1,ts:now});
   }else if(cur){
-    const next=cur.stage+1;
-    if(next>=REVIEW_DAYS.length) reviewMap.delete(key);
-    else reviewMap.set(key,{word:word,stage:next,due:Date.now()+REVIEW_DAYS[next]*86400000});
+    const difficulty=Math.max(1,((cur.difficulty)||5)-0.3);
+    const growth=Math.max(1.6,Math.min(2.8,2.6-difficulty*0.15));
+    const interval=Math.min(60,Math.max(1,Math.round(reviewIntervalOf(cur)*growth)));
+    reviewMap.set(key,{word:word,
+      stage:Math.min(REVIEW_DAYS.length-1,(cur.stage|0)+1),
+      interval:interval,difficulty:difficulty,
+      due:now+interval*86400000,streak:(cur.streak|0)+1,
+      count:cur.count|0,ts:now});
   }
 }
 function updateStreak(correct){
@@ -9771,8 +9832,21 @@ function renderSummary(){
     }
     if(st) stageInfo={stage:st,passed:passed,idx:stageIndex(st.id)};
   }
+  /* 複習完成獎勵：到期複習/錯題複習答對給額外星星鼓勵（每場一次） */
+  const isReviewSession=session && (session.scopeLabel==="到期複習"||session.scopeLabel==="錯題複習"||session.scopeLabel==="錯題再測");
+  let reviewBonus=0;
+  if(isReviewSession && correct>0 && session && !session.reviewBonusGiven){
+    session.reviewBonusGiven=true;
+    reviewBonus=Math.min(5,correct);
+    const earnedBonus=awardStars(reviewBonus);
+    session.starsEarned=(session.starsEarned||0)+reviewBonus;
+    if(earnedBonus.length) session.stickersEarned=(session.stickersEarned||[]).concat(earnedBonus);
+    if(window.__classOnReviewBonus) __classOnReviewBonus(reviewBonus);
+  }
   const gameSummaryHtml='<p class="sub" style="margin-top:2px">'
     + '⭐ 這次得到 '+(session?session.starsEarned||0:0)+' 顆星（總共 '+game.totalStars+' 顆，集星 '+game.starProgress+'/10）'
+    + (reviewBonus?'<br>🔁 複習完成獎勵 +'+reviewBonus+' 顆星，答對間隔拉長、快忘記前再複習，慢慢變熟練！':"")
+    + (session && session.reviewMixed?'<br>🔁 這場已自動混入 '+session.reviewMixed+' 個到期錯字複習。':"")
     + (session && session.stickersEarned && session.stickersEarned.length
         ? '<br>🎟️ 得到新貼紙 '+session.stickersEarned.join(" ")+'，已放進收集冊！':"")
     + (stageInfo
@@ -12014,8 +12088,10 @@ function loadData(){
    - 主畫面不須登入：未登入可直接練習，但不紀錄任何資料
      （不寫本機儲存、不進同步佇列、不上傳雲端）；按登入按鍵登入後才開始紀錄
    - 暱稱 + 4 位 PIN 登入，首次自動建立帳號（PIN 只存雜湊）
-   - 所有使用行為逐筆記錄，同步到老師 Google Apps Script +
-     試算表（資料在老師雲端硬碟）；離線先存本機佇列，連線恢復自動補傳
+   - 簡易報表版：只記每日彙總（答題/答對/星星/測驗/口說/遊戲次數，
+     以及各測驗範圍、各題型的題數與答對數），前端累積當天數字，
+     定時與每次測驗完成時彙總上傳到老師 Apps Script + 試算表，
+     一天一人一列，絕不逐題、逐單字寫入雲端；離線先存本機，連線恢復補傳
    - 預設後端網址寫在程式裡，任何裝置開啟即雲端模式；
      老師可在「老師」頁改用其他後端，或清除網址回本機模式
    - 排名只顯示暱稱；正面鼓勵、不強調墊底
@@ -12034,7 +12110,7 @@ var cSyncState="idle";     /* idle|syncing|ok|offline|error */
 var cSyncMsg="";
 var cLeaderboard=null;     /* {period,list,at} */
 var cRankPeriod="week";
-var cAdmin=null;           /* {password, data, date, student, events} */
+var cAdmin=null;           /* {password, data, date, student, search, hist} */
 var cFlushTimer=null, cFlushing=false, cProfileDirty=false;
 var cLastTab="quiz";
 var cPendingCreate=null;   /* {nickname,pin} 等待確認建立 */
@@ -12143,10 +12219,25 @@ function cDb(){
 function cSaveDb(db){ cStore(LS_DB,db); }
 
 /* ---------- 帳號彙總 ---------- */
-function cBlankDaily(){ return {total:0,correct:0,stars:0,sessions:0,seconds:0,speaking:0,speakScore:0,flip:0}; }
+function cBlankDaily(){ return {total:0,correct:0,stars:0,sessions:0,seconds:0,speaking:0,speakScore:0,flip:0,
+  games:0,gameDetail:{flip:0,fish:0,rain:0,bingo:0},lastOnline:0,byScope:{},byType:{}}; }
+/* 舊版每日資料補齊新欄位（遊戲明細/最後上線/範圍與題型彙總） */
+function cNormDaily(d){
+  var out=Object.assign(cBlankDaily(),d||{});
+  out.gameDetail=Object.assign({flip:0,fish:0,rain:0,bingo:0},(d&&d.gameDetail)||{});
+  out.byScope=(d&&d.byScope&&typeof d.byScope==="object")?d.byScope:{};
+  out.byType=(d&&d.byType&&typeof d.byType==="object")?d.byType:{};
+  out.games=out.games|0; out.lastOnline=Number(out.lastOnline)||0;
+  return out;
+}
+function cBumpAgg(map,key,correct){
+  if(!key) return;
+  var row=map[key]||(map[key]={total:0,correct:0});
+  row.total++; if(correct) row.correct++;
+}
 function cBlankProfile(nickname){
   return {nickname:nickname,total:0,correct:0,stars:0,streak:0,lastDone:"",
-    game:null,wrongWords:[],daily:{},sessions:[],speak:{count:0,totalScore:0},lastActive:0,
+    game:null,wrongWords:[],review:{},daily:{},sessions:[],speak:{count:0,totalScore:0},lastActive:0,
     myWords:null,deletedWords:{},wordsSupported:false};
 }
 function cNormalizeProfile(p,nickname){
@@ -12156,6 +12247,7 @@ function cNormalizeProfile(p,nickname){
   out.streak=p.streak|0; out.lastDone=String(p.lastDone||"");
   out.game=(p.game&&typeof p.game==="object")?p.game:null;
   out.wrongWords=Array.isArray(p.wrongWords)?p.wrongWords.slice(0,300):[];
+  out.review=(p.review&&typeof p.review==="object")?p.review:{};
   out.daily=(p.daily&&typeof p.daily==="object")?p.daily:{};
   out.sessions=Array.isArray(p.sessions)?p.sessions.slice(-60):[];
   if(p.speak) out.speak={count:p.speak.count|0,totalScore:Number(p.speak.totalScore)||0};
@@ -12172,6 +12264,19 @@ function cSnapshotProfile(){
   cProfile.lastDone=game.daily.lastDone||"";
   cProfile.game=JSON.parse(JSON.stringify(game));
   cProfile.wrongWords=Array.from(wrongBook.keys()).slice(0,300);
+  /* 複習排程彙總（階段/到期日/錯誤次數）跟帳號同步，換裝置接續；
+     已畢業的字留完成標記，避免其他裝置舊資料讓它復活 */
+  var reviewOut=Object.assign({},cProfile.review||{});
+  reviewMap.forEach(function(r,key){
+    reviewOut[key]={stage:r.stage|0,interval:Number(r.interval)||0,
+      difficulty:Number(r.difficulty)||5,streak:r.streak|0,
+      due:Number(r.due)||0,count:r.count|0,ts:Number(r.ts)||Date.now()};
+  });
+  Object.keys(reviewOut).forEach(function(key){
+    if(!reviewMap.has(key)&&!reviewOut[key].done)
+      reviewOut[key]=Object.assign({},reviewOut[key],{done:true,ts:Date.now()});
+  });
+  cProfile.review=reviewOut;
   cProfile.speak={count:speakLog.count,totalScore:speakLog.totalScore};
   cProfile.myWords=myWords.slice(0,1000).map(function(w){
     return {en:w.en,zh:w.zh||"",kk:w.kk||"",pos:w.pos||"",
@@ -12277,18 +12382,6 @@ function cJsonp(url,action,payload,timeoutMs){
   var body=Object.assign({action:action},payload||{});
   if(encodeURIComponent(JSON.stringify(body)).length<=7000)
     return cJsonpOnce(url,body,timeoutMs);
-  /* 同步資料太大時分批送（紀錄以 ID 去重，分批不會重複） */
-  if(action==="sync"&&Array.isArray(body.events)&&body.events.length>1){
-    var half=Math.ceil(body.events.length/2);
-    var first=Object.assign({},body,{events:body.events.slice(0,half)});
-    var second=Object.assign({},body,{events:body.events.slice(half)});
-    delete second.profile; delete second.daily;
-    return cJsonp(url,action,first,timeoutMs).then(function(a){
-      return cJsonp(url,action,second,timeoutMs).then(function(b){
-        return {ok:true,acked:(a.acked||[]).concat(b.acked||[]),__transport:"jsonp"};
-      });
-    });
-  }
   return Promise.reject(cTransportError("too_large","資料太大，備援通道送不出去"));
 }
 function cApi(action,payload,opts){
@@ -12336,42 +12429,53 @@ function cTestBackend(rawUrl){
   });
 }
 
-/* ---------- 使用紀錄佇列：先存本機，連線恢復自動補傳 ---------- */
-function cQueue(){ var q=cLoad(LS_QUEUE,[]); return Array.isArray(q)?q:[]; }
-function cSaveQueue(q){ cStore(LS_QUEUE,q.slice(-3000)); }
-var C_EVENT_LABELS={
-  login:"登入",register:"建立帳號",logout:"登出",app_open:"開啟程式",tab_view:"切換頁面",
-  quiz_start:"開始測驗",answer:"作答",quiz_complete:"完成測驗",quiz_end:"結束測驗",
-  speaking:"口說練習",flip_start:"開始配對遊戲",flip_pair:"配對成功",flip_miss:"配對再試",
-  flip_complete:"完成配對遊戲",stage_pass:"闖關進度",sticker:"得到貼紙",daily_done:"完成每日任務",
-  fish_start:"開始聽音釣魚",fish_hit:"釣到單字",fish_miss:"釣魚再試",fish_complete:"完成聽音釣魚",
-  rain_start:"開始字母雨",rain_hit:"拼出單字",rain_miss:"字母雨再試",rain_complete:"完成字母雨",
-  bingo_start:"開始單字賓果",bingo_hit:"賓果圈到",bingo_miss:"賓果再試",bingo_complete:"賓果連線",
-  word_add:"加入單字庫",word_edit:"編輯單字",word_delete:"刪除單字",import_words:"匯入單字",
-  export_words:"匯出單字庫",sheet_download:"下載測驗卷",rank_view:"查看排名",ocr_words:"拍照辨識"
-};
+/* ---------- 每日彙總累積：不逐題記錄，定時/測驗完成時整包上傳 ---------- */
+/* cLog 保留舊呼叫介面，但只更新「最後上線」並排程彙總同步，
+   不保存、不上傳任何逐筆行為。實際數字由各 hook 累加進 cToday。 */
 function cLog(type,detail,result,value,extra){
   if(!cUser) return;
-  var ev={id:cUid(),ts:Date.now(),date:cTodayKey(),type:type,
-    label:C_EVENT_LABELS[type]||type,detail:String(detail||"").slice(0,500),
-    result:String(result||"").slice(0,200),value:Number(value)||0,
-    nickname:cUser.nickname,token:cUser.token||""};
-  if(extra&&extra.session) ev.session=extra.session;
-  if(cMode()==="local"){
-    var db=cDb(); var acc=db.accounts[cUser.nickname.toLowerCase()];
-    if(acc){
-      acc.events=acc.events||[];
-      acc.events.push({id:ev.id,time:ev.ts,date:ev.date,nickname:ev.nickname,
-        label:ev.label,detail:ev.detail,result:ev.result,value:ev.value,type:type});
-      if(acc.events.length>3000) acc.events=acc.events.slice(-3000);
-      cSaveDb(db);
-    }
-    cMarkDirty();
-    return;
-  }
-  var q=cQueue(); q.push(ev); cSaveQueue(q);
+  var t=cEnsureToday();
+  t.lastOnline=Date.now();
   cMarkDirty();
-  cScheduleFlush(2500);
+  cScheduleFlush(30000); /* 累積 30 秒或測驗完成時彙總上傳，不每答一題傳一筆 */
+}
+/* 題型彙總桶：選擇/拼字/聽力/中文/字卡/配對/口說/遊戲 */
+var C_TYPE_BUCKET={choiceEn:"選擇",choiceZh:"選擇",spell:"拼字",anagram:"拼字",
+  listenChoice:"聽力",listenSpell:"聽力",writeZh:"中文",flash:"字卡",match:"配對"};
+function cScopeBucketName(c){
+  if(c.id==="junior-basic") return "國中基本";
+  if(c.id==="junior-adv") return "國中進階";
+  if(/^hs-\d$/.test(c.id)) return "高中 Level "+c.id.slice(3);
+  if(c.id==="elem-all") return "國小常用";
+  return c.group+"・"+c.name;
+}
+/* 這一題屬於哪個測驗範圍（國小主題/國中基本/國中進階/國中主題/高中 Level/個人單字庫…） */
+function cScopeBucket(word){
+  var s=(typeof session!=="undefined"&&session)?session:null;
+  var label=s?String(s.scopeLabel||""):"";
+  if(s&&s.daily) return "每日任務";
+  if(label.indexOf("到期複習")>=0) return "到期複習";
+  if(label.indexOf("錯題")>=0) return "錯題本";
+  var cats=(s&&s.classCats)?s.classCats.slice():null;
+  if(s&&s.catId) cats=[s.catId];
+  if(!cats){ try{ cats=scopeCatIds(); }catch(e){ cats=[]; } }
+  if(cats.length===1&&cats[0]==="mine") return "個人單字庫";
+  var cand=[];
+  cats.forEach(function(id){
+    if(id==="elem-all"){ for(var i=0;i<12;i++) cand.push("elem-"+i); }
+    else if(id!=="mine") cand.push(id);
+  });
+  var en=String((word&&word.en)||"").toLowerCase();
+  for(var k=0;k<cand.length;k++){
+    var c=(typeof catById!=="undefined")?catById[cand[k]]:null;
+    if(!c||!c.words) continue;
+    for(var m=0;m<c.words.length;m++){
+      if(String(c.words[m]).toLowerCase()===en) return cScopeBucketName(c);
+    }
+  }
+  if(cats.indexOf("mine")>=0) return "個人單字庫";
+  var clean=label.replace(/^[^\u4e00-\u9fffA-Za-z]+/,"").trim();
+  return clean||"其他";
 }
 function cMarkDirty(){
   if(!cUser) return; /* 未登入不紀錄 */
@@ -12396,81 +12500,43 @@ function cScheduleFlush(ms){
 }
 function cFlush(opts){
   opts=opts||{};
-  if(cMode()!=="cloud") { cRenderSyncNote(); return Promise.resolve(); }
+  if(cMode()!=="cloud"){ cRenderSyncNote(); return Promise.resolve(); }
+  if(!cUser||!cProfile||!cProfileDirty){ cRenderSyncNote(); return Promise.resolve(); }
   if(cFlushing&&!opts.force) return Promise.resolve();
-  var q=cQueue();
-  var groups={};
-  q.forEach(function(ev){
-    var k=(ev.nickname||"").toLowerCase();
-    if(!groups[k]) groups[k]={nickname:ev.nickname,token:ev.token||"",events:[]};
-    if(groups[k].events.length<200) groups[k].events.push(ev);
-  });
-  var jobs=[];
-  Object.keys(groups).forEach(function(k){
-    var g=groups[k];
-    var isMe=cUser&&g.nickname&&g.nickname.toLowerCase()===cUser.nickname.toLowerCase();
-    var payload={nickname:g.nickname,token:(isMe&&cUser.token)?cUser.token:g.token,events:g.events};
-    if(isMe&&cProfile){
-      cSnapshotProfile();
-      payload.profile={total:cProfile.total,correct:cProfile.correct,stars:cProfile.stars,
-        streak:cProfile.streak,lastDone:cProfile.lastDone,game:cProfile.game,
-        wrongWords:cProfile.wrongWords,speak:cProfile.speak,
-        myWords:cProfile.myWords,deletedWords:cProfile.deletedWords};
-      payload.daily=Object.assign({date:cTodayKey()},cToday||cBlankDaily());
-    }
-    jobs.push({group:g,payload:payload,isMe:isMe});
-  });
-  if(!jobs.length&&cUser&&cProfileDirty){
-    cSnapshotProfile();
-    jobs.push({group:{nickname:cUser.nickname,events:[]},isMe:true,payload:{
-      nickname:cUser.nickname,token:cUser.token,events:[],
-      profile:{total:cProfile.total,correct:cProfile.correct,stars:cProfile.stars,
-        streak:cProfile.streak,lastDone:cProfile.lastDone,game:cProfile.game,
-        wrongWords:cProfile.wrongWords,speak:cProfile.speak,
-        myWords:cProfile.myWords,deletedWords:cProfile.deletedWords},
-      daily:Object.assign({date:cTodayKey()},cToday||cBlankDaily())}});
-  }
-  if(!jobs.length){ cRenderSyncNote(); return Promise.resolve(); }
-  cFlushing=true; cSyncState="syncing"; cSyncMsg="同步到老師雲端中…"; cRenderSyncNote();
-  var chain=Promise.resolve(); var anyOk=false,lastErr=null;
-  jobs.forEach(function(job){
-    chain=chain.then(function(){
-      return cApi("sync",job.payload,{keepalive:opts.keepalive}).then(function(data){
-        anyOk=true;
-        var acked={}; (data.acked||[]).forEach(function(id){acked[id]=true;});
-        var rest=cQueue().filter(function(ev){ return !acked[ev.id]; });
-        cSaveQueue(rest);
-        if(job.isMe){
-          cProfileDirty=false;
-          if(Array.isArray(data.myWords)){
-            if(cProfile) cProfile.wordsSupported=true;
-            if(cAdoptCloudWords(data.myWords,data.deletedWords)){
-              /* 同步途中又有新變動：合併後再排一次補傳 */
-              cProfileDirty=true; cScheduleFlush(1500);
-            }
-          }else if(cProfile){
-            cProfile.wordsSupported=false; /* 後端尚未更新：單字庫暫只存本機 */
-          }
-          cRenderWordSyncNote();
-        }
-      }).catch(function(e){ lastErr=e; });
-    });
-  });
-  return chain.then(function(){
+  cSnapshotProfile();
+  var payload={nickname:cUser.nickname,token:cUser.token||"",
+    profile:{total:cProfile.total,correct:cProfile.correct,stars:cProfile.stars,
+      streak:cProfile.streak,lastDone:cProfile.lastDone,game:cProfile.game,
+      wrongWords:cProfile.wrongWords,review:cProfile.review,
+      sessions:cProfile.sessions,speak:cProfile.speak,
+      myWords:cProfile.myWords,deletedWords:cProfile.deletedWords},
+    daily:Object.assign({date:cTodayKey()},cNormDaily(cToday))};
+  delete payload.daily._date;
+  cFlushing=true; cSyncState="syncing"; cSyncMsg="同步每日彙總到老師雲端中…"; cRenderSyncNote();
+  return cApi("sync",payload,{keepalive:opts.keepalive}).then(function(data){
     cFlushing=false;
-    var left=cQueue().length;
-    if(anyOk&&!lastErr){ cSyncState="ok"; cSyncMsg="已同步到老師雲端 "+cFmtClock(Date.now()); }
-    else if(anyOk){ cSyncState="error"; cSyncMsg="部分紀錄待補傳（"+left+" 筆），連線恢復會自動補傳"; }
-    else{
-      cSyncState=navigator.onLine===false?"offline":"error";
-      cSyncMsg="目前無法同步，紀錄先存在這台裝置（待補傳 "+left+" 筆），連線恢復自動補傳";
+    cProfileDirty=false;
+    if(Array.isArray(data.myWords)){
+      if(cProfile) cProfile.wordsSupported=true;
+      if(cAdoptCloudWords(data.myWords,data.deletedWords)){
+        cProfileDirty=true; cScheduleFlush(1500);
+      }
+    }else if(cProfile){
+      cProfile.wordsSupported=false; /* 後端尚未更新：單字庫暫只存本機 */
     }
+    cRenderWordSyncNote();
+    cSyncState="ok"; cSyncMsg="已同步到老師雲端 "+cFmtClock(Date.now());
     cRenderSyncNote();
-    if(cQueue().length) cScheduleFlush(30000);
+  }).catch(function(e){
+    cFlushing=false;
+    cSyncState=navigator.onLine===false?"offline":"error";
+    cSyncMsg="目前無法同步，當天彙總先存在這台裝置，連線恢復自動補傳";
+    cRenderSyncNote();
+    cScheduleFlush(30000);
   });
 }
 window.addEventListener("online",function(){ cScheduleFlush(800); });
-setInterval(function(){ if(cQueue().length||cProfileDirty) cFlush(); },60000);
+setInterval(function(){ if(cProfileDirty) cFlush(); },60000); /* 定時彙總上傳 */
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="hidden"){ cSaveCache(); if(cMode()==="cloud") cFlush({keepalive:true,force:true}); }
 });
@@ -12515,7 +12581,7 @@ function cSetAccountKeys(nickname){
 }
 function cRestoreState(profile){
   cProfile=cNormalizeProfile(profile,profile.nickname);
-  cToday=Object.assign(cBlankDaily(),cProfile.daily[cTodayKey()]||{});
+  cToday=cNormDaily(cProfile.daily[cTodayKey()]); cToday._date=cTodayKey();
   cSetAccountKeys(cProfile.nickname);
   var localWords=[];
   try{ localWords=loadMyWords(); }catch(e){ localWords=[]; }
@@ -12556,12 +12622,29 @@ function cRestoreState(profile){
   });
   speakLog.count=cProfile.speak.count; speakLog.totalScore=cProfile.speak.totalScore;
   wrongBook.clear(); reviewMap.clear();
-  (cProfile.wrongWords||[]).forEach(function(en){
+  function cWordFor(en){
     var w=null;
     try{ w=builtinWord(en); }catch(e){}
-    if(!w) w=myWords.find(function(x){return x.en.toLowerCase()===String(en).toLowerCase();})||{en:String(en),zh:"",kk:"",pos:"",exEn:"",exZh:""};
+    if(!w) w=myWords.find(function(x){return x.en.toLowerCase()===String(en).toLowerCase();})
+      ||{en:String(en),zh:"",kk:"",pos:"",exEn:"",exZh:""};
+    return w;
+  }
+  (cProfile.wrongWords||[]).forEach(function(en){
+    var w=cWordFor(en);
     wrongBook.set(w.en.toLowerCase(),w);
-    reviewMap.set(w.en.toLowerCase(),{word:w,stage:0,due:Date.now()});
+  });
+  /* 複習排程從帳號載回（雲端同步）：階段、到期日、錯誤次數都接續 */
+  var savedReview=cProfile.review||{};
+  Object.keys(savedReview).forEach(function(key){
+    var r=savedReview[key]||{};
+    if(r.done) return;
+    reviewMap.set(key,{word:cWordFor(key),stage:Math.min(4,Math.max(0,r.stage|0)),
+      interval:Number(r.interval)||0,difficulty:Number(r.difficulty)||5,streak:r.streak|0,
+      due:Number(r.due)||Date.now(),count:r.count|0,ts:Number(r.ts)||0});
+  });
+  /* 舊資料只有錯題清單、沒有排程時，補成今天到期 */
+  wrongBook.forEach(function(w,key){
+    if(!reviewMap.has(key)) reviewMap.set(key,{word:w,stage:0,due:Date.now(),count:1,ts:0});
   });
   ensureDaily();
   try{ saveGame(); }catch(e){}
@@ -12589,9 +12672,7 @@ function cEnterAccount(user,profile,opts){
   cSyncMsg=user.offline?"離線中，紀錄先存在這台裝置，連線恢復自動補傳"
     :(cMode()==="cloud"?"已連線老師雲端":"已存在這台裝置（本機模式）");
   cRenderHome();
-  if(!opts.silent) cLog(opts.created?"register":"login",
-    opts.created?"建立新帳號並登入":"登入班級版",user.offline?"離線登入":"成功");
-  else cLog("app_open","開啟班級版（自動登入）",user.offline?"離線":"成功");
+  cLog(opts.silent?"app_open":(opts.created?"register":"login"));
   cScheduleFlush(600);
   cFetchLeaderboard(cRankPeriod,true);
 }
@@ -12613,7 +12694,7 @@ function cEnterGuest(){
   cRefreshAll();
 }
 function cLogout(){
-  if(cUser) cLog("logout","登出班級版","成功");
+  if(cUser) cLog("logout");
   cSaveCache();
   if(cMode()==="cloud") cFlush({keepalive:true,force:true});
   cStore(LS_SESSION,null);
@@ -12659,7 +12740,7 @@ function cDoLogin(){
       });
     }).catch(function(e){
       if(e.code==="not_found"&&!creating){ askCreate(); return; }
-      /* 離線時：這台裝置登入過的帳號可用本機快取繼續學，紀錄進佇列補傳 */
+      /* 離線時：這台裝置登入過的帳號可用本機快取繼續學，彙總待補傳 */
       var sess=cLoad(LS_SESSION,null), cache=cLoad(LS_CACHE,null);
       if(!e.code&&sess&&cache&&sess.nickname.toLowerCase()===nick.toLowerCase()
          &&cache.nickname.toLowerCase()===nick.toLowerCase()&&sess.pinHash){
@@ -12685,7 +12766,7 @@ function cDoLogin(){
     cHash(salt+"|"+pin).then(function(ph){
       var profile=cBlankProfile(nick);
       db.accounts[key]={nickname:nick,pinHash:ph,salt:salt,createdAt:Date.now(),
-        lastActive:Date.now(),profile:profile,events:[]};
+        lastActive:Date.now(),profile:profile};
       cSaveDb(db);
       cPendingCreate=null; c$("loginConfirmWrap").classList.add("hidden"); done();
       cEnterAccount({nickname:nick,token:"",pinHash:ph,salt:salt},profile,{created:true});
@@ -12730,9 +12811,8 @@ function cRenderSyncNote(){
   var el=c$("classSyncNote");
   if(!el) return;
   var dot=cSyncState==="ok"?"ok":(cSyncState==="error"||cSyncState==="offline")?"bad":"";
-  var queued=cMode()==="cloud"?cQueue().length:0;
   el.innerHTML='<span class="dot '+dot+'"></span>'+cEsc(cSyncMsg||"")
-    +(queued?'（待補傳 '+queued+' 筆）':"");
+    +(cMode()==="cloud"&&cProfileDirty&&cSyncState!=="syncing"?"（當天彙總待同步）":"");
 }
 function cSyncLoginButtons(){
   var top=c$("topLoginBtn");
@@ -12760,7 +12840,7 @@ window.__classWordSyncNote=function(){
   if(cMode()==="local")
     return "，已存在這台裝置（本機模式，不上傳），關掉重開還在。";
   if(cProfile&&cProfile.wordsSupported)
-    return "，已存在這台裝置並會同步到老師雲端（離線先排隊、連上自動補傳），換裝置登入同帳號會自動載回。";
+    return "，已存在這台裝置並會同步到老師雲端（離線先存本機、連上自動補傳），換裝置登入同帳號會自動載回。";
   return "，已存在這台裝置；後端尚未更新，暫時還不能同步雲端（老師更新後端重新部署後會自動同步，不用重新加入）。";
 };
 function cRenderWordSyncNote(){
@@ -12778,11 +12858,28 @@ function cRenderWordSyncNote(){
   }
   if(cProfile&&cProfile.wordsSupported){
     el.className="msg ok"; el.style.display="block";
-    el.textContent="☁️ 個人單字庫同步中：新增／刪除即時同步到老師雲端，離線先排隊、連上自動補傳；換裝置登入同帳號自動載回。不同裝置的單字會合併，不會互相覆蓋。";
+    el.textContent="☁️ 個人單字庫同步中：新增／刪除即時同步到老師雲端，離線先存本機、連上自動補傳；換裝置登入同帳號自動載回。不同裝置的單字會合併，不會互相覆蓋。";
   }else{
     el.className="msg info"; el.style.display="block";
     el.textContent="⚠️ 後端尚未更新到單字庫同步版：目前個人單字庫只存在這台裝置。老師把最新版後端程式貼回 Apps Script 並部署新版本後，就會自動同步，不用重新加入。";
   }
+}
+function cReviewBannerHtml(){
+  if(!cUser) return "";
+  var due=[];
+  try{ due=dueReviews(); }catch(e){}
+  var scheduled=(typeof reviewMap!=="undefined")?reviewMap.size:0;
+  if(due.length){
+    return '<div class="ch-rank" style="margin-top:10px">🔁 今日待複習 <b>'+due.length+'</b> 個錯字'
+      +'（排程中 '+scheduled+' 字'+(due.some(function(r){return isLeech(r);})?'，含常錯加強字':'')
+      +'；做完今天的清單就可以停，答對間隔拉長、答錯隔天再來）'
+      +'<button class="btn primary" type="button" id="homeReviewBtn" style="margin-left:8px;min-height:44px">開始複習</button></div>';
+  }
+  if(scheduled){
+    return '<div class="ch-rank" style="margin-top:10px">🔁 複習排程中 '+scheduled
+      +' 個錯字，今天都還沒到期，照間隔慢慢畢業就好 🦊</div>';
+  }
+  return "";
 }
 function cRenderHome(){
   cSyncLoginButtons();
@@ -12838,6 +12935,7 @@ function cRenderHome(){
     +'<div class="ch-stat"><b>'+stats.total+'</b><span>累計答題・正確率 '+(stats.total?rate+"%":"—")+'</span></div>'
     +'</div>'
     +'<div class="ch-rank">'+rankHtml+'</div>'
+    +cReviewBannerHtml()
     +'<div class="badges">'+badges+'</div>'
     +'<div class="syncnote" id="classSyncNote"></div>'
     +'</div>';
@@ -12845,6 +12943,14 @@ function cRenderHome(){
   var rb=c$("homeRankBtn"); if(rb) rb.addEventListener("click",function(){ goTab("rank"); });
   var rb2=c$("homeRankBtn2"); if(rb2) rb2.addEventListener("click",function(){ goTab("rank"); });
   var lo=c$("homeLogoutBtn"); if(lo) lo.addEventListener("click",cLogout);
+  var rv=c$("homeReviewBtn");
+  if(rv) rv.addEventListener("click",function(){
+    var words=dueReviews().map(function(r){return r.word;});
+    if(!words.length){ cRenderHome(); return; }
+    var keep=quizCfg.count; quizCfg.count=0;
+    startQuiz(words,"到期複習");
+    quizCfg.count=keep;
+  });
 }
 
 /* ---------- 排名（正面為主：本週星星 / 今日 / 累計 / 進步 / 連續） ---------- */
@@ -12986,38 +13092,92 @@ function cRenderRank(errorMsg){
 /* ---------- 老師後台 ---------- */
 function cTeacherDataLocal(date){
   var db=cDb();
-  var students=[],daily=[],sessions=[],events=[];
+  var students=[],daily=[];
   Object.keys(db.accounts).forEach(function(k){
     var acc=db.accounts[k]; var p=cNormalizeProfile(acc.profile,acc.nickname);
     students.push({nickname:acc.nickname,createdAt:acc.createdAt||0,lastActive:acc.lastActive||0,
       disabled:!!acc.disabled,
       total:p.total,correct:p.correct,stars:p.stars,streak:p.streak,lastDone:p.lastDone,
-      wrongWords:p.wrongWords,speak:p.speak});
+      wrongWords:p.wrongWords,review:p.review,sessions:p.sessions,speak:p.speak});
     Object.keys(p.daily).forEach(function(d){
-      var v=p.daily[d];
+      var v=cNormDaily(p.daily[d]);
       daily.push({date:d,nickname:acc.nickname,total:v.total|0,correct:v.correct|0,
         stars:v.stars|0,sessions:v.sessions|0,seconds:v.seconds|0,
-        speaking:v.speaking|0,speakScore:v.speakScore|0,flip:v.flip|0});
-    });
-    (p.sessions||[]).forEach(function(s){
-      sessions.push({time:s.time||0,date:cDateKey(new Date(s.time||Date.now())),
-        nickname:acc.nickname,scope:s.scope||"",total:s.total|0,correct:s.correct|0,
-        stars:s.stars|0,seconds:s.seconds|0,wrongs:s.wrongs||""});
-    });
-    (acc.events||[]).forEach(function(ev){
-      if(date&&ev.date!==date) return;
-      events.push({time:ev.time,date:ev.date,nickname:acc.nickname,
-        label:ev.label,detail:ev.detail,result:ev.result,value:ev.value});
+        speaking:v.speaking|0,speakScore:v.speakScore|0,flip:v.flip|0,
+        games:v.games|0,gameDetail:v.gameDetail,lastOnline:v.lastOnline||0,
+        byScope:v.byScope,byType:v.byType});
     });
   });
-  events.sort(function(a,b){return a.time-b.time;});
-  return {accounts:true,students:students,daily:daily,sessions:sessions,events:events.slice(-1500)};
+  return {accounts:true,report:true,students:students,daily:daily};
 }
 function cDailyFor(data,nickname,date){
   var row=data.daily.find(function(d){
     return d.nickname.toLowerCase()===nickname.toLowerCase()&&d.date===date;
   });
-  return row||{date:date,nickname:nickname,total:0,correct:0,stars:0,sessions:0,seconds:0,speaking:0,speakScore:0,flip:0};
+  return row?cNormDaily(row):Object.assign(cBlankDaily(),{date:date,nickname:nickname});
+}
+function cDayActive(d){
+  return !!(d&&(d.lastOnline>0||d.total>0||d.speaking>0||d.games>0||d.flip>0));
+}
+function cGameText(d){
+  var g=(d&&d.gameDetail)||{};
+  var parts=[];
+  if(g.flip) parts.push("配對 "+g.flip);
+  if(g.fish) parts.push("釣魚 "+g.fish);
+  if(g.rain) parts.push("字母雨 "+g.rain);
+  if(g.bingo) parts.push("賓果 "+g.bingo);
+  var total=(d&&d.games)|0;
+  if(!total&&!parts.length) return "遊戲 0 次";
+  return "遊戲 "+total+" 次"+(parts.length?"（"+parts.join("・")+"）":"");
+}
+function cOnlineText(s,d){
+  var ts=Math.max((d&&d.lastOnline)||0,(s&&s.lastActive)||0);
+  return ts?cFmtTime(ts):"—";
+}
+/* 範圍/題型彙總：把多列每日彙總的 byScope/byType 加總 */
+function cAggDim(rows,field){
+  var map={};
+  rows.forEach(function(d){
+    var src=d[field]||{};
+    Object.keys(src).forEach(function(k){
+      var v=src[k]||{};
+      if(!map[k]) map[k]={name:k,total:0,correct:0};
+      map[k].total+=v.total|0; map[k].correct+=v.correct|0;
+    });
+  });
+  return Object.keys(map).map(function(k){return map[k];})
+    .filter(function(r){return r.total>0;})
+    .sort(function(a,b){return b.total-a.total||b.correct-a.correct;});
+}
+function cAggTableHtml(title,rows,emptyText){
+  if(!rows.length) return '<h3>'+title+'</h3><p class="note">'+emptyText+'</p>';
+  var max=Math.max(1,rows[0].total);
+  return '<h3>'+title+'</h3><table class="reptable">'
+    +'<tr><th>名稱</th><th class="num">題數</th><th class="num">答對</th><th class="num">正確率</th></tr>'
+    +rows.map(function(r){
+      var rate=r.total?cRate(r.correct,r.total):0;
+      return '<tr><td>'+cEsc(r.name)
+        +'<div class="repbar"><i style="width:'+Math.round(r.total/max*100)+'%"></i></div></td>'
+        +'<td class="num">'+r.total+'</td><td class="num">'+r.correct+'</td>'
+        +'<td class="num">'+rate+'%</td></tr>';
+    }).join("")+'</table>';
+}
+function cHistState(){
+  if(!cAdmin.hist){
+    cAdmin.hist={preset:"week",from:cWeekFrom(),to:cTodayKey(),student:""};
+  }
+  return cAdmin.hist;
+}
+function cHistRange(hist){
+  var today=cTodayKey();
+  if(hist.preset==="week") return {from:cWeekFrom(),to:today};
+  if(hist.preset==="month"){
+    var d=new Date();
+    return {from:d.getFullYear()+"-"+cPad(d.getMonth()+1)+"-01",to:today};
+  }
+  var from=hist.from||today, to=hist.to||today;
+  if(from>to){ var t=from; from=to; to=t; }
+  return {from:from,to:to};
 }
 function cRenderTeacher(){
   var box=c$("teacherBody");
@@ -13028,7 +13188,7 @@ function cRenderTeacher(){
       ?"目前使用程式內建的預設後端，學生裝置第一次開啟就是雲端模式，不需要在老師頁逐台貼網址。"
       :"目前使用這台裝置儲存的其他後端網址（不是程式內建預設值）。");
   var setupHtml='<div class="card"><h2>☁️ 老師雲端設定（資料存在你的 Google 雲端硬碟）</h2>'
-    +'<p class="sub">班級版用 Google Apps Script＋試算表當後端，預設後端網址已寫在程式裡：學生暱稱＋PIN 登入、成績、星星、排名與逐筆使用紀錄都會存進你雲端硬碟的試算表「英文測驗班級版資料庫」，你隨時打開試算表也看得到。如需改用其他後端，可在下方修改網址；清除網址則暫時回本機模式。</p>'
+    +'<p class="sub">班級版用 Google Apps Script＋試算表當後端，預設後端網址已寫在程式裡：學生暱稱＋PIN 登入、成績、星星、排名與每日學習彙總都會存進你雲端硬碟的試算表「英文測驗班級版資料庫」，你隨時打開試算表也看得到。如需改用其他後端，可在下方修改網址；清除網址則暫時回本機模式。</p>'
     +'<div style="margin-bottom:12px">'+cModeBadgeHtml()+'</div>'
     +'<p class="note" style="margin-bottom:12px">'+backendStatus+'</p>'
     +'<label class="f" for="backendUrl">Apps Script Web App 網址（部署後取得）</label>'
@@ -13046,8 +13206,7 @@ function cRenderTeacher(){
     +'<li>改過後端程式後，要「管理部署作業 → 編輯 → 版本選『新版本』→ 部署」才生效，網址不變。</li>'
     +'<li>先按「在新分頁開啟後端網址檢查」：看到 <code>{"ok":true,...}</code> 才算通；跳 Google 登入或「需要存取權」就是存取權沒開。</li>'
     +'<li>之前已部署過舊版後端程式的話，請複製下方最新版整份貼上取代（保留你改好的 <code>ADMIN_PASSWORD</code>），再部署新版本；新版支援備援連線通道，App 內嵌頁面擋 fetch 時也能連。</li>'
-    +'<li><strong>個人單字庫雲端同步也需要最新版後端</strong>：更新後學生登入會自動把個人單字庫同步到試算表（學生表自動多一欄「個人單字庫JSON」），換裝置登入自動載回、不同裝置合併不覆蓋；後端未更新前單字庫只存在學生裝置，畫面會提示。</li>'
-    +'<li><strong>帳號管理（停用／啟用、連同紀錄刪除）需要最新版後端</strong>：把下方後端程式整份貼回 Apps Script（保留 <code>ADMIN_PASSWORD</code>），再「管理部署作業 → 編輯 → 新版本」重新部署才會生效；學生表會自動多一欄「停用」，原有資料不用搬。後端未更新前，帳號管理只開放看清單、重置 PIN 與保留紀錄的刪除。</li>'
+    +'<li><strong>最新版後端一次包含三批更新</strong>：帳號管理（停用／啟用、連同紀錄刪除）、個人單字庫雲端同步、簡易報表（每日彙總含遊戲明細、最後上線、測驗範圍與題型分布，不再逐題記錄）。把下方後端程式整份貼回 Apps Script（保留 <code>ADMIN_PASSWORD</code>），再「管理部署作業 → 編輯 → 新版本」重新部署，<strong>重貼這一次就全部生效</strong>；試算表會自動補新欄位，原有資料不用搬。舊的「測驗紀錄」「使用紀錄」工作表之後不再寫入，可以自行刪除。</li>'
     +'<li>後端程式最上方 <code>ADMIN_PASSWORD</code> 要改成你的管理者密碼（至少 8 碼），老師後台才登得進去。</li>'
     +'</ul></div>'
     +'<details class="more"><summary>部署步驟（約 5 分鐘，只需做一次）</summary>'
@@ -13058,7 +13217,7 @@ function cRenderTeacher(){
     +'<li>按右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」；執行身分選「我」，誰可以存取選「任何人（所有人）」（不要選「只有我自己」），按部署並完成授權。</li>'
     +'<li>只有要改用其他後端時才需要這步：複製新的「網頁應用程式」網址（<code>script.google.com/macros/s/…/exec</code>，結尾 /exec 不是 /dev），貼到上方欄位按「儲存並測試連線」；測試通過才會儲存，沒通過會顯示每一步卡在哪裡。</li>'
     +'<li>學生裝置不用逐台填網址：預設後端已寫在程式裡，開啟連結就是雲端模式。只有在老師頁改過網址的裝置會改用新網址；清除網址回本機模式，按「恢復預設後端」可切回。為了安全，程式不會從連結參數自動接受後端網址。</li>'
-    +'<li>第一次有學生登入時，你的雲端硬碟會自動出現試算表「英文測驗班級版資料庫」（學生／每日紀錄／測驗紀錄／使用紀錄四張表）。</li>'
+    +'<li>第一次有學生登入時，你的雲端硬碟會自動出現試算表「英文測驗班級版資料庫」（學生／每日紀錄兩張表；每日紀錄一天一人一列，含答題、正確率、星星、口說、遊戲、範圍與題型彙總）。</li>'
     +'<li>之後若修改後端程式，要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效，網址不變。</li>'
     +'</ol>'
     +'<label class="f" for="backendCode">後端程式（Apps Script，整份複製）</label>'
@@ -13067,7 +13226,7 @@ function cRenderTeacher(){
     +'<button class="btn" type="button" id="copyBackendBtn">複製後端程式</button>'
     +'<button class="btn" type="button" id="downloadBackendBtn">下載後端程式檔</button>'
     +'</div><div class="msg" id="copyMsg"></div>'
-    +'<p class="note">安全說明：學生 PIN 只以雜湊存在試算表，老師也看不到 PIN；排名只顯示暱稱。管理者密碼只存在你部署的 Apps Script 程式裡。離線或同步失敗時，紀錄會先存在學生裝置的佇列，連線恢復自動補傳，不會遺失。</p>'
+    +'<p class="note">安全說明：學生 PIN 只以雜湊存在試算表，老師也看不到 PIN；排名只顯示暱稱。管理者密碼只存在你部署的 Apps Script 程式裡。離線或同步失敗時，當天彙總會先存在學生裝置，連線恢復自動補傳，不會遺失。</p>'
     +'</details></div>';
   var adminHtml;
   var verified=!!(cAdmin&&(cAdmin.data||cAdmin.verified));
@@ -13075,7 +13234,7 @@ function cRenderTeacher(){
     var localHint=cMode()==="local"
       ? (cDb().adminHash?"輸入本機管理者密碼查看這台裝置的學生紀錄。"
         :"本機模式第一次使用：設定一組本機管理者密碼（只存在這台裝置）。恢復預設後端或改用其他雲端後，改用 Apps Script 裡的管理者密碼。")
-      : "輸入 Apps Script 程式裡設定的管理者密碼，查看全班每日學習狀況與逐筆使用紀錄。";
+      : "輸入 Apps Script 程式裡設定的管理者密碼，查看今日總覽、學生清單、本週排行與歷史報表。";
     adminHtml='<div class="card"><h2>👩‍🏫 管理者登入</h2><p class="sub">'
       +(verified?"後端設定已變更，請重新輸入管理者密碼查看學生紀錄。":localHint)+'</p>'
       +'<label class="f" for="adminPw">管理者密碼</label>'
@@ -13148,7 +13307,7 @@ function cBindTeacherSetup(){
       if(res.ok){
         cSaveBackendUrl(res.url); if(cAdmin) cAdmin={verified:true};
         msg.className="msg ok";
-        msg.innerHTML="<strong>連線成功，已儲存！</strong>之後學生登入與所有使用紀錄都會存到你的 Google 雲端硬碟試算表。請讓學生重新登入一次。"+diag;
+        msg.innerHTML="<strong>連線成功，已儲存！</strong>之後學生登入與每日學習彙總都會存到你的 Google 雲端硬碟試算表。請讓學生重新登入一次。"+diag;
         cSyncState="ok"; cSyncMsg="已連線老師雲端";
         setTimeout(cRenderTeacher,1200);
         cRenderHome();
@@ -13202,7 +13361,7 @@ function cBindAdminLogin(){
     btn.disabled=true; btn.textContent="登入中…";
     var date=cTodayKey();
     function enter(data){
-      cAdmin={password:pw,data:data,date:date,student:"",search:"",events:data.events||[],acct:null,acctMsg:null};
+      cAdmin={password:pw,data:data,date:date,student:"",search:"",hist:null,acct:null,acctMsg:null};
       cRenderTeacher();
     }
     if(cMode()==="cloud"){
@@ -13240,88 +13399,287 @@ function cBindAdminLogin(){
 }
 function cTeacherDashboardHtml(){
   var data=cAdmin.data, date=cAdmin.date;
+  var isToday=date===cTodayKey();
   var students=data.students.slice();
   var todayRows=students.map(function(s){
     return {student:s,daily:cDailyFor(data,s.nickname,date)};
   });
-  var active=todayRows.filter(function(r){return r.daily.total>0||r.daily.speaking>0||r.daily.flip>0;});
+  var online=todayRows.filter(function(r){return cDayActive(r.daily);});
   var sumTotal=todayRows.reduce(function(a,r){return a+r.daily.total;},0);
   var sumCorrect=todayRows.reduce(function(a,r){return a+r.daily.correct;},0);
   var sumStars=todayRows.reduce(function(a,r){return a+r.daily.stars;},0);
-  var doneTask=todayRows.filter(function(r){return r.daily.total>=10;}).length;
-  var last7=[];
-  for(var i=6;i>=0;i--){
-    var d=cAddDays(date,-i);
-    var t=data.daily.filter(function(x){return x.date===d;})
-      .reduce(function(a,x){return a+x.total;},0);
-    last7.push({date:d,total:t});
-  }
-  var max7=Math.max(1,Math.max.apply(null,last7.map(function(x){return x.total;})));
   var search=(cAdmin.search||"").toLowerCase();
   var shown=todayRows.filter(function(r){
     return !search||r.student.nickname.toLowerCase().indexOf(search)>=0;
-  }).sort(function(a,b){return b.daily.stars-a.daily.stars||b.daily.total-a.daily.total;});
-  var html='<div class="card"><h2>👩‍🏫 老師後台</h2>'
+  }).sort(function(a,b){
+    return b.daily.stars-a.daily.stars||b.daily.total-a.daily.total
+      ||((b.daily.lastOnline||0)-(a.daily.lastOnline||0));
+  });
+  var html='<div class="card"><h2>👩‍🏫 老師後台・簡易報表</h2>'
     +'<p class="sub">'+(cMode()==="cloud"
-      ?"資料來自你 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。"
-      :"本機模式：只看得到這台裝置上的帳號。在上方恢復預設後端後，全班紀錄都會進你的試算表。")
+      ?"資料來自你 Google 雲端硬碟試算表「英文測驗班級版資料庫」的每日彙總（一天一人一列），不記錄逐題作答。"
+      :"本機模式：只看得到這台裝置上的帳號。在下方恢復預設後端後，全班每日彙總都會進你的試算表。")
     +'</p>'
+    +(cMode()==="cloud"&&!data.report
+      ?'<div class="msg info" style="display:block">⚠️ 後端尚未更新到簡易報表版：目前先顯示既有每日彙總，'
+        +'遊戲明細、最後上線、測驗範圍與題型分布要更新後端後才會開始記錄。'
+        +'請到下方「老師雲端設定」複製最新版後端程式（帳號管理＋單字庫雲端＋簡易報表合併版），'
+        +'貼回 Apps Script（保留 ADMIN_PASSWORD）並部署新版本，重貼這一次就全部生效。</div>'
+      :"")
     +'<div class="toolbar2"><div class="grow"><label class="f" for="adminDate">查看日期</label>'
     +'<input type="date" id="adminDate" value="'+date+'"></div>'
     +'<div class="grow"><label class="f" for="adminSearch">搜尋暱稱</label>'
     +'<input type="search" id="adminSearch" placeholder="輸入暱稱…" value="'+cEsc(cAdmin.search||"")+'"></div>'
     +'<button class="btn" type="button" id="adminRefreshBtn">重新整理</button>'
-    +'<button class="btn" type="button" id="adminCsvBtn">匯出每日紀錄 CSV</button>'
     +'<button class="btn" type="button" id="adminLogoutBtn">登出後台</button></div>'
+    +'<h3>'+(isToday?"今日總覽":date+" 總覽")+'</h3>'
     +'<div class="teachergrid">'
-    +'<div class="tstat"><b>'+active.length+' / '+students.length+'</b><span>'+date+' 有學習的學生</span></div>'
-    +'<div class="tstat"><b>'+sumTotal+'</b><span>當日總答題（答對 '+sumCorrect+'）</span></div>'
-    +'<div class="tstat"><b>'+(sumTotal?cRate(sumCorrect,sumTotal)+"%":"—")+'</b><span>當日平均正確率</span></div>'
-    +'<div class="tstat"><b>⭐ '+sumStars+'</b><span>當日星星・完成任務 '+doneTask+' 人</span></div>'
+    +'<div class="tstat"><b>'+online.length+' / '+students.length+'</b><span>上線人數</span></div>'
+    +'<div class="tstat"><b>'+sumTotal+'</b><span>總答題（答對 '+sumCorrect+'）</span></div>'
+    +'<div class="tstat"><b>'+(sumTotal?cRate(sumCorrect,sumTotal)+"%":"—")+'</b><span>平均正確率</span></div>'
+    +'<div class="tstat"><b>⭐ '+sumStars+'</b><span>'+(isToday?"今日":"當日")+'星星</span></div>'
     +'</div>'
-    +'<h3>近 7 天全班答題量</h3><div class="daybars">'
-    +last7.map(function(x){
-      return '<div class="daybar"><b>'+x.total+'</b><i style="height:'
-        +Math.max(3,Math.round(x.total/max7*64))+'px"></i><span>'
-        +x.date.slice(5).replace("-","/")+'</span></div>';
-    }).join("")+'</div>'
-    +'<h3>學生每日學習狀況（'+date+'）</h3>'
+    +'<h3>學生清單（'+(isToday?"今天":date)+'，點名字看最近 14 天）</h3>'
     +(students.length?"":'<div class="emptybox">還沒有學生帳號。學生第一次用暱稱＋PIN 登入後，就會出現在這裡。</div>')
     +shown.map(function(r){
       var s=r.student,d=r.daily;
-      var mins=Math.round(d.seconds/60);
       return '<button class="sturow" type="button" data-student="'+cEsc(s.nickname)+'">'
         +'<div class="avatar" style="width:44px;height:44px;font-size:20px">'+cEsc(s.nickname.slice(0,1))+'</div>'
-        +'<div class="rmain"><div class="rname">'+cEsc(s.nickname)+'</div>'
-        +'<div class="rsub">當日答題 '+d.total+'・答對 '+d.correct
-        +'（'+(d.total?cRate(d.correct,d.total)+"%":"—")+'）・測驗 '+d.sessions+' 次'
-        +'・口說 '+d.speaking+' 次・配對 '+d.flip+' 次・約 '+mins+' 分鐘<br>'
-        +'累計答題 '+s.total+'・正確率 '+(s.total?cRate(s.correct,s.total)+"%":"—")
-        +'・連續 '+s.streak+' 天・錯題本 '+(s.wrongWords?s.wrongWords.length:0)+' 字'
-        +'・最後活動 '+cFmtTime(s.lastActive)+'</div></div>'
-        +'<div class="rscore">⭐ '+d.stars+'<small>當日星星／累計 '+s.stars+'</small></div></button>';
+        +'<div class="rmain"><div class="rname">'+cEsc(s.nickname)+(s.disabled?"（停用中）":"")+'</div>'
+        +'<div class="rsub">答題 '+d.total+'・正確率 '+(d.total?cRate(d.correct,d.total)+"%":"—")
+        +'・口說 '+d.speaking+' 次・'+cGameText(d)
+        +'<br>最後上線 '+cOnlineText(s,d)+'・連續 '+s.streak+' 天</div></div>'
+        +'<div class="rscore">⭐ '+d.stars+'<small>'+(isToday?"今日":"當日")+'星星／累計 '+s.stars+'</small></div></button>';
     }).join("")
     +'</div>';
-  html+=cAccountManageHtml();
   if(cAdmin.student) html+=cTeacherStudentHtml();
-  html+='<div class="card"><h2>📋 逐筆使用紀錄</h2>'
-    +'<p class="sub">登入、開始測驗、每題作答、口說、配對、聽音釣魚、字母雨、單字賓果、闖關、貼紙、每日任務、加入／匯入單字等行為都會逐筆記錄'
-    +(cAdmin.student?"（目前只看「"+cEsc(cAdmin.student)+"」）":"")+'，日期：'+date+'。</p>'
-    +'<div id="adminEventsBox">'+cEventsHtml(cAdmin.events||[])+'</div></div>';
+  html+=cWeekRankHtml(data);
+  html+=cMaturityHtml(data);
+  html+=cHistoryHtml(data);
+  html+=cAccountManageHtml();
   return html;
 }
-function cEventsHtml(events){
-  if(!events.length) return '<div class="emptybox">這一天還沒有使用紀錄。</div>';
-  return events.slice().reverse().slice(0,400).map(function(ev){
-    var tagCls=ev.result==="答對"||ev.result==="成功"||ev.result==="完成"?" good"
-      :(ev.result==="再試一次"?" bad":"");
-    return '<div class="evrow"><span class="evtime">'+cFmtClock(ev.time)+'</span>'
-      +'<div class="evmain"><span class="evtag'+tagCls+'">'+cEsc(ev.label)+'</span>'
-      +'<b>'+cEsc(ev.nickname)+'</b> '+cEsc(ev.detail)
-      +(ev.result?' <span class="note">（'+cEsc(ev.result)+'）</span>':"")
-      +'</div></div>';
-  }).join("")
-  +(events.length>400?'<p class="note">只顯示最新 400 筆，完整紀錄在試算表「使用紀錄」工作表。</p>':"");
+function cWeekRankHtml(data){
+  var from=cWeekFrom(), today=cTodayKey(), prevFrom=cAddDays(from,-7);
+  var agg={};
+  data.students.forEach(function(s){
+    agg[s.nickname.toLowerCase()]={nickname:s.nickname,stars:0,prev:0,total:0,correct:0,streak:s.streak|0};
+  });
+  data.daily.forEach(function(d){
+    var a=agg[String(d.nickname).toLowerCase()];
+    if(!a) return;
+    if(d.date>=prevFrom&&d.date<from) a.prev+=d.stars|0;
+    if(d.date>=from&&d.date<=today){
+      a.stars+=d.stars|0; a.total+=d.total|0; a.correct+=d.correct|0;
+    }
+  });
+  var list=Object.keys(agg).map(function(k){return agg[k];});
+  function top(key,label,fmt){
+    var rows=list.filter(function(r){return r[key]>0;})
+      .sort(function(a,b){return b[key]-a[key];}).slice(0,5);
+    return '<div><h3 style="margin-top:0">'+label+'</h3>'
+      +(rows.length?rows.map(function(r,i){
+          return '<div class="evrow"><span class="evtime">'+(i+1)+'</span>'
+            +'<div class="evmain"><b>'+cEsc(r.nickname)+'</b></div>'
+            +'<b>'+fmt(r)+'</b></div>';
+        }).join(""):'<p class="note">本週還沒有紀錄。</p>')
+      +'</div>';
+  }
+  list.forEach(function(r){ r.progress=r.stars-r.prev; });
+  return '<div class="card"><h2>🏆 本週排行</h2>'
+    +'<p class="sub">'+from+' ～ '+today+'（週一開始），依每日彙總計算。</p>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">'
+    +top("stars","⭐ 星星",function(r){return "⭐ "+r.stars;})
+    +top("progress","📈 進步最多",function(r){return "+"+r.progress+" 星";})
+    +top("streak","🔥 連續天數",function(r){return r.streak+" 天";})
+    +'</div></div>';
+}
+function cMaturityLevel(r){
+  var iv=Number(r.interval)||[1,3,7,14,30][Math.min(4,Math.max(0,r.stage|0))];
+  if(!(r.streak>0)) return "新字";
+  if(iv>=45) return "熟練 45天+";
+  if(iv>=14) return "記得 14天+";
+  if(iv>=4) return "記得 4天+";
+  return "學習中";
+}
+function cMaturityHtml(data){
+  var levels=["新字","學習中","記得 4天+","記得 14天+","熟練 45天+"];
+  var counts={}; levels.forEach(function(l){counts[l]=0;});
+  var leech={};
+  data.students.forEach(function(s){
+    var review=s.review||{};
+    Object.keys(review).forEach(function(k){
+      var r=review[k]||{};
+      if(r.done) return;
+      counts[cMaturityLevel(r)]++;
+      if((r.count|0)>0){
+        if(!leech[k]) leech[k]={en:k,total:0,students:0};
+        leech[k].total+=r.count|0; leech[k].students++;
+      }
+    });
+  });
+  var totalWords=levels.reduce(function(a,l){return a+counts[l];},0);
+  var leechList=Object.keys(leech).map(function(k){return leech[k];})
+    .sort(function(a,b){return b.total-a.total;}).slice(0,15);
+  return '<div class="card"><h2>🌱 熟練分級與常錯字</h2>'
+    +'<p class="sub">全班複習排程中的字依記憶間隔分級（答對拉長間隔、快忘記前複習；答錯隔天回來）。'
+    +'常錯字（同一學生錯 4 次以上）會在學生複習清單特別標記加強。</p>'
+    +(totalWords
+      ?'<div class="teachergrid" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">'
+        +levels.map(function(l){
+          return '<div class="tstat"><b>'+counts[l]+'</b><span>'+l+'（字）</span></div>';
+        }).join("")+'</div>'
+      :'<p class="note">還沒有複習排程資料（學生答錯的字會自動進複習佇列；更新後端後雲端同步）。</p>')
+    +'<h3>全班常錯字排行</h3>'
+    +(leechList.length
+      ?'<table class="reptable"><tr><th>單字</th><th class="num">全班錯幾次</th><th class="num">幾位學生錯過</th></tr>'
+        +leechList.map(function(w){
+          return '<tr><td><b>'+cEsc(w.en)+'</b>'+(w.total>=4?' <span class="evtag bad">常錯加強</span>':"")
+            +'</td><td class="num">'+w.total+'</td><td class="num">'+w.students+'</td></tr>';
+        }).join("")+'</table>'
+      :'<p class="note">還沒有錯字彙總。</p>')
+    +'</div>';
+}
+function cHistoryHtml(data){
+  var hist=cHistState();
+  var range=cHistRange(hist);
+  var rows=data.daily.filter(function(d){return d.date>=range.from&&d.date<=range.to;});
+  var perStudent={};
+  data.students.forEach(function(s){
+    perStudent[s.nickname.toLowerCase()]={nickname:s.nickname,total:0,correct:0,stars:0,
+      days:0,games:0,speaking:0};
+  });
+  rows.forEach(function(d){
+    var a=perStudent[String(d.nickname).toLowerCase()];
+    if(!a){
+      a=perStudent[String(d.nickname).toLowerCase()]={nickname:d.nickname,total:0,correct:0,
+        stars:0,days:0,games:0,speaking:0};
+    }
+    a.total+=d.total|0; a.correct+=d.correct|0; a.stars+=d.stars|0;
+    a.games+=d.games|0; a.speaking+=d.speaking|0;
+    if(cDayActive(cNormDaily(d))) a.days++;
+  });
+  var list=Object.keys(perStudent).map(function(k){return perStudent[k];})
+    .sort(function(a,b){return b.total-a.total||b.stars-a.stars;});
+  var sel=hist.student||"";
+  var selRows=sel?rows.filter(function(d){
+    return String(d.nickname).toLowerCase()===sel.toLowerCase();}):rows;
+  var presets=[["week","本週"],["month","本月"],["custom","自訂起訖"]];
+  var html='<div class="card" id="historyCard"><h2>🗂️ 歷史報表</h2>'
+    +'<p class="sub">依每日彙總查詢：可選日期範圍，點學生看該生期間的測驗範圍、題型分布與逐日趨勢；不點學生則看全班彙總。</p>'
+    +'<div class="histchips">'+presets.map(function(p){
+      return '<button class="chip" type="button" data-hist-preset="'+p[0]+'" aria-pressed="'
+        +(hist.preset===p[0])+'">'+p[1]+'</button>';
+    }).join("")+'</div>'
+    +(hist.preset==="custom"
+      ?'<div class="toolbar2"><div class="grow"><label class="f" for="histFrom">起始日期</label>'
+        +'<input type="date" id="histFrom" value="'+range.from+'"></div>'
+        +'<div class="grow"><label class="f" for="histTo">結束日期</label>'
+        +'<input type="date" id="histTo" value="'+range.to+'"></div></div>'
+      :"")
+    +'<p class="note" style="margin:4px 0 0">期間：'+range.from+' ～ '+range.to
+    +(sel?'・目前看「'+cEsc(sel)+'」':'・目前看全班')+'</p>'
+    +'<h3>每位學生期間彙總（點名字看範圍／題型／趨勢）</h3>'
+    +(list.length?"":'<div class="emptybox">還沒有學生帳號。</div>')
+    +list.map(function(a){
+      var on=sel&&a.nickname.toLowerCase()===sel.toLowerCase();
+      return '<button class="histrow'+(on?" on":"")+'" type="button" data-hist-student="'+cEsc(a.nickname)+'">'
+        +'<div class="rmain"><div class="rname">'+cEsc(a.nickname)+'</div>'
+        +'<div class="rsub">總答題 '+a.total+'・正確率 '+(a.total?cRate(a.correct,a.total)+"%":"—")
+        +'・上線 '+a.days+' 天・口說 '+a.speaking+' 次・遊戲 '+a.games+' 次</div></div>'
+        +'<div class="rscore">⭐ '+a.stars+'<small>期間星星</small></div></button>';
+    }).join("")
+    +(sel?'<div class="btnrow" style="margin-top:10px"><button class="btn" type="button" id="histAllBtn">改看全班彙總</button></div>':"")
+    +cAggTableHtml("測驗範圍分布"+(sel?"（"+cEsc(sel)+"）":"（全班）"),
+        cAggDim(selRows,"byScope"),
+        "這個期間還沒有範圍彙總（更新後端後開始記錄；舊資料沒有這一欄）。")
+    +cAggTableHtml("題型分布"+(sel?"（"+cEsc(sel)+"）":"（全班）"),
+        cAggDim(selRows,"byType"),
+        "這個期間還沒有題型彙總（更新後端後開始記錄；舊資料沒有這一欄）。")
+    +'<p class="note">範圍與題型只彙總題數／答對數，不記錄答了哪個單字。口說答對以 55 分以上計；遊戲以配對成功／釣到／拼出／圈到計答對。口說與遊戲不計入上方總答題。</p>';
+  if(sel) html+=cHistTrendHtml(data,sel,range);
+  html+='<div class="btnrow" style="margin-top:14px">'
+    +'<button class="btn" type="button" id="histCsvBtn">匯出期間每日彙總 CSV</button>'
+    +'<button class="btn" type="button" id="histAggCsvBtn">匯出範圍／題型 CSV</button></div>'
+    +'</div>';
+  return html;
+}
+function cHistTrendHtml(data,nick,range){
+  var byDate={};
+  data.daily.forEach(function(d){
+    if(String(d.nickname).toLowerCase()===nick.toLowerCase()) byDate[d.date]=cNormDaily(d);
+  });
+  var days=[], cur=range.from, guard=0;
+  while(cur<=range.to&&guard<92){
+    days.push(byDate[cur]||Object.assign(cBlankDaily(),{date:cur}));
+    cur=cAddDays(cur,1); guard++;
+  }
+  var maxT=Math.max(1,Math.max.apply(null,days.map(function(d){return d.total|0;})));
+  var active=days.filter(function(d){return cDayActive(d);});
+  return '<h3>'+cEsc(nick)+' 逐日趨勢（答題數）</h3>'
+    +'<div class="daybars">'+days.map(function(d,i){
+      var showLabel=days.length<=14||i%Math.ceil(days.length/10)===0;
+      return '<div class="daybar"><b>'+(d.total||"")+'</b><i style="height:'
+        +Math.max(3,Math.round((d.total|0)/maxT*64))+'px"></i><span>'
+        +(showLabel?d.date.slice(5).replace("-","/"):"")+'</span></div>';
+    }).join("")+'</div>'
+    +(active.length
+      ?'<table class="reptable"><tr><th>日期</th><th class="num">答題</th><th class="num">正確率</th>'
+        +'<th class="num">星星</th><th class="num">口說</th><th class="num">遊戲</th></tr>'
+        +active.slice().reverse().map(function(d){
+          return '<tr><td>'+d.date.slice(5)+'</td><td class="num">'+d.total+'</td>'
+            +'<td class="num">'+(d.total?cRate(d.correct,d.total)+"%":"—")+'</td>'
+            +'<td class="num">⭐'+d.stars+'</td><td class="num">'+d.speaking+'</td>'
+            +'<td class="num">'+d.games+'</td></tr>';
+        }).join("")+'</table>'
+      :'<p class="note">這個期間沒有上線紀錄。</p>');
+}
+/* 常錯單字（錯誤次數彙總）＋最近測驗彙總（每場一列，非逐題） */
+function cStudentWrongHtml(s){
+  var review=s.review||{};
+  var words=Object.keys(review).map(function(k){
+    var r=review[k]||{};
+    return {en:k,count:r.count|0,stage:r.stage|0,interval:Number(r.interval)||0,
+      streak:r.streak|0,due:Number(r.due)||0,done:!!r.done};
+  }).filter(function(w){return w.count>0;})
+    .sort(function(a,b){return b.count-a.count;});
+  var dueCount=words.filter(function(w){return !w.done&&w.due<=Date.now();}).length;
+  var html='<h3>常錯單字（依錯誤次數）</h3>';
+  if(words.length){
+    html+='<p class="note" style="margin-top:0">複習排程中 '
+      +words.filter(function(w){return !w.done;}).length+' 字・今日到期 '+dueCount
+      +' 字；答對拉長間隔、快忘記前複習，答錯隔天回來；錯 4 次以上標記常錯加強。</p>'
+      +'<table class="reptable"><tr><th>單字</th><th class="num">錯幾次</th><th class="num">熟練分級</th><th class="num">下次複習</th></tr>'
+      +words.slice(0,20).map(function(w){
+        return '<tr><td><b>'+cEsc(w.en)+'</b>'+(w.count>=4?' <span class="evtag bad">常錯加強</span>':"")+'</td>'
+          +'<td class="num">'+w.count+'</td>'
+          +'<td class="num">'+(w.done?"已畢業 🎓":cMaturityLevel(w))+'</td>'
+          +'<td class="num">'+(w.done?"—":(w.due<=Date.now()?"今天到期":cFmtTime(w.due).split(" ")[0]))+'</td></tr>';
+      }).join("")+'</table>'
+      +(words.length>20?'<p class="note">只顯示錯最多次的前 20 字（共 '+words.length+' 字）。</p>':"");
+  }else{
+    html+='<p class="note">還沒有錯字紀錄（更新後端後開始彙總錯誤次數）。</p>';
+  }
+  var sessions=(s.sessions||[]).slice(-10).reverse();
+  html+='<h3>最近測驗彙總（每場一列）</h3>';
+  if(sessions.length){
+    html+=sessions.map(function(x){
+      var types=x.types?Object.keys(x.types).map(function(k){
+        var v=x.types[k]||{};
+        return k+" "+(v.correct|0)+"/"+(v.total|0);
+      }).join("・"):"";
+      return '<div class="evrow"><span class="evtime">'+cFmtTime(x.time)+'</span>'
+        +'<div class="evmain"><b>'+cEsc(x.scope||"測驗")+'</b>：答對 '+(x.correct|0)
+        +'・答錯 '+(x.wrong!=null?x.wrong:Math.max(0,(x.total|0)-(x.correct|0)))
+        +'（共 '+(x.total|0)+' 題）・⭐'+(x.stars|0)
+        +(types?'<br><span class="note">題型：'+cEsc(types)+'</span>':"")
+        +(x.wrongs?'<br><span class="note">錯字：'+cEsc(x.wrongs)+'</span>':"")
+        +'</div></div>';
+    }).join("");
+  }else{
+    html+='<p class="note">還沒有測驗彙總（更新後端後，每場測驗完成會彙總上傳一列）。</p>';
+  }
+  return html;
 }
 function cTeacherStudentHtml(){
   var data=cAdmin.data, nick=cAdmin.student;
@@ -13333,9 +13691,10 @@ function cTeacherStudentHtml(){
     days.push(cDailyFor(data,nick,d));
   }
   var maxT=Math.max(1,Math.max.apply(null,days.map(function(x){return x.total;})));
-  var sessions=data.sessions.filter(function(x){
-    return x.nickname.toLowerCase()===nick.toLowerCase();
-  }).slice(-15).reverse();
+  var rows14=data.daily.filter(function(d){
+    return String(d.nickname).toLowerCase()===nick.toLowerCase()
+      &&d.date>=cAddDays(cAdmin.date,-13)&&d.date<=cAdmin.date;
+  });
   return '<div class="card" id="teacherStudentCard"><h2>🦊 '+cEsc(s.nickname)+' 的學習狀況</h2>'
     +'<p class="sub">'+(s.disabled?"⛔ 目前停用中（不能登入，紀錄保留）・":"")
     +'建立帳號 '+cFmtTime(s.createdAt)+'・最後活動 '+cFmtTime(s.lastActive)
@@ -13348,22 +13707,17 @@ function cTeacherStudentHtml(){
         +Math.max(3,Math.round(d.total/maxT*64))+'px"></i><span>'
         +d.date.slice(5).replace("-","/")+'</span></div>';
     }).join("")+'</div>'
-    +'<div><table style="width:100%;border-collapse:collapse;font-size:12.5px">'
-    +'<tr style="text-align:left;color:var(--muted)"><th style="padding:7px 6px">日期</th><th>答題</th><th>答對</th><th>正確率</th><th>星星</th><th>測驗</th><th>口說</th><th>配對</th><th>分鐘</th></tr>'
+    +'<table class="reptable">'
+    +'<tr><th>日期</th><th class="num">答題</th><th class="num">正確率</th><th class="num">星星</th><th class="num">口說</th><th class="num">遊戲</th><th class="num">分鐘</th></tr>'
     +days.slice().reverse().map(function(d){
-      return '<tr style="border-top:1px solid var(--line)"><td style="padding:7px 4px;white-space:nowrap">'+d.date.slice(5)+'</td>'
-        +'<td>'+d.total+'</td><td>'+d.correct+'</td><td>'+(d.total?cRate(d.correct,d.total)+"%":"—")+'</td>'
-        +'<td>⭐'+d.stars+'</td><td>'+d.sessions+'</td><td>'+d.speaking+'</td><td>'+d.flip+'</td>'
-        +'<td>'+Math.round(d.seconds/60)+'</td></tr>';
-    }).join("")+'</table></div>'
-    +'<h3>最近測驗</h3>'
-    +(sessions.length?sessions.map(function(x){
-      return '<div class="evrow"><span class="evtime">'+cFmtTime(x.time)+'</span>'
-        +'<div class="evmain">'+cEsc(x.scope)+'：答對 '+x.correct+'/'+x.total
-        +'（'+(x.total?cRate(x.correct,x.total)+"%":"—")+'）・⭐'+x.stars
-        +'・'+Math.floor(x.seconds/60)+' 分 '+(x.seconds%60)+' 秒'
-        +(x.wrongs?'<br><span class="note">錯題：'+cEsc(x.wrongs)+'</span>':"")+'</div></div>';
-    }).join(""):'<p class="note">還沒有完成測驗的紀錄。</p>')
+      return '<tr><td>'+d.date.slice(5)+'</td>'
+        +'<td class="num">'+d.total+'</td><td class="num">'+(d.total?cRate(d.correct,d.total)+"%":"—")+'</td>'
+        +'<td class="num">⭐'+d.stars+'</td><td class="num">'+d.speaking+'</td><td class="num">'+d.games+'</td>'
+        +'<td class="num">'+Math.round(d.seconds/60)+'</td></tr>';
+    }).join("")+'</table>'
+    +cAggTableHtml("近 14 天測驗範圍",cAggDim(rows14,"byScope"),"近 14 天還沒有範圍彙總。")
+    +cAggTableHtml("近 14 天題型",cAggDim(rows14,"byType"),"近 14 天還沒有題型彙總。")
+    +cStudentWrongHtml(s)
     +'<h3>錯題本（'+(s.wrongWords?s.wrongWords.length:0)+' 字）</h3>'
     +'<p class="note">'+(s.wrongWords&&s.wrongWords.length?cEsc(s.wrongWords.join("、")):"目前沒有錯題，太棒了！")+'</p>'
     +'<h3>帳號管理</h3>'
@@ -13467,13 +13821,13 @@ function cAcctPanelHtml(s,old){
       +'請先選歷史紀錄怎麼處理：'
       +'<label class="choice"><input type="radio" name="acctDeleteMode" value="records"'
       +(mode==="records"?" checked":"")+(old?" disabled":"")+'>'
-      +'<span><b>連同全部紀錄一起刪除</b>：每日紀錄、測驗紀錄、使用紀錄裡這個暱稱的資料全部刪掉，無法復原。'
+      +'<span><b>連同全部紀錄一起刪除</b>：每日彙總裡這個暱稱的資料全部刪掉，無法復原。'
       +(old?"（需先更新後端程式才能用）":"")+'</span></label>'
       +'<label class="choice"><input type="radio" name="acctDeleteMode" value="keep"'
       +(mode==="keep"?" checked":"")+'>'
       +'<span><b>只刪帳號、保留歷史紀錄</b>：'
       +(cMode()==="cloud"
-        ?"試算表裡的每日／測驗／使用紀錄保留，老師之後還查得到；學生重新建立同暱稱時是全新帳號。"
+        ?"試算表裡的每日彙總保留，老師之後還查得到；學生重新建立同暱稱時是全新帳號。"
         :"這台裝置會封存保留一份紀錄副本（不再出現在帳號清單，也不能登入）；學生重新建立同暱稱時是全新帳號。")
       +'</span></label>'
       +selfNote
@@ -13588,9 +13942,7 @@ function cBindAccountManage(){
         if(cAdmin.student&&cAdmin.student.toLowerCase()===nick.toLowerCase()) cAdmin.student="";
         var extra="";
         if(withRecords&&res&&res.deleted){
-          var n=(res.deleted.daily|0)+(res.deleted.sessions|0)+(res.deleted.events|0);
-          extra="（已一併刪除每日 "+(res.deleted.daily|0)+" 筆、測驗 "+(res.deleted.sessions|0)
-            +" 筆、使用紀錄 "+(res.deleted.events|0)+" 筆，共 "+n+" 筆）";
+          extra="（已一併刪除每日彙總 "+(res.deleted.daily|0)+" 列）";
         }
         cAcctShowMsg("ok",withRecords
           ?"已刪除帳號「"+nick+"」與全部紀錄"+extra+"。同暱稱可重新建立，成績從零開始。"
@@ -13607,7 +13959,7 @@ function cBindAccountManage(){
         if(!withRecords){
           db3.archived=db3.archived||[];
           db3.archived.push({nickname:acc3.nickname,deletedAt:Date.now(),
-            profile:acc3.profile,events:acc3.events||[]});
+            profile:acc3.profile});
         }
         delete db3.accounts[key]; cSaveDb(db3); deleteDone(null);
       }
@@ -13616,22 +13968,13 @@ function cBindAccountManage(){
 }
 function cReloadAdmin(){
   if(!cAdmin) return Promise.resolve();
-  var date=cAdmin.date, student=cAdmin.student;
+  var date=cAdmin.date;
   if(cMode()==="cloud"){
     return cApi("adminData",{adminPassword:cAdmin.password,date:date}).then(function(data){
       cAdmin.data=data;
-      if(student){
-        return cApi("adminEvents",{adminPassword:cAdmin.password,date:date,nickname:student})
-          .then(function(r){ cAdmin.events=r.events||[]; });
-      }
-      cAdmin.events=data.events||[];
     }).then(function(){ cRenderTeacher(); });
   }
   cAdmin.data=cTeacherDataLocal(date);
-  cAdmin.events=student
-    ? cTeacherDataLocal(date).events.filter(function(e){
-        return e.nickname.toLowerCase()===student.toLowerCase();})
-    : cAdmin.data.events;
   cRenderTeacher();
   return Promise.resolve();
 }
@@ -13657,17 +14000,82 @@ function cBindTeacherDashboard(){
   });
   var logout=c$("adminLogoutBtn");
   if(logout) logout.addEventListener("click",function(){ cAdmin=null; cRenderTeacher(); });
-  var csv=c$("adminCsvBtn");
-  if(csv) csv.addEventListener("click",function(){
-    var rows=[["日期","暱稱","答題數","答對數","正確率","星星","測驗次數","學習秒數","口說次數","配對次數"].join(",")];
-    cAdmin.data.daily.slice().sort(function(a,b){
-      return a.date<b.date?-1:a.date>b.date?1:0;
+  document.querySelectorAll("[data-hist-preset]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var hist=cHistState();
+      hist.preset=b.getAttribute("data-hist-preset");
+      if(hist.preset==="custom"&&!hist.from){
+        var r=cHistRange({preset:"week"}); hist.from=r.from; hist.to=r.to;
+      }
+      cRenderTeacher();
+      var card=c$("historyCard");
+      if(card) card.scrollIntoView({block:"start"});
+    });
+  });
+  ["histFrom","histTo"].forEach(function(id){
+    var el=c$(id);
+    if(el) el.addEventListener("change",function(){
+      var hist=cHistState();
+      hist.preset="custom";
+      hist.from=(c$("histFrom")||{}).value||hist.from;
+      hist.to=(c$("histTo")||{}).value||hist.to;
+      cRenderTeacher();
+      var card=c$("historyCard");
+      if(card) card.scrollIntoView({block:"start"});
+    });
+  });
+  document.querySelectorAll("[data-hist-student]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var hist=cHistState();
+      var nick=b.getAttribute("data-hist-student");
+      hist.student=(hist.student&&hist.student.toLowerCase()===nick.toLowerCase())?"":nick;
+      cRenderTeacher();
+      var card=c$("historyCard");
+      if(card) card.scrollIntoView({block:"start"});
+    });
+  });
+  var histAll=c$("histAllBtn");
+  if(histAll) histAll.addEventListener("click",function(){
+    cHistState().student=""; cRenderTeacher();
+  });
+  function histRows(){
+    var hist=cHistState(), range=cHistRange(hist);
+    return {hist:hist,range:range,rows:cAdmin.data.daily.filter(function(d){
+      return d.date>=range.from&&d.date<=range.to
+        &&(!hist.student||String(d.nickname).toLowerCase()===hist.student.toLowerCase());
+    })};
+  }
+  var histCsv=c$("histCsvBtn");
+  if(histCsv) histCsv.addEventListener("click",function(){
+    var h=histRows();
+    var rows=[["日期","暱稱","答題數","答對數","正確率","星星","測驗次數","口說次數","遊戲次數","配對次數","學習分鐘","最後上線"].join(",")];
+    h.rows.slice().sort(function(a,b){
+      return a.date<b.date?-1:a.date>b.date?1:String(a.nickname).localeCompare(String(b.nickname));
     }).forEach(function(d){
-      rows.push([d.date,'"'+String(d.nickname).replace(/"/g,'""')+'"',d.total,d.correct,
-        d.total?cRate(d.correct,d.total)+"%":"",d.stars,d.sessions,d.seconds,d.speaking,d.flip].join(","));
+      var v=cNormDaily(d);
+      rows.push([d.date,'"'+String(d.nickname).replace(/"/g,'""')+'"',v.total,v.correct,
+        v.total?cRate(v.correct,v.total)+"%":"",v.stars,v.sessions,v.speaking,v.games,v.flip,
+        Math.round(v.seconds/60),v.lastOnline?cFmtTime(v.lastOnline):""].join(","));
     });
     if(typeof downloadFile==="function")
-      downloadFile("班級每日學習紀錄.csv","﻿"+rows.join("\r\n"),"text/csv;charset=utf-8");
+      downloadFile("歷史報表每日彙總_"+h.range.from+"_"+h.range.to+".csv",
+        "\ufeff"+rows.join("\r\n"),"text/csv;charset=utf-8");
+  });
+  var histAggCsv=c$("histAggCsvBtn");
+  if(histAggCsv) histAggCsv.addEventListener("click",function(){
+    var h=histRows();
+    var rows=[["學生","期間","類別","名稱","題數","答對","正確率"].join(",")];
+    [["測驗範圍","byScope"],["題型","byType"]].forEach(function(pair){
+      cAggDim(h.rows,pair[1]).forEach(function(r){
+        rows.push(['"'+(h.hist.student||"全班").replace(/"/g,'""')+'"',
+          h.range.from+"~"+h.range.to,pair[0],
+          '"'+String(r.name).replace(/"/g,'""')+'"',r.total,r.correct,
+          r.total?cRate(r.correct,r.total)+"%":""].join(","));
+      });
+    });
+    if(typeof downloadFile==="function")
+      downloadFile("歷史報表範圍題型_"+h.range.from+"_"+h.range.to+".csv",
+        "\ufeff"+rows.join("\r\n"),"text/csv;charset=utf-8");
   });
   document.querySelectorAll("[data-student]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -13732,10 +14140,10 @@ function cBindTeacherDashboard(){
   }
 }
 
-/* ---------- 行為記錄掛鉤（所有使用行為逐筆同步） ---------- */
+/* ---------- 彙總累積掛鉤（只累加當天數字，不逐題記錄） ---------- */
 function cEnsureToday(){
   if(!cToday||cToday._date!==cTodayKey()){
-    cToday=Object.assign(cBlankDaily(),(cProfile&&cProfile.daily[cTodayKey()])||{});
+    cToday=cNormDaily(cProfile?cProfile.daily[cTodayKey()]:null);
     cToday._date=cTodayKey();
   }
   return cToday;
@@ -13745,17 +14153,20 @@ window.__classOnAnswer=function(word,correct,quiet,answerText){
   var t=cEnsureToday();
   t.total++; if(correct) t.correct++;
   if(correct) t.stars+=(typeof session!=="undefined"&&session&&session.lastStars)?session.lastStars:1;
-  var scope=(typeof session!=="undefined"&&session&&session.scopeLabel)?session.scopeLabel:"";
-  cLog("answer",(scope?scope+"・":"")+word.en+"（"+(word.zh||"")+"）"
-    +(!correct&&answerText?"，選了："+answerText:""),
-    correct?"答對":"再試一次",correct?1:0);
+  t.lastOnline=Date.now();
+  /* 範圍與題型只彙總題數/答對數，不記錄答了哪個單字 */
+  cBumpAgg(t.byScope,cScopeBucket(word),correct);
+  var q=(typeof session!=="undefined"&&session&&session.questions)
+    ?session.questions[session.index]:null;
+  var typeBucket=(q&&C_TYPE_BUCKET[q.type])||"選擇";
+  cBumpAgg(t.byType,typeBucket,correct);
+  if(session){ session.classByType=session.classByType||{}; cBumpAgg(session.classByType,typeBucket,correct); }
   cMarkDirty(); cRenderHome();
+  cScheduleFlush(30000);
   if(session&&session.pendingSticker&&session.pendingSticker.length){
-    cLog("sticker","集滿星星換到貼紙 "+session.pendingSticker.join(" "),"完成",session.pendingSticker.length);
     session.pendingSticker=[];
   }
   if(session&&session.pendingDaily){
-    cLog("daily_done","完成今日任務，連續 "+game.daily.streak+" 天","完成",game.daily.streak);
     session.pendingDaily=false;
     setTimeout(function(){ celebrateConfetti(36); },150);
   }
@@ -13763,54 +14174,42 @@ window.__classOnAnswer=function(word,correct,quiet,answerText){
 window.__classOnSession=function(info){
   if(!cUser) return;
   var t=cEnsureToday();
-  t.sessions++; t.seconds+=info.seconds|0;
+  t.sessions++; t.seconds+=info.seconds|0; t.lastOnline=Date.now();
   if(cProfile){
-    cProfile.sessions.push({id:info.id,time:Date.now(),scope:info.scope,
-      total:info.total,correct:info.correct,stars:info.stars,seconds:info.seconds,wrongs:info.wrongs});
+    cProfile.sessions.push({id:info.id||cUid(),time:Date.now(),scope:info.scope,
+      types:(typeof session!=="undefined"&&session&&session.classByType)||{},
+      total:info.total,correct:info.correct,wrong:Math.max(0,(info.total|0)-(info.correct|0)),
+      stars:info.stars,seconds:info.seconds,wrongs:info.wrongs});
     cProfile.sessions=cProfile.sessions.slice(-60);
   }
-  cLog("quiz_complete",info.scope+"：答對 "+info.correct+"/"+info.total
-    +"（"+(info.total?cRate(info.correct,info.total)+"%":"—")+"）・⭐"+info.stars
-    +"・"+Math.floor(info.seconds/60)+" 分 "+(info.seconds%60)+" 秒"
-    +(info.wrongs?"・錯題："+info.wrongs:""),
-    "完成",info.correct,{session:{scope:info.scope,total:info.total,correct:info.correct,
-      stars:info.stars,seconds:info.seconds,wrongs:info.wrongs}});
-  if(info.stageName){
-    cLog("stage_pass","闖關「"+info.stageName+"」"+(info.stagePassed?"過關":"挑戰完成"),
-      info.stagePassed?"完成":"再試一次",info.total?cRate(info.correct,info.total):0);
-  }
   cMarkDirty(); cRenderHome();
-  cScheduleFlush(800);
+  cScheduleFlush(800); /* 每次測驗完成彙總上傳一次 */
   cFetchLeaderboard(cRankPeriod,true);
 };
 window.__classOnSpeaking=function(target,score,self){
   if(!cUser) return;
   var t=cEnsureToday();
-  t.speaking++; t.speakScore+=score|0;
-  cLog("speaking","跟讀「"+target+"」"+(self?"（自己評分）":""),score+" 分",score|0);
+  t.speaking++; t.speakScore+=score|0; t.lastOnline=Date.now();
+  cBumpAgg(t.byType,"口說",(score|0)>=55);
   if(score>=55) setTimeout(function(){ celebrateConfetti(18); },120);
   cMarkDirty(); cRenderHome();
+  cScheduleFlush(30000);
 };
 window.__classOnFlipPair=function(en,ok){
   if(!cUser) return;
   var t=cEnsureToday();
   if(ok){ t.flip++; t.stars+=1; }
-  cLog(ok?"flip_pair":"flip_miss",ok?("配對成功："+en):"配對再試一次，你快找到了",
-    ok?"答對":"再試一次",ok?1:0);
+  t.lastOnline=Date.now();
+  cBumpAgg(t.byType,"遊戲",!!ok);
   cMarkDirty(); cRenderHome();
+  cScheduleFlush(30000);
 };
 window.__classOnFlipComplete=function(info){
   if(!cUser) return;
   var t=cEnsureToday();
   t.seconds+=info.seconds|0;
   if(info.bonus) t.stars+=info.bonus;
-  cLog("flip_complete","翻牌配對完成：翻牌 "+info.moves+" 次・失誤 "+info.mistakes
-    +" 次・⭐"+info.stars+(info.bonus?"（含零失誤獎勵 +"+info.bonus+"）":""),
-    "完成",info.stars);
-  if(info.stickers&&info.stickers.length)
-    cLog("sticker","配對遊戲換到貼紙 "+info.stickers.join(" "),"完成",info.stickers.length);
-  if(info.dailyDone)
-    cLog("daily_done","完成今日任務，連續 "+game.daily.streak+" 天","完成",game.daily.streak);
+  t.games++; t.gameDetail.flip++; t.lastOnline=Date.now();
   cMarkDirty(); cRenderHome();
   cScheduleFlush(800);
   cFetchLeaderboard(cRankPeriod,true);
@@ -13821,21 +14220,23 @@ window.__classOnMiniGame=function(kind,phase,info){
   info=info||{};
   var t=cEnsureToday();
   if(phase==="hit") t.stars+=info.stars|0;
+  if(phase==="hit"||phase==="miss") cBumpAgg(t.byType,"遊戲",phase==="hit");
   if(phase==="complete"){
     t.seconds+=info.seconds|0;
     if(info.bonus) t.stars+=info.bonus|0;
+    t.games++;
+    if(t.gameDetail[kind]!=null) t.gameDetail[kind]++;
   }
-  cLog(kind+"_"+phase,info.detail||"",
-    phase==="miss"?"再試一次":phase==="hit"?"答對":phase==="start"?"成功":"完成",
-    info.value!=null?info.value:(info.stars|0));
-  if(phase==="complete"){
-    if(info.stickers&&info.stickers.length)
-      cLog("sticker","小遊戲換到貼紙 "+info.stickers.join(" "),"完成",info.stickers.length);
-    if(info.dailyDone)
-      cLog("daily_done","完成今日任務，連續 "+game.daily.streak+" 天","完成",game.daily.streak);
-  }
+  t.lastOnline=Date.now();
   cMarkDirty(); cRenderHome();
-  if(phase==="complete"){ cScheduleFlush(800); cFetchLeaderboard(cRankPeriod,true); }
+  cScheduleFlush(phase==="complete"?800:30000);
+  if(phase==="complete") cFetchLeaderboard(cRankPeriod,true);
+};
+window.__classOnReviewBonus=function(n){
+  if(!cUser) return;
+  var t=cEnsureToday();
+  t.stars+=n|0; t.lastOnline=Date.now();
+  cMarkDirty(); cRenderHome(); cScheduleFlush(800);
 };
 window.__classLog=function(type,detail,result,value){ if(!cUser) return; cLog(type,detail,result,value); cMarkDirty(); };
 
@@ -13844,13 +14245,9 @@ var _goTab=goTab;
 goTab=function(id){
   /* 主畫面與各分頁都不須登入；未登入只是不紀錄（見 cLog / cMarkDirty 守衛） */
   _goTab(id);
-  if(id==="rank"){ cRenderRank(); cFetchLeaderboard(cRankPeriod,true);
-    if(cUser) cLog("rank_view","查看班級排名","成功"); }
+  if(id==="rank"){ cRenderRank(); cFetchLeaderboard(cRankPeriod,true); }
   if(id==="teacher") cRenderTeacher();
-  if(cUser&&id!==cLastTab){
-    var names={quiz:"測驗",rank:"排名",words:"單字庫",import:"匯入",speaking:"口說",teacher:"老師後台",more:"更多"};
-    cLog("tab_view","打開「"+(names[id]||id)+"」頁面","成功");
-  }
+  if(cUser&&id!==cLastTab) cLog("tab_view");
   cLastTab=id;
 };
 var _startQuiz=startQuiz;
@@ -13859,29 +14256,21 @@ startQuiz=function(poolOverride,labelOverride,opts){
   var r=_startQuiz.apply(this,arguments);
   if(typeof session!=="undefined"&&session&&session!==before&&session.questions){
     session.classId=cUid();
-    if(cUser){
-      cLog("quiz_start",(session.scopeLabel||"測驗")+"・共 "+session.questions.length+" 題"
-        +(session.daily?"・每日任務（可自由選擇，不強制）":"")
-        +(session.catId?"・闖關":""),"成功",session.questions.length);
-      cMarkDirty();
-    }
+    try{ session.classCats=scopeCatIds(); }catch(e){ session.classCats=[]; }
+    if(cUser){ cLog("quiz_start"); cMarkDirty(); }
   }
   return r;
 };
 var _startFlipGame=startFlipGame;
 startFlipGame=function(){
   var r=_startFlipGame.apply(this,arguments);
-  if(cUser&&typeof flipState!=="undefined"&&flipState)
-    cLog("flip_start","開始翻牌配對，共 "+flipState.totalPairs+" 對","成功",flipState.totalPairs);
+  if(cUser) cLog("flip_start");
   return r;
 };
 var _addToMine=addToMine;
 addToMine=function(word,batch){
   var r=_addToMine.apply(this,arguments);
-  if(r&&cUser){
-    cLog("word_add","加入單字庫："+word.en+"（"+(word.zh||"")+"）","成功",1);
-    cMarkDirty();
-  }
+  if(r&&cUser){ cLog("word_add"); cMarkDirty(); }
   return r;
 };
 var _endToSetup=endToSetup;
@@ -13891,14 +14280,14 @@ endToSetup=function(){
   var info=wasPlaying?{scope:session.scopeLabel||"",done:session.results.length,
     total:session.questions?session.questions.length:0}:null;
   var r=_endToSetup.apply(this,arguments);
-  if(info&&cUser)
-    cLog("quiz_end","提前結束測驗："+info.scope+"，已答 "+info.done+"/"+info.total+" 題","成功",info.done);
+  if(info&&cUser) cLog("quiz_end");
   cRenderHome();
   return r;
 };
 
 /* ---------- 初始化 ---------- */
 function cInit(){
+  cStore(LS_QUEUE,null); /* 簡易報表版：清掉舊版逐筆紀錄佇列，不再逐題上傳 */
   /* 預設後端寫在程式裡；老師可在「老師」頁改用其他網址或清除回本機。不接受連結參數，避免資料被導向不明端點 */
   c$("loginBtn").addEventListener("click",cDoLogin);
   ["loginNick","loginPin","loginPin2"].forEach(function(id){
@@ -13925,7 +14314,7 @@ function cInit(){
     cEnterAccount({nickname:cache.nickname,token:sess.token||"",
       pinHash:sess.pinHash||"",salt:sess.salt||""},cache.profile,{silent:true});
     if(cMode()==="cloud"&&sess.token){
-      /* 背景同步一次，順便把離線佇列補傳 */
+      /* 背景同步一次，把離線期間的當天彙總補傳 */
       cProfileDirty=true;
       cScheduleFlush(1200);
     }
@@ -13950,7 +14339,7 @@ function cInit(){
     }else if(tries>60) clearInterval(iv);
   },500);
 }
-var C_BACKEND_CODE="// ============================================================\n// 英文測驗程式班級版 — 老師雲端後端（Google Apps Script）\n// 資料存在你 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。\n//\n// 部署步驟：\n// 1. 到 script.google.com 新增專案，把這整份程式貼上（取代原內容）。\n// 2. 把下面 ADMIN_PASSWORD 改成你的管理者密碼（至少 8 碼，不要用生日）。\n// 3. 按右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n//    執行身分：我；誰可以存取：任何人（所有人，不要選「只有我自己」）。按部署並授權。\n//    連不上（Failed to fetch）多半是存取權沒開「任何人」、用了 /dev 測試網址、\n//    或改程式後沒部署新版本。用無痕視窗開 /exec 網址看到 {\"ok\":true} 才算通。\n// 4. 複製產生的「網頁應用程式」網址（script.google.com/macros/s/.../exec）\n//    貼回班級版「老師」頁的後端網址欄位，按儲存並測試連線。\n// 之後若修改這份程式，要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效，網址不變。\n// 帳號管理＋單字庫同步版：個人單字庫同步到試算表（換裝置登入自動載回、\n// 不同裝置合併不覆蓋、刪除有紀錄不會被舊資料復活）；老師後台可停用/啟用帳號（停用不能登入、紀錄保留）、\n// 刪除帳號時可選連同全部紀錄一起刪。學生表會自動多一欄「停用」，原有資料不用搬。\n// 從舊版更新：整份貼上取代（保留你改好的 ADMIN_PASSWORD）後，部署新版本才生效。\n// ============================================================\n\nvar ADMIN_PASSWORD = \"請改成你的管理者密碼至少8碼\";\nvar DB_NAME = \"英文測驗班級版資料庫\";\n\nvar SH_STUDENTS = \"學生\";\nvar SH_DAILY = \"每日紀錄\";\nvar SH_SESSIONS = \"測驗紀錄\";\nvar SH_EVENTS = \"使用紀錄\";\n\nvar HEAD_STUDENTS = [\"暱稱\", \"PIN雜湊\", \"鹽\", \"建立時間\", \"最後活動\", \"累計答題\", \"累計答對\", \"累計星星\", \"連續天數\", \"最後完成任務日\", \"遊戲進度JSON\", \"錯題JSON\", \"口說次數\", \"口說總分\", \"停用\", \"個人單字庫JSON\"];\nvar HEAD_DAILY = [\"日期\", \"暱稱\", \"答題數\", \"答對數\", \"星星\", \"測驗次數\", \"學習秒數\", \"口說次數\", \"口說總分\", \"配對次數\", \"更新時間\"];\nvar HEAD_SESSIONS = [\"時間\", \"日期\", \"暱稱\", \"範圍\", \"題數\", \"答對\", \"星星\", \"秒數\", \"錯題\", \"紀錄ID\"];\nvar HEAD_EVENTS = [\"時間\", \"日期\", \"暱稱\", \"行為\", \"內容\", \"結果\", \"數值\", \"紀錄ID\"];\n\nfunction dispatch(req) {\n  var action = String(req.action || \"\");\n  var lock = null;\n  if (action !== \"ping\") { lock = LockService.getScriptLock(); lock.waitLock(20000); }\n  try {\n    var out;\n    if (action === \"ping\") out = { ok: true, app: \"english-class\", version: \"2026-12-16-acct\", time: Date.now() };\n    else if (action === \"login\") out = handleLogin(req, false);\n    else if (action === \"register\") out = handleLogin(req, true);\n    else if (action === \"sync\") out = handleSync(req);\n    else if (action === \"leaderboard\") out = handleLeaderboard(req);\n    else if (action === \"adminData\") out = handleAdminData(req);\n    else if (action === \"adminEvents\") out = handleAdminEvents(req);\n    else if (action === \"adminResetPin\") out = handleAdminResetPin(req);\n    else if (action === \"adminDelete\") out = handleAdminDelete(req);\n    else if (action === \"adminSetDisabled\") out = handleAdminSetDisabled(req);\n    else out = { ok: false, code: \"bad_action\", message: \"不支援的動作\" };\n    return out;\n  } catch (err) {\n    return { ok: false, code: \"server_error\", message: String(err && err.message ? err.message : err) };\n  } finally {\n    if (lock) lock.releaseLock();\n  }\n}\n\n// GET：瀏覽器直接開網址看健康狀態；帶 callback+payload 時走 JSONP 備援通道\n// （有些 App 內嵌頁面會擋跨站 fetch，script 載入不受 CORS 限制）\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  if (!p.payload) {\n    return jsonOut({ ok: true, app: \"english-class\", version: \"2026-12-16-acct\", message: \"英文測驗班級版後端運作中\" });\n  }\n  var req = {};\n  try { req = JSON.parse(p.payload); } catch (err) { req = {}; }\n  var out = dispatch(req);\n  var cb = String(p.callback || \"\");\n  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(cb)) {\n    return ContentService.createTextOutput(cb + \"(\" + JSON.stringify(out) + \");\")\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return jsonOut(out);\n}\n\nfunction doPost(e) {\n  var req = {};\n  try { req = JSON.parse((e && e.postData && e.postData.contents) || \"{}\"); } catch (err) { req = {}; }\n  return jsonOut(dispatch(req));\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n// ---------- 試算表 ----------\nfunction getDb() {\n  var props = PropertiesService.getScriptProperties();\n  var id = props.getProperty(\"DB_ID\");\n  var ss = null;\n  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }\n  if (!ss) {\n    ss = SpreadsheetApp.create(DB_NAME);\n    props.setProperty(\"DB_ID\", ss.getId());\n  }\n  ensureSheet(ss, SH_STUDENTS, HEAD_STUDENTS);\n  ensureSheet(ss, SH_DAILY, HEAD_DAILY);\n  ensureSheet(ss, SH_SESSIONS, HEAD_SESSIONS);\n  ensureSheet(ss, SH_EVENTS, HEAD_EVENTS);\n  var first = ss.getSheets()[0];\n  if (first && first.getName() === \"工作表1\" && ss.getSheets().length > 1) {\n    try { ss.deleteSheet(first); } catch (e) {}\n  }\n  return ss;\n}\nfunction ensureSheet(ss, name, head) {\n  var sh = ss.getSheetByName(name);\n  if (!sh) sh = ss.insertSheet(name);\n  if (sh.getLastRow() === 0) {\n    sh.appendRow(head);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, head.length).setFontWeight(\"bold\");\n  } else if (sh.getLastColumn() < head.length) {\n    // 舊版試算表自動補新欄位表頭（例：帳號管理的「停用」欄），原有資料不用搬\n    var from = sh.getLastColumn() + 1;\n    sh.getRange(1, from, 1, head.length - from + 1)\n      .setValues([head.slice(from - 1)]).setFontWeight(\"bold\");\n  }\n  return sh;\n}\nfunction sheetRows(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();\n}\nfunction fmtDateCell(v) {\n  if (v instanceof Date) {\n    return v.getFullYear() + \"-\" + pad2(v.getMonth() + 1) + \"-\" + pad2(v.getDate());\n  }\n  return normalizeDate(String(v || \"\"));\n}\nfunction pad2(n) { return (n < 10 ? \"0\" : \"\") + n; }\nfunction normalizeDate(s) {\n  var m = String(s || \"\").match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return String(s || \"\");\n  return m[1] + \"-\" + pad2(Number(m[2])) + \"-\" + pad2(Number(m[3]));\n}\nfunction num(v) { var n = Number(v); return isFinite(n) ? n : 0; }\n\n// ---------- 帳號 ----------\nfunction sha256(text) {\n  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);\n  return bytes.map(function (b) {\n    var v = (b < 0 ? b + 256 : b).toString(16);\n    return v.length === 1 ? \"0\" + v : v;\n  }).join(\"\");\n}\nfunction makeSalt() { return Utilities.getUuid().replace(/-/g, \"\"); }\nfunction serverSecret() {\n  var props = PropertiesService.getScriptProperties();\n  var s = props.getProperty(\"SECRET\");\n  if (!s) { s = makeSalt() + makeSalt(); props.setProperty(\"SECRET\", s); }\n  return s;\n}\nfunction tokenFor(nickname, pinHash) {\n  return sha256(serverSecret() + \"|\" + nickname.toLowerCase() + \"|\" + pinHash);\n}\nfunction isDisabledCell(v) {\n  return v === true || v === 1 || String(v || \"\").toUpperCase() === \"TRUE\"\n    || String(v || \"\") === \"停用\" || String(v || \"\") === \"1\";\n}\nfunction cleanNickname(v) {\n  return String(v || \"\").trim().replace(/\\s+/g, \" \").slice(0, 12);\n}\nfunction findStudent(ss, nickname) {\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  for (var i = 0; i < rows.length; i++) {\n    if (String(rows[i][0]).toLowerCase() === key) return { row: i + 2, data: rows[i] };\n  }\n  return null;\n}\nfunction profileFromRow(ss, data) {\n  var nickname = String(data[0]);\n  var game = {};\n  try { game = JSON.parse(String(data[10] || \"{}\")) || {}; } catch (e) { game = {}; }\n  var wrong = [];\n  try { wrong = JSON.parse(String(data[11] || \"[]\")) || []; } catch (e) { wrong = []; }\n  var wordBank = { words: [], deleted: {} };\n  try {\n    var wb = JSON.parse(String(data[15] || \"{}\")) || {};\n    if (Array.isArray(wb.words)) wordBank.words = wb.words;\n    if (wb.deleted && typeof wb.deleted === \"object\") wordBank.deleted = wb.deleted;\n  } catch (e) {}\n  var daily = {};\n  var dRows = sheetRows(ss.getSheetByName(SH_DAILY));\n  for (var i = 0; i < dRows.length; i++) {\n    if (String(dRows[i][1]).toLowerCase() !== nickname.toLowerCase()) continue;\n    daily[fmtDateCell(dRows[i][0])] = {\n      total: num(dRows[i][2]), correct: num(dRows[i][3]), stars: num(dRows[i][4]),\n      sessions: num(dRows[i][5]), seconds: num(dRows[i][6]),\n      speaking: num(dRows[i][7]), speakScore: num(dRows[i][8]), flip: num(dRows[i][9])\n    };\n  }\n  var sessions = [];\n  var sRows = sheetRows(ss.getSheetByName(SH_SESSIONS));\n  for (var j = 0; j < sRows.length; j++) {\n    if (String(sRows[j][2]).toLowerCase() !== nickname.toLowerCase()) continue;\n    sessions.push({\n      id: String(sRows[j][9] || \"\"), time: num(sRows[j][0]) || Date.parse(sRows[j][0]) || 0,\n      scope: String(sRows[j][3] || \"\"), total: num(sRows[j][4]), correct: num(sRows[j][5]),\n      stars: num(sRows[j][6]), seconds: num(sRows[j][7])\n    });\n  }\n  sessions = sessions.slice(-60);\n  return {\n    nickname: nickname,\n    total: num(data[5]), correct: num(data[6]), stars: num(data[7]),\n    streak: num(data[8]), lastDone: String(data[9] || \"\"),\n    game: game, wrongWords: wrong, daily: daily, sessions: sessions,\n    speak: { count: num(data[12]), totalScore: num(data[13]) },\n    myWords: wordBank.words, deletedWords: wordBank.deleted,\n    lastActive: num(data[4]) || 0\n  };\n}\nfunction handleLogin(req, create) {\n  var nickname = cleanNickname(req.nickname);\n  var pin = String(req.pin || \"\");\n  if (nickname.length < 1) return { ok: false, code: \"bad_nickname\", message: \"請輸入暱稱\" };\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"PIN 碼要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, nickname);\n  if (!found) {\n    if (!create) return { ok: false, code: \"not_found\", message: \"這是新暱稱\" };\n    var salt = makeSalt();\n    var pinHash = sha256(salt + \"|\" + pin);\n    var now = Date.now();\n    ss.getSheetByName(SH_STUDENTS).appendRow(\n      [nickname, pinHash, salt, now, now, 0, 0, 0, 0, \"\", \"{}\", \"[]\", 0, 0, \"\", \"\"]);\n    found = findStudent(ss, nickname);\n    return { ok: true, created: true, token: tokenFor(nickname, pinHash), profile: profileFromRow(ss, found.data) };\n  }\n  var data = found.data;\n  var hash = sha256(String(data[2]) + \"|\" + pin);\n  if (hash !== String(data[1])) return { ok: false, code: \"wrong_pin\", message: \"PIN 碼不對，請再想一想，或請老師幫你重設\" };\n  if (isDisabledCell(data[14])) return { ok: false, code: \"disabled\", message: \"這個帳號已被老師停用，請找老師確認\" };\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 5).setValue(Date.now());\n  return { ok: true, created: false, token: tokenFor(String(data[0]), String(data[1])), profile: profileFromRow(ss, data) };\n}\nfunction authStudent(ss, req) {\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return null;\n  if (String(req.token || \"\") !== tokenFor(String(found.data[0]), String(found.data[1]))) return null;\n  if (isDisabledCell(found.data[14])) return null; // 停用帳號不能再同步紀錄\n  return found;\n}\n\n// ---------- 個人單字庫合併（與前端同一套規則，安全不覆蓋） ----------\n// 以英文小寫為鍵取聯集；同字取修改時間較新者；刪除紀錄較新就維持刪除。\nfunction mergeWordBank(aWords, aDeleted, bWords, bDeleted) {\n  var deleted = {};\n  [aDeleted, bDeleted].forEach(function (d) {\n    if (!d || typeof d !== \"object\") return;\n    Object.keys(d).forEach(function (k) {\n      var ts = num(d[k]), key = String(k).toLowerCase();\n      if (ts > (deleted[key] || 0)) deleted[key] = ts;\n    });\n  });\n  var byKey = {};\n  function score(w) { return (w.zh ? 2 : 0) + (w.kk ? 1 : 0) + (w.exEn ? 1 : 0); }\n  function consider(w) {\n    if (!w || !String(w.en || \"\").trim()) return;\n    var clean = {\n      en: String(w.en).trim(), zh: String(w.zh || \"\"), kk: String(w.kk || \"\"),\n      pos: String(w.pos || \"\"), exEn: String(w.exEn || \"\"), exZh: String(w.exZh || \"\"),\n      ts: num(w.ts)\n    };\n    var k = clean.en.toLowerCase(), cur = byKey[k];\n    if (!cur || clean.ts > cur.ts || (clean.ts === cur.ts && score(clean) > score(cur)))\n      byKey[k] = clean;\n  }\n  (Array.isArray(aWords) ? aWords : []).forEach(consider);\n  (Array.isArray(bWords) ? bWords : []).forEach(consider);\n  var words = Object.keys(byKey).map(function (k) { return byKey[k]; })\n    .filter(function (w) {\n      var d = deleted[w.en.toLowerCase()] || 0;\n      return !(d > 0 && d >= w.ts);\n    });\n  words.forEach(function (w) {\n    var k = w.en.toLowerCase();\n    if (deleted[k] && w.ts > deleted[k]) delete deleted[k];\n  });\n  words.sort(function (x, y) {\n    var a = x.en.toLowerCase(), b = y.en.toLowerCase();\n    return a < b ? -1 : a > b ? 1 : 0;\n  });\n  var delOut = {};\n  Object.keys(deleted).sort(function (x, y) { return deleted[y] - deleted[x]; })\n    .slice(0, 500).forEach(function (k) { delOut[k] = deleted[k]; });\n  return { words: words.slice(0, 1000), deleted: delOut };\n}\n\n// ---------- 同步：成績彙總 + 每日 + 逐筆使用紀錄 + 個人單字庫 ----------\nfunction handleSync(req) {\n  var ss = getDb();\n  var found = authStudent(ss, req);\n  if (!found) return { ok: false, code: \"auth\", message: \"登入已失效，請重新登入\" };\n  var nickname = String(found.data[0]);\n  var now = Date.now();\n  var p = req.profile || {};\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var row = found.row;\n  // 累計值取較大者，避免換裝置或離線補傳時成績倒退\n  var total = Math.max(num(found.data[5]), num(p.total));\n  var correct = Math.max(num(found.data[6]), num(p.correct));\n  var stars = Math.max(num(found.data[7]), num(p.stars));\n  var speakCount = Math.max(num(found.data[12]), num(p.speak && p.speak.count));\n  var speakScore = Math.max(num(found.data[13]), num(p.speak && p.speak.totalScore));\n  sh.getRange(row, 5, 1, 10).setValues([[\n    now, total, correct, stars, num(p.streak), String(p.lastDone || \"\"),\n    JSON.stringify(p.game || {}).slice(0, 45000),\n    JSON.stringify((p.wrongWords || []).slice(0, 300)).slice(0, 45000),\n    speakCount, speakScore\n  ]]);\n  // 個人單字庫：與試算表既有資料合併後存回（不覆蓋其他裝置較新的單字），\n  // 合併結果回傳前端採用。舊前端沒送 myWords 時保持原資料不動。\n  var existingBank = { words: [], deleted: {} };\n  try {\n    var eb = JSON.parse(String(found.data[15] || \"{}\")) || {};\n    if (Array.isArray(eb.words)) existingBank.words = eb.words;\n    if (eb.deleted && typeof eb.deleted === \"object\") existingBank.deleted = eb.deleted;\n  } catch (e) {}\n  var mergedBank = Array.isArray(p.myWords)\n    ? mergeWordBank(existingBank.words, existingBank.deleted, p.myWords, p.deletedWords)\n    : existingBank;\n  if (Array.isArray(p.myWords)) {\n    sh.getRange(row, 16).setValue(JSON.stringify(mergedBank).slice(0, 45000));\n  }\n  // 每日紀錄 upsert（同日取較大值合併多裝置）\n  if (req.daily && req.daily.date) {\n    var date = normalizeDate(req.daily.date);\n    var dSh = ss.getSheetByName(SH_DAILY);\n    var dRows = sheetRows(dSh);\n    var dRow = -1, old = null;\n    for (var i = 0; i < dRows.length; i++) {\n      if (fmtDateCell(dRows[i][0]) === date && String(dRows[i][1]).toLowerCase() === nickname.toLowerCase()) {\n        dRow = i + 2; old = dRows[i]; break;\n      }\n    }\n    var d = req.daily;\n    var vals = [date, nickname,\n      Math.max(old ? num(old[2]) : 0, num(d.total)),\n      Math.max(old ? num(old[3]) : 0, num(d.correct)),\n      Math.max(old ? num(old[4]) : 0, num(d.stars)),\n      Math.max(old ? num(old[5]) : 0, num(d.sessions)),\n      Math.max(old ? num(old[6]) : 0, num(d.seconds)),\n      Math.max(old ? num(old[7]) : 0, num(d.speaking)),\n      Math.max(old ? num(old[8]) : 0, num(d.speakScore)),\n      Math.max(old ? num(old[9]) : 0, num(d.flip)),\n      now];\n    if (dRow > 0) dSh.getRange(dRow, 1, 1, vals.length).setValues([vals]);\n    else dSh.appendRow(vals);\n  }\n  // 逐筆使用紀錄（以紀錄ID去重，離線補傳不會重複）\n  var events = Array.isArray(req.events) ? req.events.slice(0, 200) : [];\n  var acked = [];\n  if (events.length) {\n    var eSh = ss.getSheetByName(SH_EVENTS);\n    var existing = {};\n    var eRows = sheetRows(eSh);\n    var start = Math.max(0, eRows.length - 8000);\n    for (var k = start; k < eRows.length; k++) existing[String(eRows[k][7] || \"\")] = true;\n    var newRows = [], sessionRows = [];\n    var sSh = ss.getSheetByName(SH_SESSIONS);\n    var sExisting = {};\n    var sRows2 = sheetRows(sSh);\n    for (var q = Math.max(0, sRows2.length - 8000); q < sRows2.length; q++) sExisting[String(sRows2[q][9] || \"\")] = true;\n    events.forEach(function (ev) {\n      var id = String(ev.id || \"\");\n      if (!id) return;\n      acked.push(id);\n      if (existing[id]) return;\n      existing[id] = true;\n      var ts = num(ev.ts) || now;\n      newRows.push([ts, normalizeDate(ev.date || \"\"), nickname,\n        String(ev.label || ev.type || \"\").slice(0, 40),\n        String(ev.detail || \"\").slice(0, 500),\n        String(ev.result || \"\").slice(0, 200),\n        num(ev.value), id]);\n      if (ev.type === \"quiz_complete\" && ev.session && !sExisting[id]) {\n        var s = ev.session;\n        sessionRows.push([ts, normalizeDate(ev.date || \"\"), nickname,\n          String(s.scope || \"\").slice(0, 120), num(s.total), num(s.correct),\n          num(s.stars), num(s.seconds), String(s.wrongs || \"\").slice(0, 500), id]);\n      }\n    });\n    if (newRows.length) {\n      eSh.getRange(eSh.getLastRow() + 1, 1, newRows.length, HEAD_EVENTS.length).setValues(newRows);\n    }\n    if (sessionRows.length) {\n      sSh.getRange(sSh.getLastRow() + 1, 1, sessionRows.length, HEAD_SESSIONS.length).setValues(sessionRows);\n    }\n  }\n  return { ok: true, acked: acked, time: now, myWords: mergedBank.words, deletedWords: mergedBank.deleted };\n}\n\n// ---------- 排名（只回暱稱） ----------\nfunction handleLeaderboard(req) {\n  var ss = getDb();\n  var period = String(req.period || \"week\");\n  var today = normalizeDate(req.today || \"\");\n  var from = String(req.from || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS));\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY));\n  var agg = {};\n  students.forEach(function (r) {\n    if (isDisabledCell(r[14])) return; // 停用帳號不進排名\n    agg[String(r[0]).toLowerCase()] = {\n      nickname: String(r[0]), stars: 0, total: 0, correct: 0, prevStars: 0,\n      streak: num(r[8]), allStars: num(r[7]), allTotal: num(r[5]), allCorrect: num(r[6])\n    };\n  });\n  var prevFrom = \"\";\n  if (from) {\n    var fp = from.split(\"-\");\n    var fd = new Date(Number(fp[0]), Number(fp[1]) - 1, Number(fp[2]) - 7);\n    prevFrom = fd.getFullYear() + \"-\" + pad2(fd.getMonth() + 1) + \"-\" + pad2(fd.getDate());\n  }\n  daily.forEach(function (r) {\n    var date = fmtDateCell(r[0]);\n    if (prevFrom && date >= prevFrom && date < from) {\n      var pa = agg[String(r[1]).toLowerCase()];\n      if (pa) pa.prevStars += num(r[4]);\n    }\n    var inRange = period === \"all\" ? true\n      : period === \"today\" ? date === today\n      : date >= from && date <= today;\n    if (!inRange) return;\n    var a = agg[String(r[1]).toLowerCase()];\n    if (!a) return;\n    a.stars += num(r[4]); a.total += num(r[2]); a.correct += num(r[3]);\n  });\n  var list = Object.keys(agg).map(function (k) {\n    var a = agg[k];\n    if (period === \"all\") { a.stars = a.allStars; a.total = a.allTotal; a.correct = a.allCorrect; }\n    delete a.allStars; delete a.allTotal; delete a.allCorrect;\n    return a;\n  });\n  list.sort(function (x, y) {\n    return y.stars - x.stars || y.correct - x.correct || y.total - x.total;\n  });\n  return { ok: true, period: period, list: list.slice(0, 100) };\n}\n\n// ---------- 管理者 ----------\nfunction checkAdmin(req) {\n  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.indexOf(\"請改成\") === 0) {\n    return { ok: false, code: \"admin_not_set\", message: \"請先在 Apps Script 程式最上方把 ADMIN_PASSWORD 改成你的管理者密碼，重新部署後再登入\" };\n  }\n  if (String(req.adminPassword || \"\") !== ADMIN_PASSWORD) {\n    return { ok: false, code: \"admin_wrong\", message: \"管理者密碼不對\" };\n  }\n  return null;\n}\nfunction handleAdminData(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS)).map(function (r) {\n    var wrong = [];\n    try { wrong = JSON.parse(String(r[11] || \"[]\")) || []; } catch (e) {}\n    return {\n      nickname: String(r[0]), createdAt: num(r[3]), lastActive: num(r[4]),\n      disabled: isDisabledCell(r[14]),\n      total: num(r[5]), correct: num(r[6]), stars: num(r[7]),\n      streak: num(r[8]), lastDone: String(r[9] || \"\"), wrongWords: wrong,\n      speak: { count: num(r[12]), totalScore: num(r[13]) }\n    };\n  });\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY)).map(function (r) {\n    return {\n      date: fmtDateCell(r[0]), nickname: String(r[1]), total: num(r[2]),\n      correct: num(r[3]), stars: num(r[4]), sessions: num(r[5]),\n      seconds: num(r[6]), speaking: num(r[7]), speakScore: num(r[8]), flip: num(r[9])\n    };\n  }).slice(-3000);\n  var sessions = sheetRows(ss.getSheetByName(SH_SESSIONS)).map(function (r) {\n    return {\n      time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n      scope: String(r[3] || \"\"), total: num(r[4]), correct: num(r[5]),\n      stars: num(r[6]), seconds: num(r[7]), wrongs: String(r[8] || \"\")\n    };\n  }).slice(-1000);\n  var events = sheetRows(ss.getSheetByName(SH_EVENTS))\n    .filter(function (r) { return !date || fmtDateCell(r[1]) === date; })\n    .map(function (r) {\n      return {\n        time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n        label: String(r[3] || \"\"), detail: String(r[4] || \"\"),\n        result: String(r[5] || \"\"), value: num(r[6])\n      };\n    }).slice(-1500);\n  return { ok: true, accounts: true, version: \"2026-12-16-acct\", students: students, daily: daily, sessions: sessions, events: events };\n}\nfunction handleAdminEvents(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var nickname = cleanNickname(req.nickname).toLowerCase();\n  var events = sheetRows(ss.getSheetByName(SH_EVENTS))\n    .filter(function (r) {\n      if (date && fmtDateCell(r[1]) !== date) return false;\n      if (nickname && String(r[2]).toLowerCase() !== nickname) return false;\n      return true;\n    })\n    .map(function (r) {\n      return {\n        time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n        label: String(r[3] || \"\"), detail: String(r[4] || \"\"),\n        result: String(r[5] || \"\"), value: num(r[6])\n      };\n    }).slice(-1500);\n  return { ok: true, events: events };\n}\nfunction handleAdminResetPin(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var pin = String(req.newPin || \"\");\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"新 PIN 要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var salt = makeSalt();\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  sh.getRange(found.row, 2).setValue(sha256(salt + \"|\" + pin));\n  sh.getRange(found.row, 3).setValue(salt);\n  return { ok: true };\n}\nfunction handleAdminSetDisabled(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var disabled = req.disabled === true || String(req.disabled) === \"true\";\n  // 「停用」欄（第 15 欄）：停用後不能登入、不能同步、不進排名，紀錄完整保留\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 15).setValue(disabled ? \"TRUE\" : \"\");\n  return { ok: true, disabled: disabled };\n}\nfunction deleteRowsByNickname(ss, sheetName, colIdx, nickname) {\n  var sh = ss.getSheetByName(sheetName);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  var count = 0;\n  for (var i = rows.length - 1; i >= 0; i--) {\n    if (String(rows[i][colIdx]).toLowerCase() === key) {\n      sh.deleteRow(i + 2);\n      count++;\n    }\n  }\n  return count;\n}\nfunction handleAdminDelete(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var withRecords = req.deleteRecords === true || String(req.deleteRecords) === \"true\";\n  var deleted = { daily: 0, sessions: 0, events: 0 };\n  if (withRecords) {\n    // 連同全部紀錄一起刪：每日紀錄（暱稱在第 2 欄）、測驗/使用紀錄（第 3 欄）\n    deleted.daily = deleteRowsByNickname(ss, SH_DAILY, 1, nickname);\n    deleted.sessions = deleteRowsByNickname(ss, SH_SESSIONS, 2, nickname);\n    deleted.events = deleteRowsByNickname(ss, SH_EVENTS, 2, nickname);\n  }\n  ss.getSheetByName(SH_STUDENTS).deleteRow(found.row);\n  // deleteRecords=false 時每日/測驗/使用紀錄保留在試算表，老師之後還查得到\n  return { ok: true, deleteRecords: withRecords, deleted: deleted };\n}\n";
+var C_BACKEND_CODE="// ============================================================\n// 英文測驗程式班級版 — 老師雲端後端（Google Apps Script）\n// 資料存在你 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。\n//\n// 部署步驟：\n// 1. 到 script.google.com 新增專案，把這整份程式貼上（取代原內容）。\n// 2. 把下面 ADMIN_PASSWORD 改成你的管理者密碼（至少 8 碼，不要用生日）。\n// 3. 按右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n//    執行身分：我；誰可以存取：任何人（所有人，不要選「只有我自己」）。按部署並授權。\n//    連不上（Failed to fetch）多半是存取權沒開「任何人」、用了 /dev 測試網址、\n//    或改程式後沒部署新版本。用無痕視窗開 /exec 網址看到 {\"ok\":true} 才算通。\n// 4. 複製產生的「網頁應用程式」網址（script.google.com/macros/s/.../exec）\n//    貼回班級版「老師」頁的後端網址欄位，按儲存並測試連線。\n// 之後若修改這份程式，要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效，網址不變。\n// 簡易報表版（一次包含三批更新，重貼這一次就全部生效）：\n// 1) 帳號管理：老師後台可停用/啟用帳號（停用不能登入、紀錄保留）、刪除帳號可選連同紀錄一起刪。\n// 2) 個人單字庫雲端同步：換裝置登入自動載回、不同裝置合併不覆蓋、刪除有紀錄不會被舊資料復活。\n// 3) 簡易報表：只存每日彙總（一天一人一列：答題/答對/星星/測驗/口說/遊戲次數與明細、\n//    最後上線、各測驗範圍與各題型的題數與答對數），前端累積當天數字定時與每次測驗完成時\n//    彙總上傳，絕不逐題、逐單字寫入。每場測驗彙總（範圍/題型/答對/答錯/錯字清單）與\n//    錯字複習排程（難度/間隔/到期日/連對/錯誤次數）存在學生表，跟帳號同步換裝置接續。\n//    舊的「測驗紀錄」「使用紀錄」工作表之後不再寫入，可以自行刪除。\n// 試算表會自動補新欄位，原有資料不用搬。\n// 從舊版更新：整份貼上取代（保留你改好的 ADMIN_PASSWORD）後，部署新版本才生效。\n// ============================================================\n\nvar ADMIN_PASSWORD = \"請改成你的管理者密碼至少8碼\";\nvar DB_NAME = \"英文測驗班級版資料庫\";\n\nvar SH_STUDENTS = \"學生\";\nvar SH_DAILY = \"每日紀錄\";\n\nvar HEAD_STUDENTS = [\"暱稱\", \"PIN雜湊\", \"鹽\", \"建立時間\", \"最後活動\", \"累計答題\", \"累計答對\", \"累計星星\", \"連續天數\", \"最後完成任務日\", \"遊戲進度JSON\", \"錯題JSON\", \"口說次數\", \"口說總分\", \"停用\", \"個人單字庫JSON\", \"測驗彙總JSON\", \"複習排程JSON\"];\nvar HEAD_DAILY = [\"日期\", \"暱稱\", \"答題數\", \"答對數\", \"星星\", \"測驗次數\", \"學習秒數\", \"口說次數\", \"口說總分\", \"配對次數\", \"更新時間\", \"遊戲次數\", \"遊戲明細JSON\", \"最後上線\", \"範圍彙總JSON\", \"題型彙總JSON\"];\n\nfunction dispatch(req) {\n  var action = String(req.action || \"\");\n  var lock = null;\n  if (action !== \"ping\") { lock = LockService.getScriptLock(); lock.waitLock(20000); }\n  try {\n    var out;\n    if (action === \"ping\") out = { ok: true, app: \"english-class\", version: \"2026-12-16-report\", time: Date.now() };\n    else if (action === \"login\") out = handleLogin(req, false);\n    else if (action === \"register\") out = handleLogin(req, true);\n    else if (action === \"sync\") out = handleSync(req);\n    else if (action === \"leaderboard\") out = handleLeaderboard(req);\n    else if (action === \"adminData\") out = handleAdminData(req);\n    else if (action === \"adminEvents\") out = handleAdminEvents(req);\n    else if (action === \"adminResetPin\") out = handleAdminResetPin(req);\n    else if (action === \"adminDelete\") out = handleAdminDelete(req);\n    else if (action === \"adminSetDisabled\") out = handleAdminSetDisabled(req);\n    else out = { ok: false, code: \"bad_action\", message: \"不支援的動作\" };\n    return out;\n  } catch (err) {\n    return { ok: false, code: \"server_error\", message: String(err && err.message ? err.message : err) };\n  } finally {\n    if (lock) lock.releaseLock();\n  }\n}\n\n// GET：瀏覽器直接開網址看健康狀態；帶 callback+payload 時走 JSONP 備援通道\n// （有些 App 內嵌頁面會擋跨站 fetch，script 載入不受 CORS 限制）\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  if (!p.payload) {\n    return jsonOut({ ok: true, app: \"english-class\", version: \"2026-12-16-report\", message: \"英文測驗班級版後端運作中\" });\n  }\n  var req = {};\n  try { req = JSON.parse(p.payload); } catch (err) { req = {}; }\n  var out = dispatch(req);\n  var cb = String(p.callback || \"\");\n  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(cb)) {\n    return ContentService.createTextOutput(cb + \"(\" + JSON.stringify(out) + \");\")\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return jsonOut(out);\n}\n\nfunction doPost(e) {\n  var req = {};\n  try { req = JSON.parse((e && e.postData && e.postData.contents) || \"{}\"); } catch (err) { req = {}; }\n  return jsonOut(dispatch(req));\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n// ---------- 試算表 ----------\nfunction getDb() {\n  var props = PropertiesService.getScriptProperties();\n  var id = props.getProperty(\"DB_ID\");\n  var ss = null;\n  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }\n  if (!ss) {\n    ss = SpreadsheetApp.create(DB_NAME);\n    props.setProperty(\"DB_ID\", ss.getId());\n  }\n  ensureSheet(ss, SH_STUDENTS, HEAD_STUDENTS);\n  ensureSheet(ss, SH_DAILY, HEAD_DAILY);\n  var first = ss.getSheets()[0];\n  if (first && first.getName() === \"工作表1\" && ss.getSheets().length > 1) {\n    try { ss.deleteSheet(first); } catch (e) {}\n  }\n  return ss;\n}\nfunction ensureSheet(ss, name, head) {\n  var sh = ss.getSheetByName(name);\n  if (!sh) sh = ss.insertSheet(name);\n  if (sh.getLastRow() === 0) {\n    sh.appendRow(head);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, head.length).setFontWeight(\"bold\");\n  } else if (sh.getLastColumn() < head.length) {\n    // 舊版試算表自動補新欄位表頭（例：帳號管理的「停用」欄），原有資料不用搬\n    var from = sh.getLastColumn() + 1;\n    sh.getRange(1, from, 1, head.length - from + 1)\n      .setValues([head.slice(from - 1)]).setFontWeight(\"bold\");\n  }\n  return sh;\n}\nfunction sheetRows(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();\n}\nfunction fmtDateCell(v) {\n  if (v instanceof Date) {\n    return v.getFullYear() + \"-\" + pad2(v.getMonth() + 1) + \"-\" + pad2(v.getDate());\n  }\n  return normalizeDate(String(v || \"\"));\n}\nfunction pad2(n) { return (n < 10 ? \"0\" : \"\") + n; }\nfunction normalizeDate(s) {\n  var m = String(s || \"\").match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return String(s || \"\");\n  return m[1] + \"-\" + pad2(Number(m[2])) + \"-\" + pad2(Number(m[3]));\n}\nfunction num(v) { var n = Number(v); return isFinite(n) ? n : 0; }\n\n// ---------- 帳號 ----------\nfunction sha256(text) {\n  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);\n  return bytes.map(function (b) {\n    var v = (b < 0 ? b + 256 : b).toString(16);\n    return v.length === 1 ? \"0\" + v : v;\n  }).join(\"\");\n}\nfunction makeSalt() { return Utilities.getUuid().replace(/-/g, \"\"); }\nfunction serverSecret() {\n  var props = PropertiesService.getScriptProperties();\n  var s = props.getProperty(\"SECRET\");\n  if (!s) { s = makeSalt() + makeSalt(); props.setProperty(\"SECRET\", s); }\n  return s;\n}\nfunction tokenFor(nickname, pinHash) {\n  return sha256(serverSecret() + \"|\" + nickname.toLowerCase() + \"|\" + pinHash);\n}\nfunction isDisabledCell(v) {\n  return v === true || v === 1 || String(v || \"\").toUpperCase() === \"TRUE\"\n    || String(v || \"\") === \"停用\" || String(v || \"\") === \"1\";\n}\nfunction cleanNickname(v) {\n  return String(v || \"\").trim().replace(/\\s+/g, \" \").slice(0, 12);\n}\nfunction findStudent(ss, nickname) {\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  for (var i = 0; i < rows.length; i++) {\n    if (String(rows[i][0]).toLowerCase() === key) return { row: i + 2, data: rows[i] };\n  }\n  return null;\n}\nfunction profileFromRow(ss, data) {\n  var nickname = String(data[0]);\n  var game = {};\n  try { game = JSON.parse(String(data[10] || \"{}\")) || {}; } catch (e) { game = {}; }\n  var wrong = [];\n  try { wrong = JSON.parse(String(data[11] || \"[]\")) || []; } catch (e) { wrong = []; }\n  var wordBank = { words: [], deleted: {} };\n  try {\n    var wb = JSON.parse(String(data[15] || \"{}\")) || {};\n    if (Array.isArray(wb.words)) wordBank.words = wb.words;\n    if (wb.deleted && typeof wb.deleted === \"object\") wordBank.deleted = wb.deleted;\n  } catch (e) {}\n  var daily = {};\n  var dRows = sheetRows(ss.getSheetByName(SH_DAILY));\n  for (var i = 0; i < dRows.length; i++) {\n    if (String(dRows[i][1]).toLowerCase() !== nickname.toLowerCase()) continue;\n    daily[fmtDateCell(dRows[i][0])] = dailyFromRow(dRows[i]);\n  }\n  var sessions = [];\n  try {\n    var sj = JSON.parse(String(data[16] || \"[]\")) || [];\n    if (Array.isArray(sj)) sessions = sj.slice(-60);\n  } catch (e) {}\n  var review = {};\n  try {\n    var rj = JSON.parse(String(data[17] || \"{}\")) || {};\n    if (rj && typeof rj === \"object\") review = rj;\n  } catch (e) {}\n  return {\n    nickname: nickname,\n    total: num(data[5]), correct: num(data[6]), stars: num(data[7]),\n    streak: num(data[8]), lastDone: String(data[9] || \"\"),\n    game: game, wrongWords: wrong, review: review, daily: daily, sessions: sessions,\n    speak: { count: num(data[12]), totalScore: num(data[13]) },\n    myWords: wordBank.words, deletedWords: wordBank.deleted,\n    lastActive: num(data[4]) || 0\n  };\n}\nfunction handleLogin(req, create) {\n  var nickname = cleanNickname(req.nickname);\n  var pin = String(req.pin || \"\");\n  if (nickname.length < 1) return { ok: false, code: \"bad_nickname\", message: \"請輸入暱稱\" };\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"PIN 碼要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, nickname);\n  if (!found) {\n    if (!create) return { ok: false, code: \"not_found\", message: \"這是新暱稱\" };\n    var salt = makeSalt();\n    var pinHash = sha256(salt + \"|\" + pin);\n    var now = Date.now();\n    ss.getSheetByName(SH_STUDENTS).appendRow(\n      [nickname, pinHash, salt, now, now, 0, 0, 0, 0, \"\", \"{}\", \"[]\", 0, 0, \"\", \"\", \"\", \"\"]);\n    found = findStudent(ss, nickname);\n    return { ok: true, created: true, token: tokenFor(nickname, pinHash), profile: profileFromRow(ss, found.data) };\n  }\n  var data = found.data;\n  var hash = sha256(String(data[2]) + \"|\" + pin);\n  if (hash !== String(data[1])) return { ok: false, code: \"wrong_pin\", message: \"PIN 碼不對，請再想一想，或請老師幫你重設\" };\n  if (isDisabledCell(data[14])) return { ok: false, code: \"disabled\", message: \"這個帳號已被老師停用，請找老師確認\" };\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 5).setValue(Date.now());\n  return { ok: true, created: false, token: tokenFor(String(data[0]), String(data[1])), profile: profileFromRow(ss, data) };\n}\nfunction authStudent(ss, req) {\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return null;\n  if (String(req.token || \"\") !== tokenFor(String(found.data[0]), String(found.data[1]))) return null;\n  if (isDisabledCell(found.data[14])) return null; // 停用帳號不能再同步紀錄\n  return found;\n}\n\n// ---------- 個人單字庫合併（與前端同一套規則，安全不覆蓋） ----------\n// 以英文小寫為鍵取聯集；同字取修改時間較新者；刪除紀錄較新就維持刪除。\nfunction mergeWordBank(aWords, aDeleted, bWords, bDeleted) {\n  var deleted = {};\n  [aDeleted, bDeleted].forEach(function (d) {\n    if (!d || typeof d !== \"object\") return;\n    Object.keys(d).forEach(function (k) {\n      var ts = num(d[k]), key = String(k).toLowerCase();\n      if (ts > (deleted[key] || 0)) deleted[key] = ts;\n    });\n  });\n  var byKey = {};\n  function score(w) { return (w.zh ? 2 : 0) + (w.kk ? 1 : 0) + (w.exEn ? 1 : 0); }\n  function consider(w) {\n    if (!w || !String(w.en || \"\").trim()) return;\n    var clean = {\n      en: String(w.en).trim(), zh: String(w.zh || \"\"), kk: String(w.kk || \"\"),\n      pos: String(w.pos || \"\"), exEn: String(w.exEn || \"\"), exZh: String(w.exZh || \"\"),\n      ts: num(w.ts)\n    };\n    var k = clean.en.toLowerCase(), cur = byKey[k];\n    if (!cur || clean.ts > cur.ts || (clean.ts === cur.ts && score(clean) > score(cur)))\n      byKey[k] = clean;\n  }\n  (Array.isArray(aWords) ? aWords : []).forEach(consider);\n  (Array.isArray(bWords) ? bWords : []).forEach(consider);\n  var words = Object.keys(byKey).map(function (k) { return byKey[k]; })\n    .filter(function (w) {\n      var d = deleted[w.en.toLowerCase()] || 0;\n      return !(d > 0 && d >= w.ts);\n    });\n  words.forEach(function (w) {\n    var k = w.en.toLowerCase();\n    if (deleted[k] && w.ts > deleted[k]) delete deleted[k];\n  });\n  words.sort(function (x, y) {\n    var a = x.en.toLowerCase(), b = y.en.toLowerCase();\n    return a < b ? -1 : a > b ? 1 : 0;\n  });\n  var delOut = {};\n  Object.keys(deleted).sort(function (x, y) { return deleted[y] - deleted[x]; })\n    .slice(0, 500).forEach(function (k) { delOut[k] = deleted[k]; });\n  return { words: words.slice(0, 1000), deleted: delOut };\n}\n\nfunction parseJsonObj(v) {\n  try {\n    var o = JSON.parse(String(v || \"{}\")) || {};\n    return (o && typeof o === \"object\" && !Array.isArray(o)) ? o : {};\n  } catch (e) { return {}; }\n}\nfunction dailyFromRow(r) {\n  return {\n    total: num(r[2]), correct: num(r[3]), stars: num(r[4]),\n    sessions: num(r[5]), seconds: num(r[6]),\n    speaking: num(r[7]), speakScore: num(r[8]), flip: num(r[9]),\n    games: num(r[11]), gameDetail: parseJsonObj(r[12]),\n    lastOnline: num(r[13]), byScope: parseJsonObj(r[14]), byType: parseJsonObj(r[15])\n  };\n}\n// 範圍/題型彙總合併：每鍵題數與答對取較大值（多裝置彙總不倒退）\nfunction mergeAggMap(a, b) {\n  var out = {};\n  [a, b].forEach(function (m) {\n    if (!m || typeof m !== \"object\") return;\n    Object.keys(m).slice(0, 80).forEach(function (k) {\n      var v = m[k] || {};\n      if (!out[k]) out[k] = { total: 0, correct: 0 };\n      out[k].total = Math.max(out[k].total, num(v.total));\n      out[k].correct = Math.max(out[k].correct, num(v.correct));\n    });\n  });\n  return out;\n}\nfunction mergeGameDetail(a, b) {\n  var out = { flip: 0, fish: 0, rain: 0, bingo: 0 };\n  [a, b].forEach(function (m) {\n    if (!m || typeof m !== \"object\") return;\n    Object.keys(out).forEach(function (k) { out[k] = Math.max(out[k], num(m[k])); });\n  });\n  return out;\n}\n// 複習排程合併：每字取更新時間較新者（畢業標記也算），錯誤次數取較大\nfunction mergeReview(a, b) {\n  var out = {};\n  [a, b].forEach(function (m) {\n    if (!m || typeof m !== \"object\") return;\n    Object.keys(m).slice(0, 600).forEach(function (k) {\n      var v = m[k] || {};\n      var key = String(k).toLowerCase();\n      var cur = out[key];\n      if (!cur || num(v.ts) >= num(cur.ts)) {\n        out[key] = {\n          stage: num(v.stage), interval: num(v.interval),\n          difficulty: num(v.difficulty) || 5, streak: num(v.streak),\n          due: num(v.due), count: Math.max(num(v.count), cur ? num(cur.count) : 0),\n          done: !!v.done, ts: num(v.ts)\n        };\n      } else if (num(v.count) > num(cur.count)) {\n        cur.count = num(v.count);\n      }\n    });\n  });\n  return out;\n}\n// 每場測驗彙總合併：以紀錄ID聯集，保留最近 60 場\nfunction mergeSessions(a, b) {\n  var byId = {};\n  [a, b].forEach(function (list) {\n    (Array.isArray(list) ? list : []).forEach(function (x) {\n      if (!x || typeof x !== \"object\") return;\n      var id = String(x.id || (num(x.time) + \"|\" + String(x.scope || \"\")));\n      byId[id] = {\n        id: id, time: num(x.time), scope: String(x.scope || \"\").slice(0, 120),\n        types: (x.types && typeof x.types === \"object\") ? x.types : {},\n        total: num(x.total), correct: num(x.correct),\n        wrong: num(x.wrong) || Math.max(0, num(x.total) - num(x.correct)),\n        stars: num(x.stars), seconds: num(x.seconds),\n        wrongs: String(x.wrongs || \"\").slice(0, 500)\n      };\n    });\n  });\n  return Object.keys(byId).map(function (k) { return byId[k]; })\n    .sort(function (x, y) { return x.time - y.time; }).slice(-60);\n}\n\n// ---------- 同步：成績彙總 + 每日彙總 + 測驗彙總 + 複習排程 + 個人單字庫 ----------\nfunction handleSync(req) {\n  var ss = getDb();\n  var found = authStudent(ss, req);\n  if (!found) return { ok: false, code: \"auth\", message: \"登入已失效，請重新登入\" };\n  var nickname = String(found.data[0]);\n  var now = Date.now();\n  var p = req.profile || {};\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var row = found.row;\n  // 累計值取較大者，避免換裝置或離線補傳時成績倒退\n  var total = Math.max(num(found.data[5]), num(p.total));\n  var correct = Math.max(num(found.data[6]), num(p.correct));\n  var stars = Math.max(num(found.data[7]), num(p.stars));\n  var speakCount = Math.max(num(found.data[12]), num(p.speak && p.speak.count));\n  var speakScore = Math.max(num(found.data[13]), num(p.speak && p.speak.totalScore));\n  sh.getRange(row, 5, 1, 10).setValues([[\n    now, total, correct, stars, num(p.streak), String(p.lastDone || \"\"),\n    JSON.stringify(p.game || {}).slice(0, 45000),\n    JSON.stringify((p.wrongWords || []).slice(0, 300)).slice(0, 45000),\n    speakCount, speakScore\n  ]]);\n  // 個人單字庫：與試算表既有資料合併後存回（不覆蓋其他裝置較新的單字），\n  // 合併結果回傳前端採用。舊前端沒送 myWords 時保持原資料不動。\n  var existingBank = { words: [], deleted: {} };\n  try {\n    var eb = JSON.parse(String(found.data[15] || \"{}\")) || {};\n    if (Array.isArray(eb.words)) existingBank.words = eb.words;\n    if (eb.deleted && typeof eb.deleted === \"object\") existingBank.deleted = eb.deleted;\n  } catch (e) {}\n  var mergedBank = Array.isArray(p.myWords)\n    ? mergeWordBank(existingBank.words, existingBank.deleted, p.myWords, p.deletedWords)\n    : existingBank;\n  if (Array.isArray(p.myWords)) {\n    sh.getRange(row, 16).setValue(JSON.stringify(mergedBank).slice(0, 45000));\n  }\n  // 每場測驗彙總（範圍/題型/答對/答錯/錯字清單，每場一筆彙總，不是逐題）\n  if (Array.isArray(p.sessions)) {\n    var existingSessions = [];\n    try {\n      var es = JSON.parse(String(found.data[16] || \"[]\")) || [];\n      if (Array.isArray(es)) existingSessions = es;\n    } catch (e) {}\n    sh.getRange(row, 17).setValue(\n      JSON.stringify(mergeSessions(existingSessions, p.sessions)).slice(0, 45000));\n  }\n  // 錯字複習排程（難度/間隔/到期日/連對/錯誤次數）跟帳號同步\n  if (p.review && typeof p.review === \"object\") {\n    sh.getRange(row, 18).setValue(\n      JSON.stringify(mergeReview(parseJsonObj(found.data[17]), p.review)).slice(0, 45000));\n  }\n  // 每日彙總 upsert（一天一人一列，同日取較大值合併多裝置）\n  if (req.daily && req.daily.date) {\n    var date = normalizeDate(req.daily.date);\n    var dSh = ss.getSheetByName(SH_DAILY);\n    var dRows = sheetRows(dSh);\n    var dRow = -1, old = null;\n    for (var i = 0; i < dRows.length; i++) {\n      if (fmtDateCell(dRows[i][0]) === date && String(dRows[i][1]).toLowerCase() === nickname.toLowerCase()) {\n        dRow = i + 2; old = dRows[i]; break;\n      }\n    }\n    var d = req.daily;\n    var vals = [date, nickname,\n      Math.max(old ? num(old[2]) : 0, num(d.total)),\n      Math.max(old ? num(old[3]) : 0, num(d.correct)),\n      Math.max(old ? num(old[4]) : 0, num(d.stars)),\n      Math.max(old ? num(old[5]) : 0, num(d.sessions)),\n      Math.max(old ? num(old[6]) : 0, num(d.seconds)),\n      Math.max(old ? num(old[7]) : 0, num(d.speaking)),\n      Math.max(old ? num(old[8]) : 0, num(d.speakScore)),\n      Math.max(old ? num(old[9]) : 0, num(d.flip)),\n      now,\n      Math.max(old ? num(old[11]) : 0, num(d.games)),\n      JSON.stringify(mergeGameDetail(old ? parseJsonObj(old[12]) : {}, d.gameDetail)),\n      Math.max(old ? num(old[13]) : 0, num(d.lastOnline), now),\n      JSON.stringify(mergeAggMap(old ? parseJsonObj(old[14]) : {}, d.byScope)).slice(0, 45000),\n      JSON.stringify(mergeAggMap(old ? parseJsonObj(old[15]) : {}, d.byType)).slice(0, 45000)];\n    if (dRow > 0) dSh.getRange(dRow, 1, 1, vals.length).setValues([vals]);\n    else dSh.appendRow(vals);\n  }\n  // 簡易報表版不保存逐筆紀錄；舊版前端若還送 events，只回確認讓它清掉佇列，不寫入試算表\n  var events = Array.isArray(req.events) ? req.events.slice(0, 200) : [];\n  var acked = events.map(function (ev) { return String((ev && ev.id) || \"\"); })\n    .filter(function (id) { return !!id; });\n  return { ok: true, acked: acked, time: now, myWords: mergedBank.words, deletedWords: mergedBank.deleted };\n}\n\n// ---------- 排名（只回暱稱） ----------\nfunction handleLeaderboard(req) {\n  var ss = getDb();\n  var period = String(req.period || \"week\");\n  var today = normalizeDate(req.today || \"\");\n  var from = String(req.from || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS));\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY));\n  var agg = {};\n  students.forEach(function (r) {\n    if (isDisabledCell(r[14])) return; // 停用帳號不進排名\n    agg[String(r[0]).toLowerCase()] = {\n      nickname: String(r[0]), stars: 0, total: 0, correct: 0, prevStars: 0,\n      streak: num(r[8]), allStars: num(r[7]), allTotal: num(r[5]), allCorrect: num(r[6])\n    };\n  });\n  var prevFrom = \"\";\n  if (from) {\n    var fp = from.split(\"-\");\n    var fd = new Date(Number(fp[0]), Number(fp[1]) - 1, Number(fp[2]) - 7);\n    prevFrom = fd.getFullYear() + \"-\" + pad2(fd.getMonth() + 1) + \"-\" + pad2(fd.getDate());\n  }\n  daily.forEach(function (r) {\n    var date = fmtDateCell(r[0]);\n    if (prevFrom && date >= prevFrom && date < from) {\n      var pa = agg[String(r[1]).toLowerCase()];\n      if (pa) pa.prevStars += num(r[4]);\n    }\n    var inRange = period === \"all\" ? true\n      : period === \"today\" ? date === today\n      : date >= from && date <= today;\n    if (!inRange) return;\n    var a = agg[String(r[1]).toLowerCase()];\n    if (!a) return;\n    a.stars += num(r[4]); a.total += num(r[2]); a.correct += num(r[3]);\n  });\n  var list = Object.keys(agg).map(function (k) {\n    var a = agg[k];\n    if (period === \"all\") { a.stars = a.allStars; a.total = a.allTotal; a.correct = a.allCorrect; }\n    delete a.allStars; delete a.allTotal; delete a.allCorrect;\n    return a;\n  });\n  list.sort(function (x, y) {\n    return y.stars - x.stars || y.correct - x.correct || y.total - x.total;\n  });\n  return { ok: true, period: period, list: list.slice(0, 100) };\n}\n\n// ---------- 管理者 ----------\nfunction checkAdmin(req) {\n  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.indexOf(\"請改成\") === 0) {\n    return { ok: false, code: \"admin_not_set\", message: \"請先在 Apps Script 程式最上方把 ADMIN_PASSWORD 改成你的管理者密碼，重新部署後再登入\" };\n  }\n  if (String(req.adminPassword || \"\") !== ADMIN_PASSWORD) {\n    return { ok: false, code: \"admin_wrong\", message: \"管理者密碼不對\" };\n  }\n  return null;\n}\nfunction handleAdminData(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS)).map(function (r) {\n    var wrong = [];\n    try { wrong = JSON.parse(String(r[11] || \"[]\")) || []; } catch (e) {}\n    var sessions = [];\n    try {\n      var sj = JSON.parse(String(r[16] || \"[]\")) || [];\n      if (Array.isArray(sj)) sessions = sj.slice(-20);\n    } catch (e) {}\n    return {\n      nickname: String(r[0]), createdAt: num(r[3]), lastActive: num(r[4]),\n      disabled: isDisabledCell(r[14]),\n      total: num(r[5]), correct: num(r[6]), stars: num(r[7]),\n      streak: num(r[8]), lastDone: String(r[9] || \"\"), wrongWords: wrong,\n      review: parseJsonObj(r[17]), sessions: sessions,\n      speak: { count: num(r[12]), totalScore: num(r[13]) }\n    };\n  });\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY)).map(function (r) {\n    var d = dailyFromRow(r);\n    d.date = fmtDateCell(r[0]);\n    d.nickname = String(r[1]);\n    return d;\n  }).slice(-5000);\n  return { ok: true, accounts: true, report: true, version: \"2026-12-16-report\", students: students, daily: daily };\n}\nfunction handleAdminEvents(req) {\n  // 簡易報表版已取消逐筆使用紀錄；保留空回應相容舊版前端\n  var err = checkAdmin(req);\n  if (err) return err;\n  return { ok: true, events: [] };\n}\nfunction handleAdminResetPin(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var pin = String(req.newPin || \"\");\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"新 PIN 要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var salt = makeSalt();\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  sh.getRange(found.row, 2).setValue(sha256(salt + \"|\" + pin));\n  sh.getRange(found.row, 3).setValue(salt);\n  return { ok: true };\n}\nfunction handleAdminSetDisabled(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var disabled = req.disabled === true || String(req.disabled) === \"true\";\n  // 「停用」欄（第 15 欄）：停用後不能登入、不能同步、不進排名，紀錄完整保留\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 15).setValue(disabled ? \"TRUE\" : \"\");\n  return { ok: true, disabled: disabled };\n}\nfunction deleteRowsByNickname(ss, sheetName, colIdx, nickname) {\n  var sh = ss.getSheetByName(sheetName);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  var count = 0;\n  for (var i = rows.length - 1; i >= 0; i--) {\n    if (String(rows[i][colIdx]).toLowerCase() === key) {\n      sh.deleteRow(i + 2);\n      count++;\n    }\n  }\n  return count;\n}\nfunction handleAdminDelete(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var withRecords = req.deleteRecords === true || String(req.deleteRecords) === \"true\";\n  var deleted = { daily: 0 };\n  if (withRecords) {\n    // 連同全部紀錄一起刪：每日彙總（暱稱在第 2 欄）；測驗彙總與複習排程在學生列，一併消失\n    deleted.daily = deleteRowsByNickname(ss, SH_DAILY, 1, nickname);\n  }\n  ss.getSheetByName(SH_STUDENTS).deleteRow(found.row);\n  // deleteRecords=false 時每日彙總保留在試算表，老師之後還查得到\n  return { ok: true, deleteRecords: withRecords, deleted: deleted };\n}\n";
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cInit);
 else cInit();
 })();
