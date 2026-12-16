@@ -1060,10 +1060,10 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
     <div class="card">
       <h2>發音設定</h2>
       <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美式／英式」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
-      <div class="switchrow"><span>慢速發音<small>預設開啟，單字、例句、遊戲與口說範例都放慢；想聽正常速度可關閉</small></span><button class="toggle" id="setSlow" role="switch" aria-checked="true" type="button" aria-label="慢速發音"></button></div>
+      <div class="switchrow"><span>慢速發音<small>預設開啟：單字先自然速度唸一次，再清楚放慢唸一次；例句也會放慢。想只聽正常速度可關閉</small></span><button class="toggle" id="setSlow" role="switch" aria-checked="true" type="button" aria-label="慢速發音"></button></div>
       <div class="btnrow" style="margin-top:10px"><button class="btn small" id="testSpeak" type="button">試聽發音</button></div>
       <p class="note" id="ttsStatus" style="margin:10px 0 0"></p>
-      <p class="note" style="margin:6px 0 0">發音只用裝置內建語音，預設慢速；每處發音都有「美式」「英式」兩顆按鈕，點了就用該口音唸並記住選擇，不會把單字或例句送到外部服務。若裝置沒有英式（或美式）語音，會先用裝置現有的英文語音唸並提示；若完全沒有英文語音，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
+      <p class="note" style="margin:6px 0 0">發音只用裝置內建語音，並自動挑選品質較好的美式／英式母語語音；每處發音都有「美式」「英式」兩顆按鈕，點了就用該口音唸並記住選擇，不會把單字或例句送到外部服務。若裝置沒有英式（或美式）語音，會先用裝置現有的英文語音唸並提示；若完全沒有英文語音，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
     </div>
 
     <div class="card">
@@ -8471,11 +8471,46 @@ function hasAccentVoice(voices,accent){
   const want = accent==="gb" ? "en-gb" : "en-us";
   return voices.some(function(v){ return voiceLang(v).indexOf(want)===0; });
 }
+/* 語音選擇：不能只抓清單裡第一個英文語音。手機／電腦常同時列出低品質、
+   玩具音效或非母語口音語音，抓錯就會「發音怪怪的」。改成評分挑選：
+   先看口音是否正確（美式 en-US／英式 en-GB），再優先高品質母語語音
+   （Google US/UK English、Microsoft Natural/Online、Apple Samantha/Daniel 等），
+   並避開玩具／機器人語音。沒有指定口音時，才退到其他英文語音中品質最好的。 */
+function voiceScore(v,accent){
+  const lang = voiceLang(v);
+  if(lang.indexOf("en")!==0) return -Infinity;
+  const name = String(v.name||"").toLowerCase();
+  const want = accent==="gb" ? "en-gb" : "en-us";
+  let score = 0;
+  if(lang.indexOf(want)===0) score += 1000;
+  else if(lang==="en") score += 420;
+  else if(lang.indexOf("en-ca")===0 || lang.indexOf("en-au")===0 || lang.indexOf("en-nz")===0 || lang.indexOf("en-ie")===0) score += 360;
+  else score += 180; /* en-in、en-ph 等非目標口音只作最後退路 */
+  const preferred = accent==="gb"
+    ? ["google uk english female","google uk english male","microsoft sonia","microsoft ryan","microsoft libby","serena","daniel","kate","oliver","arthur","martha","google uk english"]
+    : ["google us english","microsoft aria","microsoft jenny","microsoft guy","microsoft ana","samantha","ava","allison","alex","joelle","nicky","aaron"];
+  for(let i=0;i<preferred.length;i++){
+    if(name.indexOf(preferred[i])>=0){ score += 520 - i*18; break; }
+  }
+  if(/natural|neural|online|premium|enhanced|siri/.test(name)) score += 240;
+  if(name.indexOf("google")>=0) score += 150;
+  if(name.indexOf("microsoft")>=0) score += 90;
+  if(v.default) score += 25;
+  /* Apple 玩具語音與老舊合成器：英文但音色誇張／機器感重，小朋友最容易聽錯 */
+  if(/^(fred|albert|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|kathy|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/.test(name)) score -= 900;
+  if(/espeak|festival|pico|compact|robot/.test(name)) score -= 650;
+  /* 舊版 Windows 語音可懂但較機械，有更好的就不要選它 */
+  if(/microsoft (david|zira|hazel|george|susan)\b/.test(name) && !/natural|online/.test(name)) score -= 180;
+  return score;
+}
 function pickEnVoice(voices,accent){
-  const want = (accent||settings.accent)==="gb" ? "en-gb" : "en-us";
-  return voices.find(function(v){ return voiceLang(v).indexOf(want)===0; })
-      || voices.find(function(v){ return voiceLang(v).indexOf("en")===0; })
-      || null;
+  const acc = (accent||settings.accent)==="gb" ? "gb" : "us";
+  let best = null, bestScore = -Infinity;
+  (voices||[]).forEach(function(v){
+    const score = voiceScore(v,acc);
+    if(score > bestScore){ best = v; bestScore = score; }
+  });
+  return bestScore===-Infinity ? null : best;
 }
 function updateTtsStatus(){
   const el = $("ttsStatus"); if(!el) return;
@@ -8484,7 +8519,8 @@ function updateTtsStatus(){
     return;
   }
   const voices = ttsVoices();
-  if(pickEnVoice(voices)) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+(settings.slow?"・慢速":"・正常速度")+"）。";
+  const voice = pickEnVoice(voices);
+  if(voice) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+(settings.slow?"・清楚慢速":"・正常速度")+"），使用語音："+(voice.name||"英文語音")+"（"+(voice.lang||"en")+"）。"+(settings.slow?"單字會先用自然速度唸一次，再放慢清楚唸一次。":"");
   else if(voices.length || nativeTtsBroken) el.textContent = "目前發音方式：裝置內建語音（這台裝置沒有可用的英文語音，發音無法使用；請改用手機、平板或電腦的 Chrome／Safari，或先看 KK 音標練習）。";
   else el.textContent = "目前發音方式：裝置內建語音（偵測中）。";
 }
@@ -8496,6 +8532,9 @@ if("speechSynthesis" in window){
   try{
     if(window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged",refreshVoices);
     else window.speechSynthesis.onvoiceschanged = refreshVoices;
+    /* 手機瀏覽器的語音清單常晚一點才載入；先預載，第一次點發音就選得到正確語音 */
+    ttsVoices();
+    document.addEventListener("pointerdown",function(){ refreshVoices(); },{passive:true,once:true});
   }catch(e){}
 }
 function stopSpeak(){
@@ -8508,11 +8547,26 @@ function ttsUnavailable(){
   showTtsToast("這台裝置沒有可用的英文語音，發音無法使用。請改用手機、平板或電腦的 Chrome／Safari 開啟連結，或先看 KK 音標練習。","err",9000);
   return false;
 }
-/* 預設慢速（settings.slow 預設 true，設定可關）。
-   slowOverride=true 時再慢一點；accentOverride 是點「美式／英式」按鈕時傳入的口音，
+/* 預設慢速（settings.slow 預設 true，設定可關），但不能慢過頭：
+   舊版 rate=0.62 會把母音拖長、音色變形，小朋友反而聽錯。
+   現在單字／短片語先用自然速度 0.95 唸一次，再用清楚慢速 0.80 唸一次；
+   例句慢速用 0.84。pitch 固定 1（自然音調），不拉高也不壓低。
+   slowOverride=true 時再慢一點（0.75）；accentOverride 是點「美式／英式」按鈕時傳入的口音，
    沒傳時用記住的口音（自動播放、遊戲聽音都走這條）。 */
+function spokenText(text){
+  let t = String(text||"").trim().replace(/’/g,"'");
+  const whole = {"mr.":"Mister","mrs.":"Missus","ms.":"Miz","dr.":"Doctor","a.m.":"A M","p.m.":"P M","u.s.a.":"U S A","r.o.c.":"R O C","pe":"P E","mrt":"M R T","tv":"T V"};
+  const key = t.toLowerCase();
+  if(whole[key]) return whole[key];
+  return t.replace(/\([^)]*\)/g," ")
+          .replace(/\bMrs\./g,"Missus").replace(/\bMr\./g,"Mister")
+          .replace(/\bMs\./g,"Miz").replace(/\bDr\./g,"Doctor")
+          .replace(/\ba\.m\./gi,"A M").replace(/\bp\.m\./gi,"P M")
+          .replace(/[_/\\|]+/g," ").replace(/&/g," and ")
+          .replace(/\s+/g," ").trim();
+}
 function speak(text,slowOverride,accentOverride){
-  text = String(text||"").trim();
+  text = spokenText(text);
   if(!text) return false;
   const extraSlow = slowOverride===true;
   const slow = extraSlow || settings.slow;
@@ -8533,7 +8587,12 @@ function speak(text,slowOverride,accentOverride){
     try{ synth.cancel(); }catch(e){}
     return ttsUnavailable();
   }
-  let started = false, settled = false;
+  const words = text.split(/\s+/).filter(Boolean);
+  const isShort = words.length<=4 && text.length<=36 && !/[,;:!?]/.test(text) && !(words.length>1 && /\.$/.test(text));
+  const rates = extraSlow ? (isShort ? [0.90,0.75] : [0.78])
+              : slow      ? (isShort ? [0.95,0.80] : [0.84])
+              : [0.95];
+  let started = false, settled = false, ended = 0;
   function fail(){
     if(settled || seq!==ttsSeq) return;
     settled = true;
@@ -8544,35 +8603,43 @@ function speak(text,slowOverride,accentOverride){
     if(seq!==ttsSeq) return;
     const t0 = Date.now();
     try{
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = accent==="gb" ? "en-GB" : "en-US";
-      u.rate = extraSlow ? 0.58 : (slow ? 0.62 : 0.92);
-      if(voice) u.voice = voice;
-      u.onstart = function(){ started = true; };
-      u.onend = function(){
-        if(seq!==ttsSeq || settled) return;
-        /* 沒開始就立刻結束，通常是沒有語音引擎的無聲失敗 */
-        if(!started && Date.now()-t0 < 350 && text.length > 1) fail();
-        else settled = true;
-      };
-      u.onerror = function(e){
-        const err = e && e.error;
-        if(err==="interrupted" || err==="canceled" || err==="cancelled") return;
-        fail();
-      };
-      synth.speak(u);
+      rates.forEach(function(rate){
+        const u = new SpeechSynthesisUtterance(text);
+        /* 用所選語音自己的語言標籤；退回其他口音時若硬標 en-GB/en-US，
+           有些瀏覽器會忽略所選語音或套錯發音規則，聽起來就怪。 */
+        u.lang = voice ? String(voice.lang||"en").replace(/_/g,"-") : (accent==="gb" ? "en-GB" : "en-US");
+        u.rate = rate;
+        u.pitch = 1;
+        u.volume = 1;
+        if(voice) u.voice = voice;
+        u.onstart = function(){ started = true; };
+        u.onend = function(){
+          if(seq!==ttsSeq || settled) return;
+          ended++;
+          if(ended < rates.length) return;
+          /* 沒開始就立刻全部結束，通常是沒有語音引擎的無聲失敗 */
+          if(!started && Date.now()-t0 < 350 && text.length > 1) fail();
+          else settled = true;
+        };
+        u.onerror = function(e){
+          const err = e && e.error;
+          if(err==="interrupted" || err==="canceled" || err==="cancelled") return;
+          fail();
+        };
+        synth.speak(u);
+      });
     }catch(e){ fail(); return; }
-    /* 看門狗：一段時間還沒開始唸，視為裝置語音無聲失敗並提示 */
+    /* 看門狗：佇列空了卻從沒開始，才視為無聲失敗。手機／雲端語音載入較慢，
+       或引擎不回報 onstart 時，不能把正在唸的語音誤判失敗而中途取消。 */
     setTimeout(function(){
       if(seq!==ttsSeq || settled || started) return;
       if(!synth.speaking && !synth.pending){ fail(); return; }
-      const extra = Math.min(5000, 600 + text.length * 85);
       setTimeout(function(){
         if(seq!==ttsSeq || settled || started) return;
-        if(synth.speaking || synth.pending) fail();
+        if(!synth.speaking && !synth.pending && ended===0) fail();
         else settled = true;
-      },extra);
-    },900);
+      },4000);
+    },1200);
   }
   const wasSpeaking = !!(synth.speaking || synth.pending);
   try{ synth.cancel(); }catch(e){}
