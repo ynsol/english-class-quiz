@@ -1492,12 +1492,12 @@ button:disabled{box-shadow:none}
 
     <div class="card">
       <h2>發音設定</h2>
-      <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美式／英式」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
+      <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美／英」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
       <div class="switchrow speedrow"><span>發音快慢<small>預設慢速，清楚不變形；想聽自然一點選正常。單字與例句旁也能直接選，會記在這台裝置</small></span><span class="speedgroup" role="group" aria-label="發音快慢設定"><button class="speedbtn on" type="button" data-speed-setting="slow" aria-pressed="true">慢速</button><button class="speedbtn" type="button" data-speed-setting="normal" aria-pressed="false">正常</button></span></div>
       <div class="switchrow"><span>高品質語音<small>預設開啟：自動選最高品質的美式／英式語音，不需手動設定。關閉改用裝置預設語音（一般品質），舊裝置反應較快。選擇會記在這台裝置</small></span><button class="toggle" id="setVoiceQuality" role="switch" aria-checked="true" type="button" aria-label="高品質語音"></button></div>
       <div class="btnrow" style="margin-top:10px"><button class="btn small" id="testSpeak" type="button">試聽發音</button></div>
       <p class="note" id="ttsStatus" style="margin:10px 0 0"></p>
-      <p class="note" style="margin:6px 0 0">發音只用裝置內建語音，並自動挑選品質較好的美式／英式母語語音；每處發音都有「美式」「英式」兩顆按鈕，點了就用該口音唸並記住選擇，不會把單字或例句送到外部服務。若裝置沒有英式（或美式）語音，會先用裝置現有的英文語音唸並提示；若完全沒有英文語音，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
+      <p class="note" style="margin:6px 0 0">發音只用裝置內建語音，並自動挑選品質較好的美式／英式母語語音；每處發音都有「美」「英」兩顆按鈕，點了就用該口音唸並記住選擇，不會把單字或例句送到外部服務。若裝置沒有英式（或美式）語音，會先用裝置現有的英文語音唸並提示；若完全沒有英文語音，請改用手機、平板或電腦的 Chrome／Safari 開啟，或先看 KK 音標練習。</p>
     </div>
 
     <div class="card">
@@ -9230,14 +9230,14 @@ function speedBtnsHtml(attr){
 }
 function speakBtn(en,label){
   const act = label || "發音";
-  const mk = function(accent,name){
+  const mk = function(accent,short,full){
     const on = settings.accent===accent;
-    const text = act==="發音" ? name : name+act;
+    const text = (act==="發音"||act==="唸例句") ? short : short+act;
     return '<button class="speakbtn'+(on?" on":"")+'" type="button" data-speak="'+esc(en)+'" data-accent="'+accent+'"'
-      + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+name+act+'：'+esc(en)+'">'+SPEAK_SVG+text+'</button>';
+      + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+full+act+'：'+esc(en)+'">'+SPEAK_SVG+text+'</button>';
   };
   return '<span class="speakgroup" role="group" aria-label="選擇口音聽發音">'
-    + '<span class="accentgroup">'+mk("us","美式")+mk("gb","英式")+'</span>'
+    + '<span class="accentgroup">'+mk("us","美","美式")+mk("gb","英","英式")+'</span>'
     + speedBtnsHtml("data-speed")+'</span>';
 }
 function refreshSpeedUI(){
@@ -10484,8 +10484,8 @@ function openKkPopup(word){
         }).join("")
       + '</div><div class="zh">'+esc(kkEx.zh)+'</div>'
       + '<div class="btnrow" style="margin-top:9px">'
-      + '<button class="btn small" type="button" data-kkex="us">美式唸例句</button>'
-      + '<button class="btn small" type="button" data-kkex="gb">英式唸例句</button></div></div>';
+      + '<button class="btn small" type="button" data-kkex="us" aria-label="美式唸例句">美</button>'
+      + '<button class="btn small" type="button" data-kkex="gb" aria-label="英式唸例句">英</button></div></div>';
   kkPopEl.innerHTML='<div class="kkpop">'
     + '<div class="kkpop-head"><div style="min-width:0">'
     + '<div class="kkpop-word">'+lettersHtml+'</div>'
@@ -10512,8 +10512,8 @@ function openKkPopup(word){
     + '最後合起來唸整字。點卡片下方的字母小段，可以聽單個音的唸法、注音輔助和嘴型提示。</div>'
     + '<div class="kkpop-sec">合起來唸整字</div>'
     + '<div class="btnrow">'
-    + '<button class="btn primary" type="button" data-kkplay="us">美式發音</button>'
-    + '<button class="btn" type="button" data-kkplay="gb">英式發音</button>'
+    + '<button class="btn primary" type="button" data-kkplay="us" aria-label="美式發音">美</button>'
+    + '<button class="btn" type="button" data-kkplay="gb" aria-label="英式發音">英</button>'
     + '<span class="note">播放時每段音節會逐段亮起，跟著唸。</span></div>'
     + exHtml
     + '<div class="btnrow" style="margin-top:16px;justify-content:center">'
@@ -10570,7 +10570,7 @@ function playKkSyllablesSeq(){
     if(token!==kkSylSeqToken||!kkPopEl||kkPopEl.style.display==="none") return;
     const detail=kkPopEl.querySelector("#kkDetail");
     if(i>=kkPopSyllables.length){
-      if(detail) detail.innerHTML='每一段都唸完了，現在<b>合起來唸整字</b>：點下面「美式發音」或「英式發音」跟著唸。';
+      if(detail) detail.innerHTML='每一段都唸完了，現在<b>合起來唸整字</b>：點下面「美」或「英」跟著唸。';
       return;
     }
     const idx=i++,sy=kkPopSyllables[idx];
