@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<!-- 班級版常更新：請瀏覽器每次都向伺服器確認最新版，避免學生端看到舊版快取（例如已移除的超慢速按鈕還留著） -->
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <link rel="icon" href="data:," />
 <title>英文測驗程式班級版</title>
 <script>
@@ -8976,6 +8980,8 @@ function speakBtn(en,label){
     + mk("us","美式")+mk("gb","英式")+speedBtnsHtml("data-speed")+'</span>';
 }
 function refreshSpeedUI(){
+  /* 超慢速已移除：若畫面上還留著舊版的超慢速按鈕，直接拿掉，只留慢速／正常 */
+  document.querySelectorAll('[data-speed="xslow"],[data-speed-setting="xslow"]').forEach(function(b){ b.remove(); });
   document.querySelectorAll("[data-speed],[data-speed-setting]").forEach(function(b){
     const v = b.getAttribute("data-speed") || b.getAttribute("data-speed-setting");
     const on = v===settings.speed;
