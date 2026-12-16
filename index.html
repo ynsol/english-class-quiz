@@ -526,21 +526,24 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none !impo
 .qzh{font-size:32px;font-size:clamp(26px,6vw,36px);font-weight:800;line-height:1.3;margin:6px 0 2px}
 .qkk{font-size:19px;color:var(--muted)}
 .qpos{font-size:14px;color:var(--muted)}
-.speakgroup{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.speakgroup{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;vertical-align:middle}
+.accentgroup{display:inline-flex;gap:2px;padding:3px;border:1.5px solid var(--teal);border-radius:999px;background:var(--surface);vertical-align:middle}
+.accentgroup .speakbtn{border:0;background:transparent;min-height:38px;padding:6px 13px}
+.accentgroup .speakbtn.on{background:var(--teal)}
 .speakbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 14px;border-radius:999px;
   border:1.5px solid var(--teal);background:var(--surface);color:var(--teal-dark);font-weight:700;font-size:14.5px;vertical-align:middle;cursor:pointer}
 .speakbtn svg{width:18px;height:18px;flex:none}
 .speakbtn.on{background:var(--teal);color:#fff}
 @media (prefers-color-scheme:dark){.speakbtn.on{color:#052e29}}
 .speakbtn.slowbtn{background:var(--surface)}
-/* 發音速度選擇（慢速／正常）：跟美式／英式按鈕放一起，例句與單字旁都能直接選。
-   手機好按：每顆至少 44px 高；選中的用琥珀色，和口音的綠色區分。 */
-.speedgroup{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;vertical-align:middle}
-.speedlabel{font-size:13px;color:var(--muted);font-weight:800}
-.speedbtn{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
-  background:var(--surface);color:var(--muted);font-weight:800;font-size:14.5px;cursor:pointer}
-.speedbtn.on{background:var(--amber);border-color:var(--amber);color:#3d2a05}
-.paircard .speedbtn{min-height:40px;padding:6px 11px;font-size:13.5px}
+/* 慢速／正常：一顆膠囊切換組，不加標籤字，跟口音組並排，版面乾淨。
+   整組高 44px 手機好按；選中的用琥珀色，和口音的綠色區分。 */
+.speedgroup{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface2);align-items:center;vertical-align:middle}
+.speedbtn{min-height:38px;padding:6px 13px;border:0;border-radius:999px;background:transparent;
+  color:var(--muted);font-weight:800;font-size:14.5px;cursor:pointer}
+.speedbtn.on{background:var(--amber);color:#3d2a05;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.paircard .speedbtn{min-height:36px;padding:5px 10px;font-size:13.5px}
 .switchrow.speedrow{flex-wrap:wrap}
 .switchrow.speedrow .speedgroup{flex:none}
 .options{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
@@ -1236,7 +1239,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
     <div class="card">
       <h2>發音設定</h2>
       <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美式／英式」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
-      <div class="switchrow speedrow"><span>發音速度<small>預設慢速，清楚不變形；想聽自然語速選正常。單字與例句旁也能直接選速度，選擇會記在這台裝置</small></span><span class="speedgroup" role="group" aria-label="發音速度設定"><button class="speedbtn on" type="button" data-speed-setting="slow" aria-pressed="true">慢速</button><button class="speedbtn" type="button" data-speed-setting="normal" aria-pressed="false">正常</button></span></div>
+      <div class="switchrow speedrow"><span>發音快慢<small>預設慢速，清楚不變形；想聽自然一點選正常。單字與例句旁也能直接選，會記在這台裝置</small></span><span class="speedgroup" role="group" aria-label="發音快慢設定"><button class="speedbtn on" type="button" data-speed-setting="slow" aria-pressed="true">慢速</button><button class="speedbtn" type="button" data-speed-setting="normal" aria-pressed="false">正常</button></span></div>
       <div class="switchrow"><span>高品質語音<small>預設開啟：自動選最高品質的美式／英式語音，不需手動設定。關閉改用裝置預設語音（一般品質），舊裝置反應較快。選擇會記在這台裝置</small></span><button class="toggle" id="setVoiceQuality" role="switch" aria-checked="true" type="button" aria-label="高品質語音"></button></div>
       <div class="btnrow" style="margin-top:10px"><button class="btn small" id="testSpeak" type="button">試聽發音</button></div>
       <p class="note" id="ttsStatus" style="margin:10px 0 0"></p>
@@ -8749,7 +8752,7 @@ function ttsUnavailable(){
 const SPEED_OPTIONS=[{id:"slow",name:"慢速"},{id:"normal",name:"正常"}];
 function speedName(id){
   const v=id||settings.speed;
-  return v==="normal"?"正常速度":"清楚慢速";
+  return v==="normal"?"正常":"慢速";
 }
 function sentenceRate(){ return settings.speed==="normal"?0.95:0.78; }
 function spokenText(text){
@@ -8961,11 +8964,11 @@ const SPEAK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
    並立刻用新速度把這處的單字／例句重唸一次（跑字跟著新速度走）。
    label 是動作詞，如「發音」「唸例句」「再聽一次」。 */
 function speedBtnsHtml(attr){
-  return '<span class="speedgroup" role="group" aria-label="發音速度"><span class="speedlabel" aria-hidden="true">速度</span>'
+  return '<span class="speedgroup" role="group" aria-label="慢速或正常">'
     + SPEED_OPTIONS.map(function(o){
         const on = settings.speed===o.id;
         return '<button class="speedbtn'+(on?" on":"")+'" type="button" '+attr+'="'+o.id+'"'
-          + ' aria-pressed="'+(on?"true":"false")+'" aria-label="發音速度：'+o.name+'">'+o.name+'</button>';
+          + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+o.name+'發音">'+o.name+'</button>';
       }).join("")
     + '</span>';
 }
@@ -8973,11 +8976,13 @@ function speakBtn(en,label){
   const act = label || "發音";
   const mk = function(accent,name){
     const on = settings.accent===accent;
+    const text = act==="發音" ? name : name+act;
     return '<button class="speakbtn'+(on?" on":"")+'" type="button" data-speak="'+esc(en)+'" data-accent="'+accent+'"'
-      + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+name+act+'：'+esc(en)+'">'+SPEAK_SVG+name+act+'</button>';
+      + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+name+act+'：'+esc(en)+'">'+SPEAK_SVG+text+'</button>';
   };
-  return '<span class="speakgroup" role="group" aria-label="選擇口音與速度聽發音">'
-    + mk("us","美式")+mk("gb","英式")+speedBtnsHtml("data-speed")+'</span>';
+  return '<span class="speakgroup" role="group" aria-label="選擇口音聽發音">'
+    + '<span class="accentgroup">'+mk("us","美式")+mk("gb","英式")+'</span>'
+    + speedBtnsHtml("data-speed")+'</span>';
 }
 function refreshSpeedUI(){
   /* 超慢速已移除：若畫面上還留著舊版的超慢速按鈕，直接拿掉，只留慢速／正常 */
