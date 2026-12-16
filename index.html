@@ -529,6 +529,16 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none !impo
 .speakbtn.on{background:var(--teal);color:#fff}
 @media (prefers-color-scheme:dark){.speakbtn.on{color:#052e29}}
 .speakbtn.slowbtn{background:var(--surface)}
+/* 發音速度選擇（超慢速／慢速／正常）：跟美式／英式按鈕放一起，例句與單字旁都能直接選。
+   手機好按：每顆至少 44px 高；選中的用琥珀色，和口音的綠色區分。 */
+.speedgroup{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;vertical-align:middle}
+.speedlabel{font-size:13px;color:var(--muted);font-weight:800}
+.speedbtn{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--surface);color:var(--muted);font-weight:800;font-size:14.5px;cursor:pointer}
+.speedbtn.on{background:var(--amber);border-color:var(--amber);color:#3d2a05}
+.paircard .speedbtn{min-height:40px;padding:6px 11px;font-size:13.5px}
+.switchrow.speedrow{flex-wrap:wrap}
+.switchrow.speedrow .speedgroup{flex:none}
 .options{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
 @media (min-width:700px){.options{grid-template-columns:1fr 1fr}}
 .opt{min-height:54px;text-align:left;padding:10px 14px;border-radius:13px;border:1.5px solid var(--line);
@@ -1222,7 +1232,7 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
     <div class="card">
       <h2>發音設定</h2>
       <div class="switchrow"><span>英式發音<small>關閉時用美式；發音處也可直接點「美式／英式」切換，會記住選擇</small></span><button class="toggle" id="setAccent" role="switch" aria-checked="false" type="button" aria-label="英式發音"></button></div>
-      <div class="switchrow"><span>慢速發音<small>預設開啟：單字先自然速度唸一次，再清楚放慢唸一次；例句也會放慢。想只聽正常速度可關閉</small></span><button class="toggle" id="setSlow" role="switch" aria-checked="true" type="button" aria-label="慢速發音"></button></div>
+      <div class="switchrow speedrow"><span>發音速度<small>預設慢速，清楚不變形；超慢速會一個字一個字唸，例句聽不清時選它。單字與例句旁也能直接選速度，選擇會記在這台裝置</small></span><span class="speedgroup" role="group" aria-label="發音速度設定"><button class="speedbtn" type="button" data-speed-setting="xslow" aria-pressed="false">超慢速</button><button class="speedbtn on" type="button" data-speed-setting="slow" aria-pressed="true">慢速</button><button class="speedbtn" type="button" data-speed-setting="normal" aria-pressed="false">正常</button></span></div>
       <div class="switchrow"><span>高品質語音<small>預設開啟：自動選最高品質的美式／英式語音，不需手動設定。關閉改用裝置預設語音（一般品質），舊裝置反應較快。選擇會記在這台裝置</small></span><button class="toggle" id="setVoiceQuality" role="switch" aria-checked="true" type="button" aria-label="高品質語音"></button></div>
       <div class="btnrow" style="margin-top:10px"><button class="btn small" id="testSpeak" type="button">試聽發音</button></div>
       <p class="note" id="ttsStatus" style="margin:10px 0 0"></p>
@@ -7655,19 +7665,21 @@ const REVIEW_DAYS = [1,3,7,14,30];
 const historyLog = [];          // {time,scope,total,correct}
 const speakLog = {count:0,totalScore:0};
 let stats = {total:0, correct:0};
-const settings = {showKk:true, autoSpeak:false, sound:true, volume:70, autoLevel:true, buzz:true, shuffle:true, accent:"us", slow:true, voiceQuality:"high", showEmoji:true, showMascot:true, showAnim:true};
-/* 發音偏好（口音＋慢速）記在這台裝置，下次打開沿用；沒存過就用預設：美式、慢速。 */
+const settings = {showKk:true, autoSpeak:false, sound:true, volume:70, autoLevel:true, buzz:true, shuffle:true, accent:"us", speed:"slow", voiceQuality:"high", showEmoji:true, showMascot:true, showAnim:true};
+/* 發音偏好（口音＋速度＋語音品質）記在這台裝置，下次打開沿用；沒存過就用預設：美式、慢速、高品質。
+   舊版存的是 slow 布林（開＝慢速、關＝正常），讀到時自動換成新版三段速度。 */
 const VOICE_PREF_KEY = "eq_voice_pref";
 try{
   const vp = JSON.parse(window.localStorage.getItem(VOICE_PREF_KEY) || "null");
   if(vp){
     if(vp.accent==="gb" || vp.accent==="us") settings.accent = vp.accent;
-    if(typeof vp.slow==="boolean") settings.slow = vp.slow;
+    if(vp.speed==="xslow"||vp.speed==="slow"||vp.speed==="normal") settings.speed = vp.speed;
+    else if(typeof vp.slow==="boolean") settings.speed = vp.slow ? "slow" : "normal";
     if(vp.voiceQuality==="high" || vp.voiceQuality==="normal") settings.voiceQuality = vp.voiceQuality;
   }
 }catch(e){}
 function saveVoicePref(){
-  try{ window.localStorage.setItem(VOICE_PREF_KEY, JSON.stringify({accent:settings.accent, slow:settings.slow, voiceQuality:settings.voiceQuality})); }catch(e){}
+  try{ window.localStorage.setItem(VOICE_PREF_KEY, JSON.stringify({accent:settings.accent, speed:settings.speed, slow:settings.speed!=="normal", voiceQuality:settings.voiceQuality})); }catch(e){}
 }
 
 /* ============ 表情圖示 + 兒童遊戲（全部本機、不用外部圖片） ============
@@ -8696,7 +8708,7 @@ function updateTtsStatus(){
   }
   const voices = ttsVoices();
   const voice = pickEnVoice(voices);
-  if(voice) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+(settings.slow?"・清楚慢速":"・正常速度")+"・"+(settings.voiceQuality==="normal"?"一般品質（裝置預設語音）":"高品質（自動選最佳語音）")+"），使用語音："+(voice.name||"英文語音")+"（"+(voice.lang||"en")+"）。"+(settings.slow?"單字會先用自然速度唸一次，再放慢清楚唸一次。":"");
+  if(voice) el.textContent = "目前發音方式：裝置內建語音（"+(settings.accent==="gb"?"英式":"美式")+"・"+speedName()+"・"+(settings.voiceQuality==="normal"?"一般品質（裝置預設語音）":"高品質（自動選最佳語音）")+"），使用語音："+(voice.name||"英文語音")+"（"+(voice.lang||"en")+"）。"+(settings.speed==="xslow"?"例句會一個字一個字慢慢唸，跑字跟著每個字亮。":settings.speed==="slow"?"單字會先用自然速度唸一次，再放慢清楚唸一次；例句也會放慢。":"");
   else if(voices.length || nativeTtsBroken) el.textContent = "目前發音方式：裝置內建語音（這台裝置沒有可用的英文語音，發音無法使用；請改用手機、平板或電腦的 Chrome／Safari，或先看 KK 音標練習）。";
   else el.textContent = "目前發音方式：裝置內建語音（偵測中）。";
 }
@@ -8723,12 +8735,21 @@ function ttsUnavailable(){
   showTtsToast("這台裝置沒有可用的英文語音，發音無法使用。請改用手機、平板或電腦的 Chrome／Safari 開啟連結，或先看 KK 音標練習。","err",9000);
   return false;
 }
-/* 預設慢速（settings.slow 預設 true，設定可關），但不能慢過頭：
-   舊版 rate=0.62 會把母音拖長、音色變形，小朋友反而聽錯。
-   現在單字／短片語先用自然速度 0.95 唸一次，再用清楚慢速 0.80 唸一次；
-   例句慢速用 0.84。pitch 固定 1（自然音調），不拉高也不壓低。
-   slowOverride=true 時再慢一點（0.75）；accentOverride 是點「美式／英式」按鈕時傳入的口音，
-   沒傳時用記住的口音（自動播放、遊戲聽音都走這條）。 */
+/* 發音速度三段，預設慢速（settings.speed="slow"），例句與單字旁都能直接選、會記住：
+   - 正常 normal：rate 0.95。
+   - 慢速 slow（預設）：單字先自然速度 0.95 唸一次，再清楚慢速 0.80 唸一次；例句 0.78。
+   - 超慢速 xslow：例句一個字一個字唸（每字 rate 0.85、字與字之間停頓），
+     不靠把 rate 拉到 0.6 以下硬拖——那會把母音拖長變形、反而聽不清；
+     逐字唸每個字都是自然清楚的音。單字則 0.90 再 0.72 唸兩次。
+   pitch 固定 1（自然音調）。slowOverride=true 表示這次用超慢速；
+   accentOverride 是點「美式／英式」按鈕時傳入的口音，沒傳時用記住的口音。 */
+const SPEED_OPTIONS=[{id:"xslow",name:"超慢速"},{id:"slow",name:"慢速"},{id:"normal",name:"正常"}];
+function speedName(id){
+  const v=id||settings.speed;
+  return v==="xslow"?"超慢速逐字":v==="normal"?"正常速度":"清楚慢速";
+}
+function sentenceRate(){ return settings.speed==="normal"?0.95:0.78; }
+function isWordByWord(){ return settings.speed==="xslow"; }
 function spokenText(text){
   let t = String(text||"").trim().replace(/’/g,"'");
   const whole = {"mr.":"Mister","mrs.":"Missus","ms.":"Miz","dr.":"Doctor","a.m.":"A M","p.m.":"P M","u.s.a.":"U S A","r.o.c.":"R O C","pe":"P E","mrt":"M R T","tv":"T V"};
@@ -8745,7 +8766,7 @@ function speak(text,slowOverride,accentOverride){
   text = spokenText(text);
   if(!text) return false;
   const extraSlow = slowOverride===true;
-  const slow = extraSlow || settings.slow;
+  const speed = extraSlow ? "xslow" : settings.speed;
   const seq = ++ttsSeq;
   if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance==="undefined")
     return ttsUnavailable();
@@ -8765,9 +8786,14 @@ function speak(text,slowOverride,accentOverride){
   }
   const words = text.split(/\s+/).filter(Boolean);
   const isShort = words.length<=4 && text.length<=36 && !/[,;:!?]/.test(text) && !(words.length>1 && /\.$/.test(text));
-  const rates = extraSlow ? (isShort ? [0.90,0.75] : [0.78])
-              : slow      ? (isShort ? [0.95,0.80] : [0.84])
-              : [0.95];
+  /* 唸的清單：超慢速長句逐字唸（每字一顆 utterance、字間停頓，音不變形）；
+     其餘照速度決定唸幾次、用什麼 rate。 */
+  const wordByWord = speed==="xslow" && !isShort;
+  const specs = wordByWord
+    ? words.map(function(w){ return {text:w.replace(/[,;:]+$/,""),rate:0.85}; })
+    : (speed==="xslow" ? [0.90,0.72]
+       : speed==="slow" ? (isShort ? [0.95,0.80] : [0.78])
+       : [0.95]).map(function(rate){ return {text:text,rate:rate}; });
   let started = false, settled = false, ended = 0;
   function fail(){
     if(settled || seq!==ttsSeq) return;
@@ -8779,37 +8805,52 @@ function speak(text,slowOverride,accentOverride){
     if(seq!==ttsSeq) return;
     const t0 = Date.now();
     try{
-      rates.forEach(function(rate){
-        const u = new SpeechSynthesisUtterance(text);
+      const playSpec = function(idx){
+        if(seq!==ttsSeq || settled || idx>=specs.length) return;
+        const spec = specs[idx];
+        const u = new SpeechSynthesisUtterance(spec.text);
         /* 用所選語音自己的語言標籤；退回其他口音時若硬標 en-GB/en-US，
            有些瀏覽器會忽略所選語音或套錯發音規則，聽起來就怪。 */
         u.lang = voice ? String(voice.lang||"en").replace(/_/g,"-") : (accent==="gb" ? "en-GB" : "en-US");
-        u.rate = rate;
+        u.rate = spec.rate;
         u.pitch = 1;
         u.volume = 1;
         if(voice) u.voice = voice;
         u.onstart = function(){ started = true; };
-        u.onend = function(){
-          if(seq!==ttsSeq || settled) return;
+        let advanced = false;
+        const advance = function(){
+          if(advanced || seq!==ttsSeq || settled) return;
+          advanced = true;
           ended++;
-          if(ended < rates.length) return;
+          if(ended < specs.length){
+            /* 超慢速逐字才逐顆接力（字與字之間停一下，小朋友才跟得上）；
+               其餘一開始就全部排進佇列，這裡不要重複播放下一顆 */
+            if(wordByWord) setTimeout(function(){ playSpec(idx+1); },220);
+            return;
+          }
           /* 沒開始就立刻全部結束，通常是沒有語音引擎的無聲失敗 */
           if(!started && Date.now()-t0 < 350 && text.length > 1) fail();
           else settled = true;
         };
+        u.onend = advance;
         u.onerror = function(e){
           const err = e && e.error;
           if(err==="interrupted" || err==="canceled" || err==="cancelled") return;
           fail();
         };
         synth.speak(u);
-      });
+        /* 有些引擎不回報 onend：逐字唸時用估時推進，不會卡在某個字不動 */
+        if(wordByWord) setTimeout(advance, Math.max(900, spec.text.length*150+700));
+      };
+      if(wordByWord) playSpec(0);
+      else specs.forEach(function(_,i){ playSpec(i); });
     }catch(e){ fail(); return; }
     /* 看門狗：佇列空了卻從沒開始，才視為無聲失敗。手機／雲端語音載入較慢，
        或引擎不回報 onstart 時，不能把正在唸的語音誤判失敗而中途取消。 */
     setTimeout(function(){
       if(seq!==ttsSeq || settled || started) return;
-      if(!synth.speaking && !synth.pending){ fail(); return; }
+      /* 超慢速逐字唸的字間停頓也會讓佇列暫時是空的，已經唸完幾個字就不是無聲失敗 */
+      if(!synth.speaking && !synth.pending && ended===0){ fail(); return; }
       setTimeout(function(){
         if(seq!==ttsSeq || settled || started) return;
         if(!synth.speaking && !synth.pending && ended===0) fail();
@@ -8927,8 +8968,19 @@ function playFeedbackSound(correct){
 /* 第一次觸碰畫面就先解鎖音訊，避免第一題答完才建立 AudioContext 被瀏覽器擋下 */
 document.addEventListener("pointerdown",function(){ if(settings.sound) ensureAudio(); },{passive:true});
 const SPEAK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
-/* 每處發音兩顆按鈕：美式／英式。點了就用該口音唸（預設慢速）並記住選擇，
-   目前選的口音按鈕會亮起來；label 是動作詞，如「發音」「唸例句」「再聽一次」。 */
+/* 每處發音：美式／英式兩顆按鈕，旁邊直接附速度選擇（超慢速／慢速／正常，
+   預設慢速），例句與單字都能選，不必跑去設定頁。點速度會記住選擇，
+   並立刻用新速度把這處的單字／例句重唸一次（跑字跟著新速度走）。
+   label 是動作詞，如「發音」「唸例句」「再聽一次」。 */
+function speedBtnsHtml(attr){
+  return '<span class="speedgroup" role="group" aria-label="發音速度"><span class="speedlabel" aria-hidden="true">速度</span>'
+    + SPEED_OPTIONS.map(function(o){
+        const on = settings.speed===o.id;
+        return '<button class="speedbtn'+(on?" on":"")+'" type="button" '+attr+'="'+o.id+'"'
+          + ' aria-pressed="'+(on?"true":"false")+'" aria-label="發音速度：'+o.name+(o.id==="xslow"?"，一個字一個字唸":"")+'">'+o.name+'</button>';
+      }).join("")
+    + '</span>';
+}
 function speakBtn(en,label){
   const act = label || "發音";
   const mk = function(accent,name){
@@ -8936,8 +8988,39 @@ function speakBtn(en,label){
     return '<button class="speakbtn'+(on?" on":"")+'" type="button" data-speak="'+esc(en)+'" data-accent="'+accent+'"'
       + ' aria-pressed="'+(on?"true":"false")+'" aria-label="'+name+act+'：'+esc(en)+'">'+SPEAK_SVG+name+act+'</button>';
   };
-  return '<span class="speakgroup" role="group" aria-label="選擇口音聽發音">'+mk("us","美式")+mk("gb","英式")+'</span>';
+  return '<span class="speakgroup" role="group" aria-label="選擇口音與速度聽發音">'
+    + mk("us","美式")+mk("gb","英式")+speedBtnsHtml("data-speed")+'</span>';
 }
+function refreshSpeedUI(){
+  document.querySelectorAll("[data-speed],[data-speed-setting]").forEach(function(b){
+    const v = b.getAttribute("data-speed") || b.getAttribute("data-speed-setting");
+    const on = v===settings.speed;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  updateTtsStatus();
+}
+function setSpeed(v){
+  if(v!=="xslow"&&v!=="slow"&&v!=="normal") return false;
+  settings.speed = v;
+  saveVoicePref();
+  refreshSpeedUI();
+  return true;
+}
+/* 點速度：記住選擇並立刻用新速度重唸旁邊這處發音，聽得到差別、跑字也同步。
+   設定頁的速度按鈕則重唸試聽句。 */
+document.addEventListener("click",function(e){
+  const b = (e.target && e.target.closest) ? e.target.closest("[data-speed],[data-speed-setting]") : null;
+  if(!b) return;
+  if(!setSpeed(b.getAttribute("data-speed") || b.getAttribute("data-speed-setting"))) return;
+  if(b.hasAttribute("data-speed-setting")){
+    speak("Hello, let's learn English together.");
+    return;
+  }
+  const group = b.closest(".speakgroup");
+  const play = group ? (group.querySelector("[data-speak].on") || group.querySelector("[data-speak]")) : null;
+  if(play) play.click();
+});
 function refreshAccentUI(){
   document.querySelectorAll("[data-speak][data-accent]").forEach(function(b){
     const on = b.getAttribute("data-accent")===settings.accent;
@@ -8976,9 +9059,10 @@ document.addEventListener("click",function(e){
     }
     if(spans && spans.length){
       e._karaokeHandled = true;
-      const rate = settings.slow ? 0.84 : 0.95;
+      const rate = sentenceRate();
       const acc = accent==="us"||accent==="gb" ? accent : settings.accent;
-      speakKaraoke(text, acc, rate, [spans], estimateSpeechMs(text,rate,acc), restore);
+      const est = isWordByWord() ? wordCount*950+600 : estimateSpeechMs(text,rate,acc);
+      speakKaraoke(text, acc, rate, [spans], est, restore, isWordByWord());
       return;
     }
   }
@@ -9517,10 +9601,12 @@ function wrapKaraokeLetters(el){
   return {spans:Array.from(el.querySelectorAll(".kletter")),
     restore:function(){ el.innerHTML=orig; }};
 }
-/* 同步跑字發音：單一 utterance。跑字優先跟語音的 boundary 事件
+/* 同步跑字發音：慢速／正常是單一 utterance，跑字優先跟語音的 boundary 事件
    （唸到哪個字就亮到哪個字），裝置不回報 boundary 時用校正過的估時，
-   語音一唸完（onend）跑字立刻完成，不會唸完還在自己跑。 */
-function speakKaraoke(text,accent,rate,groups,estMs,onDone){
+   語音一唸完（onend）跑字立刻完成，不會唸完還在自己跑。
+   超慢速（wordByWord）改成一個字一個字唸：唸哪個字就亮哪個字，完全同步，
+   每個字都是自然清楚的音，不靠拉低 rate 硬拖到變形。 */
+function speakKaraoke(text,accent,rate,groups,estMs,onDone,wordByWord){
   cancelKaraoke();
   if(accent==="us"||accent==="gb"){
     settings.accent=accent; saveVoicePref(); refreshAccentUI();
@@ -9540,6 +9626,58 @@ function speakKaraoke(text,accent,rate,groups,estMs,onDone){
     showTtsToast("這台裝置沒有"+(acc==="gb"?"英式":"美式")+"語音，先用裝置現有的英文語音唸。換一台有"+(acc==="gb"?"英式":"美式")+"語音的裝置或瀏覽器，就能聽到"+(acc==="gb"?"英式":"美式")+"發音。","",7000);
   }
   const spoken=spokenText(text);
+  if(wordByWord){
+    const seq=ttsSeq;
+    const wbWords=spoken.split(/\s+/).filter(Boolean);
+    karaokeGroups=groups; karaokeDone=onDone||null;
+    let wbDone=false;
+    const wbFinish=function(){
+      if(wbDone||karaokeGroups!==groups) return;
+      wbDone=true;
+      applyKaraoke(groups,1);
+      const done=karaokeDone; karaokeDone=null;
+      setTimeout(function(){
+        if(karaokeGroups===groups){ clearKaraokeClasses(groups); karaokeGroups=null; }
+        if(done) done();
+      },650);
+    };
+    const wbHighlight=function(i){
+      groups.forEach(function(els){
+        if(!els.length) return;
+        const idx=Math.min(els.length-1,Math.floor(i*els.length/Math.max(1,wbWords.length)));
+        els.forEach(function(el,j){
+          el.classList.toggle("playing",j===idx);
+          el.classList.toggle("played",j<idx);
+        });
+      });
+    };
+    const wbPlay=function(i){
+      if(wbDone||seq!==ttsSeq||karaokeGroups!==groups) return;
+      if(i>=wbWords.length){ wbFinish(); return; }
+      wbHighlight(i);
+      const wu=new SpeechSynthesisUtterance(wbWords[i].replace(/[,;:]+$/,""));
+      wu.lang=voice?String(voice.lang||"en").replace(/_/g,"-"):(acc==="gb"?"en-GB":"en-US");
+      wu.rate=0.85; wu.pitch=1; wu.volume=1;
+      if(voice) wu.voice=voice;
+      let advanced=false;
+      const advance=function(){
+        if(advanced) return; advanced=true;
+        setTimeout(function(){ wbPlay(i+1); },220);
+      };
+      wu.onend=advance;
+      wu.onerror=function(e){
+        const err=e&&e.error;
+        if(err==="interrupted"||err==="canceled"||err==="cancelled") return;
+        advance();
+      };
+      try{ synth.speak(wu); }catch(e){ advance(); return; }
+      /* 引擎不回報 onend 時用估時推進，跑字不會卡住 */
+      setTimeout(advance,Math.max(900,wbWords[i].length*150+700));
+    };
+    setTimeout(function(){ wbPlay(0); },60);
+    setTimeout(wbFinish,Math.max(estMs+8000,wbWords.length*2200));
+    return;
+  }
   const u=new SpeechSynthesisUtterance(spoken);
   u.lang=voice?String(voice.lang||"en").replace(/_/g,"-"):(acc==="gb"?"en-GB":"en-US");
   u.rate=rate; u.pitch=1; u.volume=1;
@@ -9610,8 +9748,8 @@ document.addEventListener("click",function(e){
     if(wordEl){
       const w=wrapKaraokeLetters(wordEl);
       const ph=wordPhonemes(text).ph.length||words.length;
-      startKaraokeTimer([chips,w.spans],Math.max(800,ph*(settings.slow?430:240)),
-        settings.slow?2:1,w.restore);
+      startKaraokeTimer([chips,w.spans],Math.max(800,ph*(settings.speed==="xslow"?540:settings.speed==="slow"?430:240)),
+        settings.speed==="normal"?1:2,w.restore);
     }
     return;
   }
@@ -9622,8 +9760,8 @@ document.addEventListener("click",function(e){
       if(q){
         const w=wrapKaraokeLetters(q);
         const ph=wordPhonemes(text).ph.length||4;
-        startKaraokeTimer([w.spans],Math.max(800,ph*(settings.slow?430:240)),
-          settings.slow?2:1,w.restore);
+        startKaraokeTimer([w.spans],Math.max(800,ph*(settings.speed==="xslow"?540:settings.speed==="slow"?430:240)),
+          settings.speed==="normal"?1:2,w.restore);
       }
     }
   }
@@ -9695,10 +9833,12 @@ function openKkPopup(word){
       const ex=e.target.closest?e.target.closest("[data-kkex]"):null;
       if(ex&&kkPopWord.exEn){
         const spans=Array.from(kkPopEl.querySelectorAll(".kkpop-example .kword"));
-        const exRate=settings.slow?0.84:0.95;
+        const exRate=sentenceRate();
         const exAcc=ex.getAttribute("data-kkex");
-        speakKaraoke(kkPopWord.exEn,exAcc,exRate,
-          [spans],estimateSpeechMs(kkPopWord.exEn,exRate,exAcc));
+        const exEst=isWordByWord()
+          ? kkPopWord.exEn.split(/\s+/).filter(Boolean).length*950+600
+          : estimateSpeechMs(kkPopWord.exEn,exRate,exAcc);
+        speakKaraoke(kkPopWord.exEn,exAcc,exRate,[spans],exEst,null,isWordByWord());
         return;
       }
       const exw=e.target.closest?e.target.closest("[data-kkexword]"):null;
@@ -10046,7 +10186,6 @@ $("setVolume").addEventListener("change",function(){ playFeedbackSound(true); })
 bindToggle("setBuzz",function(){return settings.buzz;},function(v){settings.buzz=v;});
 bindToggle("setShuffle",function(){return settings.shuffle;},function(v){settings.shuffle=v;});
 bindToggle("setAccent",function(){return settings.accent==="gb";},function(v){settings.accent=v?"gb":"us";saveVoicePref();refreshAccentUI();});
-bindToggle("setSlow",function(){return settings.slow;},function(v){settings.slow=v;saveVoicePref();updateTtsStatus();});
 bindToggle("setVoiceQuality",function(){return settings.voiceQuality!=="normal";},function(v){settings.voiceQuality=v?"high":"normal";saveVoicePref();updateTtsStatus();});
 $("testBuzz").addEventListener("click",function(){
   const was=settings.buzz; settings.buzz=true;
@@ -10220,11 +10359,12 @@ function renderResumePrompt(){
 function syncSettingsUI(){
   const map={setKk:settings.showKk,setAutoSpeak:settings.autoSpeak,setSound:settings.sound,
     setAutoLevel:settings.autoLevel,setBuzz:settings.buzz,setShuffle:settings.shuffle,
-    setAccent:settings.accent==="gb",setSlow:settings.slow,
+    setAccent:settings.accent==="gb",
     setEmoji:settings.showEmoji!==false,setMascot:settings.showMascot!==false,setAnim:settings.showAnim!==false};
   Object.keys(map).forEach(function(id){
     const el=$(id); if(el) el.setAttribute("aria-checked",map[id]?"true":"false");
   });
+  refreshSpeedUI();
   const vol=$("setVolume"); if(vol) vol.value=settings.volume;
   const vl=$("volumeLabel"); if(vl) vl.textContent=settings.volume+"%";
 }
@@ -10239,7 +10379,12 @@ function resumeQuizDraft(d){
     quizCfg.count=(typeof d.cfg.count==="number")?d.cfg.count:10;
     quizCfg.hint=d.cfg.hint||"both";
   }
-  if(d.settings) Object.assign(settings,d.settings);
+  if(d.settings){
+    Object.assign(settings,d.settings);
+    if(settings.speed!=="xslow"&&settings.speed!=="slow"&&settings.speed!=="normal")
+      settings.speed = settings.slow===false ? "normal" : "slow";
+    delete settings.slow;
+  }
   const pool=(d.pool||[]).map(draftWord).filter(Boolean);
   const questions=d.questions.map(function(q){
     return q.type==="match"
@@ -12573,9 +12718,11 @@ function playShadowBoth(target){
   const a=$("shadowAudio");
   const sent=document.querySelector("#speakCard .shadowsent");
   const spans=sent?Array.from(sent.querySelectorAll(".kword")):[];
-  const shadowRate=settings.slow?0.84:0.95;
-  speakKaraoke(target,settings.accent,shadowRate,[spans],
-    estimateSpeechMs(target,shadowRate,settings.accent));
+  const shadowRate=sentenceRate();
+  const shadowEst=isWordByWord()
+    ? target.split(/\s+/).filter(Boolean).length*950+600
+    : estimateSpeechMs(target,shadowRate,settings.accent);
+  speakKaraoke(target,settings.accent,shadowRate,[spans],shadowEst,null,isWordByWord());
   if(!a) return;
   const t0=Date.now();
   const timer=setInterval(function(){
