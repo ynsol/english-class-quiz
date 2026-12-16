@@ -346,6 +346,7 @@ input[type="range"]{width:150px;max-width:30vw;width:min(150px,30vw);accent-colo
 .previewrow .pin{flex:1;min-width:110px;min-height:40px;padding:7px 10px;font-size:15px}
 .diff-ok{color:var(--good);font-weight:700}
 .diff-miss{color:var(--bad);font-weight:700;text-decoration:underline wavy var(--bad) 1.5px;text-underline-offset:4px}
+.diff-near{color:var(--amber-ink);font-weight:700;text-decoration:underline dotted var(--amber) 2px;text-underline-offset:4px}
 .pickbar b{color:var(--teal-dark)}
 
 /* quiz */
@@ -403,6 +404,99 @@ input[type="range"]{width:150px;max-width:30vw;width:min(150px,30vw);accent-colo
 .flipcard.done{background:var(--good-bg);border-color:var(--good);opacity:.88}
 .flipcard.back{font-size:34px;color:var(--teal-dark)}
 .flipcard.shake{border-color:var(--bad);background:var(--bad-bg)}
+/* 聽音釣魚 / 字母雨 / 單字賓果 */
+.gamecall{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.gamecall .calltext{font-size:16.5px;font-weight:800}
+.pond{position:relative;height:392px;margin-top:12px;border-radius:16px;overflow:hidden;
+  border:1.5px solid var(--line);
+  background:linear-gradient(180deg,#bfe6f2 0%,#8fd0e8 34%,#4fa8cf 72%,#2e7fa8 100%)}
+@media (prefers-color-scheme:dark){
+  .pond{background:linear-gradient(180deg,#173d4d 0%,#14506b 38%,#0f6285 74%,#0b4a68 100%)}
+}
+.pond .wave{position:absolute;left:0;right:0;top:0;height:26px;font-size:19px;line-height:1;
+  letter-spacing:6px;white-space:nowrap;overflow:hidden;opacity:.75;pointer-events:none}
+.pond .seabed{position:absolute;left:0;right:0;bottom:2px;font-size:24px;letter-spacing:10px;
+  white-space:nowrap;overflow:hidden;opacity:.9;pointer-events:none}
+.fish{position:absolute;width:31%;max-width:168px;min-width:96px;min-height:78px;padding:2px 2px 6px;
+  border:0;background:transparent;color:#08374d;text-align:center}
+.fish .fishbody{display:block;font-size:52px;line-height:1.05;filter:drop-shadow(0 3px 3px rgba(0,40,60,.35));
+  animation:fishSwim 5.5s ease-in-out infinite alternate}
+.fish .fishlabel{display:inline-block;margin-top:1px;padding:2px 10px;border-radius:999px;
+  background:rgba(255,255,255,.92);font-size:16.5px;font-weight:800;line-height:1.35;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fish.flipface .fishbody{animation-name:fishSwimFlip}
+.fish.caught{animation:fishCaught .85s ease-in forwards;z-index:5}
+.fish.wrongfish{animation:fishDart .55s ease-in-out}
+.fish:disabled{cursor:default}
+@keyframes fishSwim{from{transform:translateX(-13px) translateY(0)}to{transform:translateX(13px) translateY(-7px)}}
+@keyframes fishSwimFlip{from{transform:scaleX(-1) translateX(-13px) translateY(0)}to{transform:scaleX(-1) translateX(13px) translateY(-7px)}}
+@keyframes fishCaught{0%{transform:translateY(0) rotate(0);opacity:1}55%{transform:translateY(-96px) rotate(-14deg);opacity:1}100%{transform:translateY(-190px) rotate(-22deg);opacity:0}}
+@keyframes fishDart{0%,100%{transform:translateX(0)}30%{transform:translateX(-20px) rotate(-5deg)}65%{transform:translateX(16px) rotate(4deg)}}
+.rainsky{position:relative;height:368px;margin-top:12px;border-radius:16px;overflow:hidden;
+  border:1.5px solid var(--line);
+  background:linear-gradient(180deg,#dceffb 0%,#eef7fd 55%,#fdf3d8 100%)}
+@media (prefers-color-scheme:dark){
+  .rainsky{background:linear-gradient(180deg,#142c3d 0%,#17384a 55%,#2c2a18 100%)}
+}
+.rainsky .clouds{position:absolute;left:0;right:0;top:2px;font-size:30px;letter-spacing:16px;
+  white-space:nowrap;overflow:hidden;opacity:.85;pointer-events:none}
+.rainsky .ground{position:absolute;left:0;right:0;bottom:0;height:34px;display:flex;align-items:flex-end;
+  font-size:25px;letter-spacing:8px;white-space:nowrap;overflow:hidden;pointer-events:none}
+.rainletter{position:absolute;top:-70px;width:58px;height:58px;border-radius:50% 50% 50% 4px;
+  transform:rotate(-45deg);border:2px solid #7db8d6;background:rgba(255,255,255,.94);
+  color:#0b4a68;font-size:27px;font-weight:800;padding:0;z-index:2;
+  box-shadow:0 4px 10px rgba(20,80,110,.22);animation:letterFall linear infinite}
+.rainletter span{display:block;transform:rotate(45deg);line-height:1}
+.rainletter.hintring{border-color:var(--amber);box-shadow:0 0 0 5px rgba(232,161,58,.55)}
+.rainletter.wrongletter{border-color:var(--bad);background:var(--bad-bg)}
+.rainletter.popped{opacity:0;pointer-events:none}
+@keyframes letterFall{from{top:-70px}to{top:calc(100% + 8px)}}
+.rainslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.rainslot{width:40px;height:48px;border:1.5px solid var(--line);border-bottom:4px solid var(--teal);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:800;background:var(--surface)}
+.rainslot.next{border-color:var(--amber);background:var(--amber-soft)}
+.rainslot.filled{color:var(--teal-dark)}
+.bingogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px auto 0;max-width:560px}
+.bingocell{position:relative;min-height:112px;border-radius:15px;border:2px solid var(--line);
+  background:var(--surface);padding:10px 6px;font-weight:800;color:var(--ink);word-break:break-word}
+.bingocell .bem{font-size:44px;display:block;line-height:1.15}
+.bingocell .bzh{font-size:18px}
+.bingocell.marked{background:var(--amber-soft);border-color:var(--amber)}
+.bingocell.marked::after{content:"⭐";position:absolute;top:4px;right:7px;font-size:24px}
+.bingocell.inline-bingo{background:var(--good-bg);border-color:var(--good)}
+.bingocell.shake{border-color:var(--bad);background:var(--bad-bg)}
+@media (max-width:760px){
+  .pond{height:428px}
+  .fish{min-width:88px;min-height:84px}
+  .fish .fishbody{font-size:46px}
+  .fish .fishlabel{font-size:15.5px;padding:2px 7px}
+  .rainsky{height:396px}
+  .rainletter{width:56px;height:56px;font-size:26px}
+  .rainslot{width:36px;height:44px;font-size:22px}
+  .bingogrid{gap:8px}
+  .bingocell{min-height:104px;padding:8px 4px}
+  .bingocell .bem{font-size:38px}
+  .bingocell .bzh{font-size:16.5px}
+}
+/* 關閉動畫／減少動態時：魚和字母改靜態排列，還是點得到、玩得完 */
+body.no-anim .pond{height:auto;display:flex;flex-wrap:wrap;align-content:flex-start;padding:34px 6px 30px}
+body.no-anim .fish{position:static;width:33%}
+body.no-anim .rainsky{height:auto;display:flex;flex-wrap:wrap;gap:10px;padding:44px 12px 42px}
+body.no-anim .rainletter{position:static}
+@media (prefers-reduced-motion:reduce){
+  .pond{height:auto;display:flex;flex-wrap:wrap;align-content:flex-start;padding:34px 6px 30px}
+  .fish{position:static;width:33%}
+  .rainsky{height:auto;display:flex;flex-wrap:wrap;gap:10px;padding:44px 12px 42px}
+  .rainletter{position:static}
+}
+@media (max-width:400px){
+  .pond{height:448px}
+  .fish .fishbody{font-size:42px}
+  .bingocell{min-height:96px}
+  .bingocell .bem{font-size:34px}
+  .bingocell .bzh{font-size:15.5px}
+}
 .fbmascot{display:flex;gap:10px;align-items:center}
 .gamenote{margin-top:9px;font-weight:800;color:var(--amber-ink);font-size:15.5px}
 .starburst{position:absolute;top:6px;right:12px;pointer-events:none}
@@ -627,6 +721,28 @@ body.class-locked .wrap,body.class-locked .bottomnav{display:none}
 .daybar i{display:block;width:100%;max-width:34px;background:var(--teal);border-radius:6px 6px 0 0;min-height:3px}
 .daybar span{font-size:11px;color:var(--muted);white-space:nowrap}
 .daybar b{font-size:12px}
+.acctrow{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:var(--surface)}
+.acctrow.disabled-acct{opacity:.72;background:var(--surface2)}
+.acctrow .accttop{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.acctrow .acctmain{flex:1;min-width:170px}
+.acctrow .acctname{font-weight:800;font-size:16.5px;word-break:break-all}
+.acctrow .acctsub{color:var(--muted);font-size:13px;line-height:1.6}
+.acctstatus{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--good-bg);color:var(--good)}
+.acctstatus.off{background:var(--bad-bg);color:var(--bad)}
+.acctstatus.unknown{background:var(--amber-soft);color:var(--amber-ink)}
+.acctactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acctactions .btn{min-height:44px;flex:1 1 auto}
+.acctpanel{margin-top:11px;border:1.5px solid var(--amber);background:var(--amber-soft);border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.65}
+.acctpanel.danger-panel{border-color:var(--bad);background:var(--bad-bg)}
+.acctpanel .btnrow{margin-top:11px}
+.acctpanel .btn{min-height:46px;flex:1 1 auto}
+.acctpanel label.choice{display:flex;gap:9px;align-items:flex-start;margin-top:9px;cursor:pointer}
+.acctpanel label.choice input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--teal)}
+.acctpanel input[type="text"]{margin-top:8px}
+@media (max-width:640px){
+  .acctactions .btn{flex:1 1 42%}
+  .acctpanel .btn{flex:1 1 100%}
+}
 .evrow{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
 .evrow:last-child{border-bottom:0}
 .evrow .evtime{color:var(--muted);white-space:nowrap;font-size:13px;padding-top:1px}
@@ -799,7 +915,8 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
   <section id="tab-words" class="hidden">
     <div class="card">
       <h2>我的單字庫</h2>
-      <p class="sub">自己加的字、匯入的字、測驗時加入的字都在這裡。登入後加入會自動存在這台裝置，關掉重開還在；未登入加入的字不會保存。可以編輯、勾選刪除，也能整包匯出備份換裝置用。</p>
+      <p class="sub">自己加的字、匯入／拍照辨識的字、測驗時收藏的字都在這裡。登入後會同步到老師雲端，換裝置登入同帳號自動載回；未登入加入的字不紀錄、不上傳。可以編輯、勾選刪除，也能整包匯出備份。</p>
+      <div class="msg info" id="wordSyncNote" style="display:block"></div>
       <div class="grid2">
         <div><label class="f" for="addEn">英文單字</label><input type="text" id="addEn" placeholder="apple" autocomplete="off"></div>
         <div><label class="f" for="addZh">中文意思</label><input type="text" id="addZh" placeholder="蘋果（可留空自動補）" autocomplete="off"></div>
@@ -832,8 +949,27 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
     <div class="card">
       <h2>匯入單字</h2>
       <p class="sub">貼上文字，或上傳文字檔案。英文或中文都可以，缺的意思、KK 音標與例句會用內建字典自動補齊，確認後再加入單字庫。</p>
-      <h3 style="margin-top:4px">課本單字表怎麼匯入？</h3>
-      <p class="note" style="margin-top:0">先用手機把課本單字表拍下來，再用相簿的「複製照片文字」把文字複製出來，貼到下方文字框，按「解析並預覽」即可：iPhone 在照片上長按文字即可複製，Android 可用 Google 相簿或智慧鏡頭複製文字。也可以直接打字，或上傳文字檔。</p>
+      <h3 style="margin-top:4px">📷 拍照辨識單字</h3>
+      <p class="note" style="margin-top:0">拍課本單字表或選相簿照片，程式會在這台裝置上辨識英文單字（本機 OCR，照片不上傳、不送外部服務、不耗 AI 點數）。辨識後先預覽，勾選／修正再加入個人單字庫；未登入加入不會紀錄，登入後才會紀錄並同步。第一次使用要下載辨識程式與英文模型（約數 MB，之後瀏覽器會快取），建議連 Wi-Fi 並稍等一下；之後辨識都在本機進行。拍的時候讓單字表平整、光線充足、字夠大，辨識會準很多。</p>
+      <div class="btnrow" style="margin-top:10px">
+        <label class="btn primary" for="ocrCamera" style="flex:1;min-height:56px;font-size:17px;cursor:pointer">📷 拍照</label>
+        <input type="file" id="ocrCamera" accept="image/*" capture="environment" class="hidden">
+        <label class="btn amber" for="ocrAlbum" style="flex:1;min-height:56px;font-size:17px;cursor:pointer">🖼️ 相簿選照片</label>
+        <input type="file" id="ocrAlbum" accept="image/*" class="hidden">
+      </div>
+      <div id="ocrBox" class="hidden" style="margin-top:12px">
+        <img id="ocrPreview" alt="要辨識的照片預覽" style="display:none;max-width:100%;max-height:280px;border-radius:12px;border:1.5px solid var(--line)">
+        <div class="dailybar" style="margin-top:12px;height:16px"><i id="ocrBar" style="width:0%"></i></div>
+        <p class="note" id="ocrStatus" style="margin:7px 0 0" aria-live="polite"></p>
+        <div class="btnrow" style="margin-top:9px">
+          <button class="btn small danger hidden" type="button" id="ocrCancel">取消辨識</button>
+          <button class="btn small hidden" type="button" id="ocrToText">把辨識文字填到下方文字框</button>
+        </div>
+        <details class="more hidden" id="ocrRawWrap"><summary>看辨識出的原始文字</summary>
+          <p class="note" id="ocrRaw" style="white-space:pre-wrap;word-break:break-word"></p></details>
+      </div>
+      <h3>課本單字表也可以這樣匯入</h3>
+      <p class="note" style="margin-top:0">用相簿的「複製照片文字」把文字複製出來，貼到下方文字框，按「解析並預覽」即可：iPhone 在照片上長按文字即可複製，Android 可用 Google 相簿或智慧鏡頭複製文字。也可以直接打字，或上傳文字檔。</p>
       <h3 style="margin-top:4px">貼上文字</h3>
       <textarea id="importText" placeholder="一行一個，例如：&#10;apple 蘋果&#10;beautiful 美麗的&#10;圖書館（只寫中文也可以）&#10;schedule [ˋskɛdʒul] 時間表"></textarea>
       <div class="btnrow" style="margin-top:10px">
@@ -909,10 +1045,10 @@ input[type="date"],input[type="password"].plain{width:100%;min-height:44px;paddi
       <h2>班級版的資料放在哪裡？</h2>
       <ul class="tight">
         <li><b>學生帳號</b>：用暱稱＋4 位 PIN 登入，第一次使用自動建立帳號。PIN 只以雜湊儲存，老師也看不到 PIN。排名只顯示暱稱，不用真名。</li>
-        <li><b>老師雲端</b>：後端網址已寫在程式裡，任何裝置第一次開啟就是雲端模式，不用逐台設定。主畫面不須登入就能練習，未登入不會紀錄任何資料；登入後，開始測驗、每題作答、測驗完成、口說、配對遊戲、闖關、星星貼紙、每日任務、加入／匯入單字等使用行為，才會逐筆同步到老師 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。管理者登入後台可依日期／學生查看每日學習狀況與逐筆紀錄。</li>
+        <li><b>老師雲端</b>：後端網址已寫在程式裡，任何裝置第一次開啟就是雲端模式，不用逐台設定。主畫面不須登入就能練習，未登入不會紀錄任何資料；登入後，開始測驗、每題作答、測驗完成、口說、配對遊戲、聽音釣魚、字母雨、單字賓果、闖關、星星貼紙、每日任務、加入／匯入單字等使用行為，才會逐筆同步到老師 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。管理者登入後台可依日期／學生查看每日學習狀況與逐筆紀錄。</li>
         <li><b>離線備援</b>：離線或同步失敗時紀錄先存在這台裝置的佇列，連線恢復自動補傳，不會遺失。</li>
         <li><b>沒壓力設計</b>：吉祥物小狐狸全程陪伴鼓勵，答錯不扣分、不用紅叉，只會說「再試一次，你快答對了」；沒有生命值、沒有倒數計時，每日小任務自由選擇，完成任何練習都有慶祝動畫。</li>
-        <li><b>內建字庫</b>（國小、國中、高中單字＋中文＋KK 音標＋例句）直接寫在這個網頁裡。發音只用裝置內建語音；匯入課本單字用手機相簿「複製照片文字」貼上即可，照片不會被上傳。</li>
+        <li><b>內建字庫</b>（國小、國中、高中單字＋中文＋KK 音標＋例句）直接寫在這個網頁裡。發音只用裝置內建語音；匯入課本單字可拍照／選相簿照片在本機 OCR 辨識（照片不上傳），也可貼上相簿「複製照片文字」。</li>
         <li>手機、平板、電腦都能用，版面會自動調整。iPhone／iPad 的測驗、字庫、發音、匯入、Word 下載都正常；網頁震動與口說辨識是蘋果系統限制，可能無法使用。</li>
       </ul>
       <h3>字庫來源</h3>
@@ -7212,24 +7348,72 @@ function lookupZh(zh){
    未登入（訪客）可以直接練習，但不把任何資料寫進這台裝置。 */
 function classGuestMode(){ return !window.__classLoggedIn; }
 function myWordsSaveNote(){
-  if(classGuestMode()) return "。未登入不會保存，登入後加入才會紀錄。";
+  if(classGuestMode()) return "。未登入不會保存、不上傳，登入後加入才會紀錄並同步雲端。";
+  if(window.__classWordSyncNote) return window.__classWordSyncNote();
   return myWordsSaveOk ? "，已存在這台裝置，關掉重開還在。" : "，但這台裝置無法保存，請匯出備份。";
 }
 function myWordsSaveKind(){ return (classGuestMode()||myWordsSaveOk) ? "ok" : "err"; }
 let MY_WORDS_KEY="eqMyWordsV1:guest";
-let myWords = loadMyWords();    // {en,zh,kk,pos,exEn,exZh,src:"mine"}
+let myWordsDeleted = {};        // 刪除紀錄（小寫英文 -> 刪除時間），雲端合併時避免被其他裝置舊資料復活
+let myWords = loadMyWords();    // {en,zh,kk,pos,exEn,exZh,src:"mine",ts:修改時間}
 let myWordsSaveOk = true;       // 最近一次寫入本機儲存是否成功
 function sanitizeMyWord(w){
   if(!w || typeof w.en!=="string" || !w.en.trim()) return null;
   const s=function(v){ return typeof v==="string"?v:""; };
   return {en:w.en.trim(),zh:s(w.zh),kk:s(w.kk),pos:s(w.pos),
-    exEn:s(w.exEn),exZh:s(w.exZh),src:"mine"};
+    exEn:s(w.exEn),exZh:s(w.exZh),src:"mine",ts:Number(w.ts)||0};
+}
+/* 單字庫合併（本機/雲端/不同裝置共用同一套規則，安全不覆蓋）：
+   以英文小寫為鍵取聯集；同字衝突取修改時間較新者（同時取資料較完整者）；
+   刪除紀錄比單字新就維持刪除，單字比刪除紀錄新（重新加入）就保留。 */
+function mergeWordBanks(aWords,aDeleted,bWords,bDeleted){
+  const deleted={};
+  [aDeleted,bDeleted].forEach(function(d){
+    if(!d||typeof d!=="object") return;
+    Object.keys(d).forEach(function(k){
+      const ts=Number(d[k])||0, key=String(k).toLowerCase();
+      if(ts>(deleted[key]||0)) deleted[key]=ts;
+    });
+  });
+  const byKey={};
+  function score(w){ return (w.zh?2:0)+(w.kk?1:0)+(w.exEn?1:0); }
+  function consider(w){
+    const clean=sanitizeMyWord(w);
+    if(!clean) return;
+    const k=clean.en.toLowerCase(), cur=byKey[k];
+    if(!cur||(clean.ts||0)>(cur.ts||0)
+      ||((clean.ts||0)===(cur.ts||0)&&score(clean)>score(cur))) byKey[k]=clean;
+  }
+  (aWords||[]).forEach(consider);
+  (bWords||[]).forEach(consider);
+  const words=Object.keys(byKey).map(function(k){return byKey[k];})
+    .filter(function(w){
+      const d=deleted[w.en.toLowerCase()]||0;
+      return !(d>0&&d>=(w.ts||0));
+    });
+  words.forEach(function(w){
+    const k=w.en.toLowerCase();
+    if(deleted[k]&&(w.ts||0)>deleted[k]) delete deleted[k];
+  });
+  words.sort(function(x,y){
+    return x.en.toLowerCase()<y.en.toLowerCase()?-1:x.en.toLowerCase()>y.en.toLowerCase()?1:0;
+  });
+  const delOut={};
+  Object.keys(deleted).sort(function(x,y){return deleted[y]-deleted[x];})
+    .slice(0,500).forEach(function(k){ delOut[k]=deleted[k]; });
+  return {words:words.slice(0,1000),deleted:delOut};
 }
 function loadMyWords(){
   try{
     const raw=window.localStorage.getItem(MY_WORDS_KEY);
     if(!raw) return [];
     const data=JSON.parse(raw);
+    if(data&&data.deleted&&typeof data.deleted==="object"){
+      Object.keys(data.deleted).forEach(function(k){
+        const ts=Number(data.deleted[k])||0, key=String(k).toLowerCase();
+        if(ts>(myWordsDeleted[key]||0)) myWordsDeleted[key]=ts;
+      });
+    }
     const arr=Array.isArray(data)?data:(data&&Array.isArray(data.words)?data.words:[]);
     const seen=new Set(), out=[];
     arr.forEach(function(w){
@@ -7245,8 +7429,12 @@ function loadMyWords(){
 function saveMyWords(){
   if(classGuestMode()){ myWordsSaveOk=false; return false; }
   try{
-    window.localStorage.setItem(MY_WORDS_KEY,JSON.stringify({v:1,words:myWords}));
+    window.localStorage.setItem(MY_WORDS_KEY,
+      JSON.stringify({v:2,words:myWords,deleted:myWordsDeleted}));
     myWordsSaveOk=true;
+    /* 登入後：單字庫變動即時排入雲端同步（離線排隊，班級模組處理） */
+    if(window.__classOnMyWordsChanged&&!window.__suppressWordSync)
+      window.__classOnMyWordsChanged();
   }catch(e){ myWordsSaveOk=false; }
   return myWordsSaveOk;
 }
@@ -7534,8 +7722,12 @@ function renderGamePanel(){
     + '<div class="gamebtns">'
     + '<button class="btn small" type="button" id="mapToggle" aria-expanded="'+gamePanelOpen.map+'">🗺️ 闖關地圖</button>'
     + '<button class="btn small" type="button" id="flipBtn">🃏 翻牌配對</button>'
+    + '<button class="btn small" type="button" id="fishBtn">🎣 聽音釣魚</button>'
+    + '<button class="btn small" type="button" id="rainBtn">🌧️ 字母雨</button>'
+    + '<button class="btn small" type="button" id="bingoBtn">🎯 單字賓果</button>'
     + '<button class="btn small" type="button" id="stickerToggle" aria-expanded="'+gamePanelOpen.stickers+'">🎟️ 貼紙收集冊</button>'
-    + '</div>';
+    + '</div>'
+    + '<p class="note" style="margin:9px 0 0">小遊戲都沒有倒數、不扣命，答對給星星 ⭐；未登入只練習不紀錄，登入後才紀錄星星與進度。用目前選的單字範圍出題。</p>';
   if(gamePanelOpen.map){
     html+='<p class="note" style="margin:11px 0 0">每一關 10 題，答對 8 題以上過關，前進下一關。全部過完拿獎盃 🏆</p>'
       + '<div class="mapgrid">'
@@ -7565,6 +7757,9 @@ function renderGamePanel(){
   box.innerHTML=html;
   $("dailyBtn").addEventListener("click",startDaily);
   $("flipBtn").addEventListener("click",startFlipGame);
+  $("fishBtn").addEventListener("click",startFishGame);
+  $("rainBtn").addEventListener("click",startRainGame);
+  $("bingoBtn").addEventListener("click",startBingoGame);
   $("mapToggle").addEventListener("click",function(){
     gamePanelOpen.map=!gamePanelOpen.map; renderGamePanel();
   });
@@ -7742,6 +7937,426 @@ function renderFlipDone(){
   $("flipBack").addEventListener("click",function(){ flipState=null; endToSetup(); });
   celebrateConfetti(26);
 }
+/* ============ 聽音釣魚 / 字母雨 / 單字賓果 ============
+   三個都沒倒數、沒扣命、點錯不扣分；答對給星星（集星換貼紙、算今日任務）。
+   訪客只在畫面上玩，saveGame 與班級紀錄掛鉤都不會寫入；登入後才紀錄。 */
+let fishState=null, rainState=null, bingoState=null;
+function miniLog(kind,phase,info){
+  if(window.__classOnMiniGame) __classOnMiniGame(kind,phase,info||{});
+}
+function miniAward(st,n){
+  st.starsEarned+=n;
+  const earned=awardStars(n);
+  if(earned.length) st.stickersEarned=st.stickersEarned.concat(earned);
+  if(recordDailyAnswer()) st.dailyDone=true;
+  saveGame();
+  return earned;
+}
+function miniBonus(st,n){
+  st.starsEarned+=n;
+  const earned=awardStars(n);
+  if(earned.length) st.stickersEarned=st.stickersEarned.concat(earned);
+  saveGame();
+  return earned;
+}
+/* 目前範圍的候選字；有圖示的太少時自動補國小常用，確保遊戲開得起來 */
+function gameCandidates(filterFn){
+  mergeStoredMyWords();
+  const seen={}, out=[];
+  function addAll(list){
+    list.forEach(function(w){
+      if(!w || !w.en || !firstSense(w.zh)) return;
+      if(filterFn && !filterFn(w)) return;
+      const k=w.en.toLowerCase();
+      if(seen[k]) return;
+      seen[k]=1; out.push(w);
+    });
+  }
+  addAll(buildPool());
+  const withEmoji=out.filter(function(w){ return !!emojiFor(w.en); }).length;
+  if(out.length<14 || withEmoji<10) addAll(poolForCat("elem-all"));
+  return out;
+}
+/* 挑 n 個不重複（英文、中文、圖示都不撞）的字，優先有圖示的 */
+function pickGameWords(n,filterFn){
+  const cands=gameCandidates(filterFn);
+  const emojiFirst=shuffle(cands.filter(function(w){ return !!emojiFor(w.en); }))
+    .concat(shuffle(cands.filter(function(w){ return !emojiFor(w.en); })));
+  const seenZh={}, seenEm={}, picked=[];
+  emojiFirst.forEach(function(w){
+    if(picked.length>=n) return;
+    const zh=firstSense(w.zh), em=emojiFor(w.en);
+    if(seenZh[zh]) return;
+    if(em && seenEm[em]) return;
+    seenZh[zh]=1; if(em) seenEm[em]=1;
+    picked.push(w);
+  });
+  return {picked:picked, candidates:cands};
+}
+function miniEnter(){
+  flipState=null;
+  $("quizSetup").classList.add("hidden");
+  $("quizSummary").classList.add("hidden");
+  $("quizPlay").classList.remove("hidden");
+  setQuizPlaying(true);
+  hideResumePrompt();
+  window.scrollTo(0,0);
+}
+function miniHead(icon,title,pct,meta,endId){
+  return '<div class="qhead">'+mascotHtml("mascotsmall","bob")
+    + '<div class="progress"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>'
+    + '<span class="qmeta">'+esc(meta)+'</span>'
+    + '<button class="endbtn" type="button" id="'+endId+'">結束</button></div>'
+    + '<span class="qtype">'+icon+' '+esc(title)+'</span>';
+}
+function renderMiniDone(kind,icon,title,detailHtml,st,againFn){
+  const secs=Math.round((Date.now()-st.startedAt)/1000);
+  $("quizPlay").innerHTML='<div class="card center">'
+    + mascotHtml("mascotbig","jump")
+    + '<h2 style="margin-top:8px">'+icon+' '+esc(title)+'</h2>'
+    + '<p class="sub">'+detailHtml+'<br>'
+    + '⭐ 這次得到 '+st.starsEarned+' 顆星（總共 '+game.totalStars+' 顆，集星 '+game.starProgress+'/10）'
+    + (st.stickersEarned.length?'<br>🎟️ 得到新貼紙 '+st.stickersEarned.join(" ")+'，已放進收集冊！':"")
+    + (st.dailyDone?'<br>📅 今日任務完成！連續 '+game.daily.streak+' 天！'
+        :'<br>📅 今日任務 '+Math.min(10,game.daily.count)+'/10 題')
+    + (classGuestMode()?'<br>未登入只練習不紀錄，登入後星星才會存起來喔。':"")
+    + '</p><div class="btnrow" style="justify-content:center">'
+    + '<button class="btn amber" type="button" id="miniAgain">再玩一次</button>'
+    + '<button class="btn primary" type="button" id="miniBack">回測驗設定</button></div></div>';
+  if(!st.classRecorded){
+    st.classRecorded=true;
+    miniLog(kind,"complete",{seconds:secs,stars:st.starsEarned,bonus:st.bonus||0,
+      stickers:st.stickersEarned,dailyDone:st.dailyDone,
+      detail:st.doneDetail||"",value:st.starsEarned});
+  }
+  $("miniAgain").addEventListener("click",againFn);
+  $("miniBack").addEventListener("click",function(){
+    fishState=null; rainState=null; bingoState=null; endToSetup();
+  });
+  celebrateConfetti(26);
+}
+
+/* ---------- 1. 聽音釣魚：唸英文，點對的魚釣起來 ---------- */
+function startFishGame(){
+  if(!window.__dataReady) return;
+  const got=pickGameWords(8);
+  if(got.picked.length<4){
+    showMsg("setupMsg","這個範圍單字太少，換一個範圍再玩聽音釣魚。","err");
+    return;
+  }
+  hideMsg("setupMsg");
+  fishState={targets:got.picked,candidates:got.candidates,round:0,caught:0,mistakes:0,
+    lock:false,startedAt:Date.now(),starsEarned:0,stickersEarned:[],dailyDone:false,bonus:0};
+  rainState=null; bingoState=null;
+  miniEnter();
+  miniLog("fish","start",{detail:"開始聽音釣魚，共 "+fishState.targets.length+" 條魚",value:fishState.targets.length});
+  renderFishRound(true);
+}
+function renderFishRound(first){
+  const st=fishState;
+  if(!st) return;
+  const target=st.targets[st.round];
+  /* 干擾魚：中文/圖示不和目標撞，免得兩條都算對 */
+  const seenZh={}, seenEm={};
+  seenZh[firstSense(target.zh)]=1;
+  if(emojiFor(target.en)) seenEm[emojiFor(target.en)]=1;
+  const distract=[];
+  shuffle(st.candidates).forEach(function(w){
+    if(distract.length>=5) return;
+    if(w.en.toLowerCase()===target.en.toLowerCase()) return;
+    const zh=firstSense(w.zh), em=emojiFor(w.en);
+    if(seenZh[zh] || (em && seenEm[em])) return;
+    seenZh[zh]=1; if(em) seenEm[em]=1;
+    distract.push(w);
+  });
+  const fish=shuffle([target].concat(distract));
+  const slots=[{l:1,t:11},{l:34,t:8},{l:67,t:12},{l:2,t:53},{l:35,t:57},{l:68,t:52}];
+  const bodies=["🐠","🐟","🐡","🐠","🐟","🐡"];
+  st.lock=false;
+  $("quizPlay").innerHTML='<div class="card">'
+    + miniHead("🎣","聽音釣魚",st.caught/st.targets.length*100,
+        "釣到 "+st.caught+" / "+st.targets.length+"・⭐"+game.totalStars,"fishEnd")
+    + '<div class="gamecall"><span class="calltext">👂 仔細聽，是哪一條魚？點對就釣起來！</span>'
+    + speakBtn(target.en,"再聽一次")+speakBtn(target.en,"慢速聽",true)+'</div>'
+    + '<div class="pond" id="pond"><div class="wave" aria-hidden="true">〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️</div>'
+    + fish.map(function(w,i){
+        const s=slots[i%slots.length];
+        const em=emojiFor(w.en);
+        return '<button class="fish'+(i%2?" flipface":"")+'" type="button" data-fish="'+esc(w.en)+'"'
+          + ' style="left:'+s.l+'%;top:'+s.t+'%"'
+          + ' aria-label="魚：'+esc(firstSense(w.zh))+'">'
+          + '<span class="fishbody" aria-hidden="true" style="animation-duration:'+(4.6+(i%3)*0.9)+'s;animation-delay:-'+(i*0.7)+'s">'+bodies[i%bodies.length]+'</span>'
+          + '<span class="fishlabel">'+(em?em+" ":"")+esc(firstSense(w.zh))+'</span></button>';
+      }).join("")
+    + '<div class="seabed" aria-hidden="true">🪸🐚⭐🪸🐚⭐🪸🐚⭐🪸</div></div>'
+    + '<div id="fishMsg" aria-live="polite"></div></div>';
+  $("fishEnd").addEventListener("click",function(){ fishState=null; endToSetup(); });
+  document.querySelectorAll("[data-fish]").forEach(function(b){
+    b.addEventListener("click",function(){ fishPick(b,target); });
+  });
+  setTimeout(function(){ if(fishState===st && !st.lock) speak(target.en); },first?420:520);
+}
+function fishPick(btn,target){
+  const st=fishState;
+  if(!st || st.lock) return;
+  const en=btn.getAttribute("data-fish");
+  const msg=$("fishMsg");
+  if(en.toLowerCase()===target.en.toLowerCase()){
+    st.lock=true;
+    st.caught++;
+    btn.classList.add("caught");
+    btn.querySelector(".fishbody").textContent="🎣";
+    buzz(60); playFeedbackSound(true);
+    const earned=miniAward(st,1);
+    miniLog("fish","hit",{detail:"釣到："+target.en+"（"+firstSense(target.zh)+"）",stars:1,value:1});
+    if(msg) msg.innerHTML='<div class="gamenote">'+mascotHtml("mascotsmall","jump")
+      +' 釣到了！<b>'+esc(target.en)+'</b> '+emojiHtml(target.en)+' '+esc(firstSense(target.zh))+' +⭐'
+      +(earned.length?' 🎉 得到新貼紙 '+earned.join(" "):"")+'</div>';
+    speak(target.en);
+    setTimeout(function(){
+      if(fishState!==st) return;
+      st.round++;
+      if(st.round>=st.targets.length){
+        st.doneDetail="聽音釣魚完成：釣到 "+st.caught+" 條魚・點錯 "+st.mistakes+" 次・⭐"+st.starsEarned;
+        renderMiniDone("fish","🎣","全部釣到了！",
+          "釣到 "+st.caught+" 條魚"+(st.mistakes?"・點錯 "+st.mistakes+" 次（不扣分，慢慢找就好）":"・一次都沒點錯，耳朵好厲害！"),
+          st,function(){ startFishGame(); });
+      }else renderFishRound(false);
+    },1050);
+  }else{
+    st.mistakes++;
+    btn.classList.add("wrongfish");
+    setTimeout(function(){ btn.classList.remove("wrongfish"); },600);
+    buzz([70,50,70]); playFeedbackSound(false);
+    const wrongZh=(btn.getAttribute("aria-label")||"").replace(/^魚：/,"");
+    miniLog("fish","miss",{detail:"釣魚點了「"+wrongZh+"」，目標是 "+target.en,value:0});
+    if(msg) msg.innerHTML='<div class="gamenote">這條是「'+esc(wrongZh)+'」🐟 再聽一次，慢慢找，不扣分喔！</div>';
+    setTimeout(function(){ if(fishState===st && !st.lock) speak(target.en); },650);
+  }
+}
+
+/* ---------- 2. 字母雨：字母慢慢掉下，依序點出拼法 ---------- */
+function startRainGame(){
+  if(!window.__dataReady) return;
+  const got=pickGameWords(5,function(w){ return /^[A-Za-z]{3,8}$/.test(w.en); });
+  if(got.picked.length<3){
+    showMsg("setupMsg","這個範圍適合拼字的單字太少，換一個範圍再玩字母雨。","err");
+    return;
+  }
+  hideMsg("setupMsg");
+  rainState={words:got.picked,round:0,mistakes:0,hints:0,lock:false,
+    startedAt:Date.now(),starsEarned:0,stickersEarned:[],dailyDone:false,bonus:0};
+  fishState=null; bingoState=null;
+  miniEnter();
+  miniLog("rain","start",{detail:"開始字母雨，共 "+rainState.words.length+" 個單字",value:rainState.words.length});
+  renderRainWord(true);
+}
+function renderRainWord(first){
+  const st=rainState;
+  if(!st) return;
+  const word=st.words[st.round];
+  const letters=word.en.toLowerCase().split("");
+  st.letters=letters; st.nextIdx=0; st.lock=false;
+  const inWord={};
+  letters.forEach(function(c){ inWord[c]=1; });
+  const distract=shuffle("abcdefghijklmnopqrstuvwxyz".split("").filter(function(c){ return !inWord[c]; })).slice(0,3);
+  const bubbles=shuffle(letters.concat(distract));
+  const n=bubbles.length;
+  const lefts=shuffle(bubbles.map(function(_,i){ return n===1?50:8+i*(84/(n-1)); }));
+  const em=emojiFor(word.en);
+  $("quizPlay").innerHTML='<div class="card">'
+    + miniHead("🌧️","字母雨",st.round/st.words.length*100,
+        "第 "+(st.round+1)+" / "+st.words.length+" 個字・⭐"+game.totalStars,"rainEnd")
+    + '<div class="gamecall"><span class="calltext">'+(em?em+" ":"")+esc(firstSense(word.zh))
+    + ' 的英文怎麼拼？依序點掉下來的字母！</span>'
+    + speakBtn(word.en,"聽發音")
+    + '<button class="speakbtn slowbtn" type="button" id="rainHint">💡 提示下一個字母</button></div>'
+    + '<div class="rainslots" id="rainSlots">'
+    + letters.map(function(_,i){
+        return '<span class="rainslot'+(i===0?" next":"")+'" data-slot="'+i+'"></span>';
+      }).join("")
+    + '</div>'
+    + '<div class="rainsky" id="rainSky"><div class="clouds" aria-hidden="true">☁️ ☁️ ☁️ ☁️ ☁️ ☁️</div>'
+    + bubbles.map(function(ch,i){
+        const dur=(11+(i%4)*1.3).toFixed(1);
+        const delay=(-((i*2.37)%10)).toFixed(2);
+        return '<button class="rainletter" type="button" data-letter="'+ch+'"'
+          + ' style="left:calc('+lefts[i].toFixed(1)+'% - 29px);animation-duration:'+dur+'s;animation-delay:'+delay+'s"'
+          + ' aria-label="字母 '+ch.toUpperCase()+'"><span>'+ch+'</span></button>';
+      }).join("")
+    + '<div class="ground" aria-hidden="true">🌱🌷🌱🌻🌱🌷🌱🌻🌱🌷</div></div>'
+    + '<p class="note" style="margin:9px 0 0">字母掉到底會再從上面掉下來，不用急；點錯不扣分。</p>'
+    + '<div id="rainMsg" aria-live="polite"></div></div>';
+  $("rainEnd").addEventListener("click",function(){ rainState=null; endToSetup(); });
+  $("rainHint").addEventListener("click",function(){
+    if(!rainState || st.lock) return;
+    st.hints++;
+    const need=st.letters[st.nextIdx];
+    document.querySelectorAll(".rainletter").forEach(function(b){
+      if(b.getAttribute("data-letter")===need && !b.classList.contains("popped")){
+        b.classList.add("hintring");
+        setTimeout(function(){ b.classList.remove("hintring"); },1700);
+      }
+    });
+    const msg=$("rainMsg");
+    if(msg) msg.innerHTML='<div class="gamenote">💡 下一個字母是「'+esc(need.toUpperCase())+'」，發亮的那顆就是它！</div>';
+  });
+  document.querySelectorAll("[data-letter]").forEach(function(b){
+    b.addEventListener("click",function(){ rainPick(b,word); });
+  });
+  if(first) setTimeout(function(){ if(rainState===st) speak(word.en); },420);
+}
+function rainPick(btn,word){
+  const st=rainState;
+  if(!st || st.lock || btn.classList.contains("popped")) return;
+  const ch=btn.getAttribute("data-letter");
+  const msg=$("rainMsg");
+  if(ch===st.letters[st.nextIdx]){
+    btn.classList.add("popped");
+    btn.disabled=true;
+    const slot=document.querySelector('[data-slot="'+st.nextIdx+'"]');
+    if(slot){ slot.textContent=ch; slot.classList.add("filled"); slot.classList.remove("next"); }
+    st.nextIdx++;
+    buzz(35);
+    if(st.nextIdx>=st.letters.length){
+      st.lock=true;
+      playFeedbackSound(true);
+      const earned=miniAward(st,1);
+      miniLog("rain","hit",{detail:"拼出："+word.en+"（"+firstSense(word.zh)+"）",stars:1,value:1});
+      if(msg) msg.innerHTML='<div class="gamenote">'+mascotHtml("mascotsmall","jump")
+        +' 拼對了！<b>'+esc(word.en)+'</b> '+emojiHtml(word.en)+' '+esc(firstSense(word.zh))+' +⭐'
+        +(earned.length?' 🎉 得到新貼紙 '+earned.join(" "):"")+'</div>';
+      speak(word.en);
+      setTimeout(function(){
+        if(rainState!==st) return;
+        st.round++;
+        if(st.round>=st.words.length){
+          st.doneDetail="字母雨完成：拼出 "+st.words.length+" 個單字・點錯 "+st.mistakes+" 次・提示 "+st.hints+" 次・⭐"+st.starsEarned;
+          renderMiniDone("rain","🌧️","全部拼出來了！",
+            "拼出 "+st.words.length+" 個單字"+(st.mistakes?"・點錯 "+st.mistakes+" 次（不扣分）":"・一次都沒點錯！")
+            +(st.hints?"・用了 "+st.hints+" 次提示":""),
+            st,function(){ startRainGame(); });
+        }else renderRainWord(false);
+      },1200);
+    }else{
+      const next=document.querySelector('[data-slot="'+st.nextIdx+'"]');
+      if(next) next.classList.add("next");
+      if(msg) msg.innerHTML='<div class="gamenote">對了！下一個字母繼續找 🌧️</div>';
+    }
+  }else{
+    st.mistakes++;
+    btn.classList.add("wrongletter");
+    setTimeout(function(){ btn.classList.remove("wrongletter"); },550);
+    buzz([70,50,70]); playFeedbackSound(false);
+    miniLog("rain","miss",{detail:"字母雨點了「"+ch+"」，第 "+(st.nextIdx+1)+" 個字母還沒找到（"+word.en+"）",value:0});
+    if(msg) msg.innerHTML='<div class="gamenote">先找第 '+(st.nextIdx+1)+' 個字母喔，慢慢來，不扣分！需要可以按提示 💡</div>';
+  }
+}
+
+/* ---------- 3. 單字賓果：3x3 格，唸英文點對應格，連線賓果 ---------- */
+const BINGO_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function startBingoGame(){
+  if(!window.__dataReady) return;
+  const got=pickGameWords(9);
+  if(got.picked.length<9){
+    showMsg("setupMsg","這個範圍單字太少，換一個範圍再玩單字賓果。","err");
+    return;
+  }
+  hideMsg("setupMsg");
+  bingoState={cells:got.picked,callOrder:shuffle(got.picked.map(function(_,i){ return i; })),
+    callPos:0,marked:{},markedCount:0,lineCells:{},mistakes:0,lock:false,bingo:false,
+    startedAt:Date.now(),starsEarned:0,stickersEarned:[],dailyDone:false,bonus:0};
+  fishState=null; rainState=null;
+  miniEnter();
+  miniLog("bingo","start",{detail:"開始單字賓果（3x3）",value:9});
+  renderBingo(true);
+}
+function bingoTarget(){
+  const st=bingoState;
+  return st.cells[st.callOrder[st.callPos]];
+}
+function renderBingo(first,msgHtml){
+  const st=bingoState;
+  if(!st) return;
+  const target=bingoTarget();
+  $("quizPlay").innerHTML='<div class="card">'
+    + miniHead("🎯","單字賓果",st.markedCount/9*100,
+        "圈了 "+st.markedCount+" / 9 格・⭐"+game.totalStars,"bingoEnd")
+    + '<div class="gamecall"><span class="calltext">👂 聽到哪個單字，就點哪一格；連成一線就賓果！</span>'
+    + speakBtn(target.en,"再聽一次")+speakBtn(target.en,"慢速聽",true)+'</div>'
+    + '<div class="bingogrid" id="bingoGrid">'
+    + st.cells.map(function(w,i){
+        const em=emojiFor(w.en);
+        return '<button class="bingocell'+(st.marked[i]?" marked":"")+(st.lineCells[i]?" inline-bingo":"")+'"'
+          + ' type="button" data-bingo="'+i+'" aria-label="'+esc(firstSense(w.zh))+(st.marked[i]?"（已圈）":"")+'">'
+          + (em?'<span class="bem" aria-hidden="true">'+em+'</span>':"")
+          + '<span class="bzh">'+esc(firstSense(w.zh))+'</span></button>';
+      }).join("")
+    + '</div><div id="bingoMsg" aria-live="polite">'+(msgHtml||"")+'</div></div>';
+  $("bingoEnd").addEventListener("click",function(){ bingoState=null; endToSetup(); });
+  document.querySelectorAll("[data-bingo]").forEach(function(b){
+    b.addEventListener("click",function(){ bingoPick(Number(b.getAttribute("data-bingo")),b); });
+  });
+  if(first) setTimeout(function(){ if(bingoState===st && !st.lock) speak(bingoTarget().en); },420);
+}
+function bingoPick(i,btn){
+  const st=bingoState;
+  if(!st || st.lock || st.marked[i]) return;
+  const target=bingoTarget();
+  const word=st.cells[i];
+  if(word.en.toLowerCase()===target.en.toLowerCase()){
+    st.marked[i]=true;
+    st.markedCount++;
+    buzz(60); playFeedbackSound(true);
+    const earned=miniAward(st,1);
+    miniLog("bingo","hit",{detail:"賓果圈到："+target.en+"（"+firstSense(target.zh)+"）",stars:1,value:1});
+    const newLines=BINGO_LINES.filter(function(line){
+      return line.every(function(c){ return st.marked[c]; })
+        && !line.every(function(c){ return st.lineCells[c]; });
+    });
+    if(newLines.length){
+      st.bingo=true;
+      st.lock=true;
+      newLines.forEach(function(line){
+        line.forEach(function(c){ st.lineCells[c]=true; });
+      });
+      st.bonus=3;
+      const bonusEarned=miniBonus(st,3);
+      const allEarned=earned.concat(bonusEarned);
+      renderBingo(false,'<div class="gamenote">'+mascotHtml("mascotsmall","jump")
+        +' 🎉 BINGO！連成一線了！<b>'+esc(target.en)+'</b> '+esc(firstSense(target.zh))
+        +' +⭐ 連線獎勵 +⭐⭐⭐'
+        +(allEarned.length?' 🎉 得到新貼紙 '+allEarned.join(" "):"")+'</div>');
+      speak(target.en);
+      celebrateConfetti(30);
+      setTimeout(function(){
+        if(bingoState!==st) return;
+        st.doneDetail="單字賓果連線：圈了 "+st.markedCount+" 格・點錯 "+st.mistakes+" 次・⭐"+st.starsEarned+"（含連線獎勵 +3）";
+        renderMiniDone("bingo","🎯","BINGO！連成一線！",
+          "圈了 "+st.markedCount+" 格就連線"+(st.mistakes?"・點錯 "+st.mistakes+" 次（不扣分）":"・一次都沒點錯！")
+          +"<br>🌟 連線獎勵 +3 顆星！",
+          st,function(){ startBingoGame(); });
+      },1600);
+      return;
+    }
+    st.callPos++;
+    while(st.callPos<st.callOrder.length && st.marked[st.callOrder[st.callPos]]) st.callPos++;
+    renderBingo(false,'<div class="gamenote">圈到了！<b>'+esc(target.en)+'</b> '+emojiHtml(target.en)
+      +' '+esc(firstSense(target.zh))+' +⭐'
+      +(earned.length?' 🎉 得到新貼紙 '+earned.join(" "):"")+' 下一個來囉 👂</div>');
+    setTimeout(function(){ if(bingoState===st && !st.lock) speak(bingoTarget().en); },650);
+  }else{
+    st.mistakes++;
+    btn.classList.add("shake");
+    setTimeout(function(){ btn.classList.remove("shake"); },550);
+    buzz([70,50,70]); playFeedbackSound(false);
+    miniLog("bingo","miss",{detail:"賓果點了「"+firstSense(word.zh)+"」，目標是 "+target.en,value:0});
+    const msg=$("bingoMsg");
+    if(msg) msg.innerHTML='<div class="gamenote">這格是「'+esc(firstSense(word.zh))+'」，再聽一次找找看，不扣分喔！</div>';
+    setTimeout(function(){ if(bingoState===st && !st.lock) speak(bingoTarget().en); },650);
+  }
+}
+
 applyGamePrefs();
 
 const quizCfg = {
@@ -9191,7 +9806,8 @@ function addToMine(word,batch){
     if(!batch) refreshMyWordsUI();
     return false;
   }
-  myWords.push({en:word.en,zh:word.zh||"",kk:word.kk||"",pos:word.pos||"",exEn:word.exEn||"",exZh:word.exZh||"",src:"mine"});
+  myWords.push({en:word.en,zh:word.zh||"",kk:word.kk||"",pos:word.pos||"",exEn:word.exEn||"",exZh:word.exZh||"",src:"mine",ts:word.ts||Date.now()});
+  delete myWordsDeleted[key];
   if(!batch){ saveMyWords(); refreshMyWordsUI(); }
   return true;
 }
@@ -9233,6 +9849,7 @@ function renderWordList(){
     b.addEventListener("click",function(){
       const en=b.getAttribute("data-del");
       mergeStoredMyWords();
+      myWordsDeleted[en.toLowerCase()]=Date.now();
       myWords=myWords.filter(function(x){return x.en!==en;});
       saveMyWords(); refreshMyWordsUI();
       showMsg("wordsMsg","已刪除「"+en+"」。","ok");
@@ -9248,6 +9865,7 @@ $("deleteSelected").addEventListener("click",function(){
   const checked=Array.from(document.querySelectorAll("[data-mine-check]:checked")).map(function(c){return c.getAttribute("data-mine-check");});
   if(!checked.length){ showMsg("wordsMsg","還沒有勾選要刪除的單字。","err"); return; }
   mergeStoredMyWords();
+  checked.forEach(function(en){ myWordsDeleted[String(en).toLowerCase()]=Date.now(); });
   myWords=myWords.filter(function(w){ return checked.indexOf(w.en)<0; });
   saveMyWords(); refreshMyWordsUI();
   showMsg("wordsMsg","已刪除勾選的 "+checked.length+" 個單字。","ok");
@@ -9284,7 +9902,7 @@ $("addWordBtn").addEventListener("click",function(){
   const keepEx=oldWord && oldWord.en.toLowerCase()===en.toLowerCase() && oldWord.exEn;
   const word={en:en,zh:zh,kk:$("addKk").value.trim()||(dict?dict.kk:""),
     pos:$("addPos").value.trim()||(dict?dict.pos:""),
-    exEn:keepEx?oldWord.exEn:(dict?dict.exEn:""),exZh:keepEx?oldWord.exZh:(dict?dict.exZh:""),src:"mine"};
+    exEn:keepEx?oldWord.exEn:(dict?dict.exEn:""),exZh:keepEx?oldWord.exZh:(dict?dict.exZh:""),src:"mine",ts:Date.now()};
   if(editingEn){
     mergeStoredMyWords();
     if(myWords.some(function(w){return w.en!==editingEn && w.en.toLowerCase()===en.toLowerCase();})){
@@ -9292,6 +9910,9 @@ $("addWordBtn").addEventListener("click",function(){
     }
     const i=myWords.findIndex(function(w){return w.en===editingEn;});
     if(i>=0) myWords[i]=word;
+    if(editingEn.toLowerCase()!==en.toLowerCase())
+      myWordsDeleted[editingEn.toLowerCase()]=Date.now();
+    delete myWordsDeleted[en.toLowerCase()];
     saveMyWords(); refreshMyWordsUI();
     editingEn=null; $("addWordBtn").textContent="加入單字庫";
     showMsg("wordsMsg","已修改："+en+myWordsSaveNote(), myWordsSaveKind());
@@ -9453,16 +10074,16 @@ function renderImportPreview(note){
     });
     if(n){ saveMyWords(); refreshMyWordsUI(); }
     importDrafts=[]; renderImportPreview("");
-    if(window.__classLog) __classLog("import_words","匯入單字 "+n+" 個（共 "+myWords.length+" 字）","成功",n);
+    if(window.__classLog) __classLog("import_words",importSource+"加入單字 "+n+" 個（共 "+myWords.length+" 字）","成功",n);
     showMsg("importMsg","已加入 "+n+" 個單字到我的單字庫（共 "+myWords.length+" 字）"
       +(skipped?"，有 "+skipped+" 個因資料不完整略過":"")
-      +(classGuestMode()?"。未登入不會保存，登入後加入才會紀錄；現在到「測驗」選「我的單字庫」也能先測。"
-        :myWordsSaveOk?"。已存在這台裝置，關掉重開還在，到「測驗」選「我的單字庫」就能測。"
-                     :"。但這台裝置無法保存，請到單字庫匯出備份。"),
+      +(classGuestMode()?"。未登入不會保存、不上傳，登入後加入才會紀錄並同步；現在到「測驗」選「我的單字庫」也能先測。"
+        :myWordsSaveNote()+"到「測驗」選「我的單字庫」就能測。"),
       myWordsSaveKind());
   });
 }
 $("parseImport").addEventListener("click",function(){
+  importSource="匯入";
   const text=$("importText").value;
   if(!text.trim()){ showMsg("importMsg","請先貼上單字，一行一個。","err"); return; }
   importDrafts=parseImportText(text);
@@ -9478,6 +10099,184 @@ $("importTextFile").addEventListener("change",function(){
   const f=this.files[0]; if(!f) return;
   f.text().then(function(text){ $("importText").value=text; $("parseImport").click(); });
   this.value="";
+});
+/* ============ 拍照辨識單字（本機 OCR） ============
+   用 Tesseract.js 在裝置上辨識，照片不離開裝置、不送外部服務、不耗 AI 點數。
+   第一次使用才從 CDN 下載辨識程式＋英文模型（約數 MB，瀏覽器快取後之後較快）；
+   單檔部署（GitHub Pages）不需要額外資產檔。辨識結果進既有匯入預覽：
+   勾選／修正後才加入個人單字庫，訪客不紀錄、登入才紀錄同步（沿用匯入流程）。 */
+let importSource="匯入";
+let ocrWorker=null, ocrWorkerPromise=null, ocrBusy=false, ocrRawText="", ocrCancelled=false;
+const OCR_STATUS_ZH={
+  "loading tesseract core":"載入辨識核心…",
+  "initializing tesseract":"初始化辨識程式…",
+  "loading language traineddata":"下載英文辨識模型（第一次較久，之後會快取）…",
+  "initializing api":"準備辨識…",
+  "recognizing text":"辨識照片中的英文…"
+};
+function ocrSetProgress(pct,text){
+  $("ocrBox").classList.remove("hidden");
+  $("ocrBar").style.width=Math.max(0,Math.min(100,Math.round(pct)))+"%";
+  if(text) $("ocrStatus").textContent=text;
+}
+function loadOcrLibrary(){
+  if(window.Tesseract) return Promise.resolve();
+  return new Promise(function(resolve,reject){
+    const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    sc.onload=function(){ window.Tesseract?resolve():reject(new Error("辨識程式載入失敗")); };
+    sc.onerror=function(){ reject(new Error("下載辨識程式失敗")); };
+    document.head.appendChild(sc);
+  });
+}
+function getOcrWorker(){
+  if(ocrWorker) return Promise.resolve(ocrWorker);
+  if(ocrWorkerPromise) return ocrWorkerPromise;
+  ocrSetProgress(3,"第一次使用：下載辨識程式與英文模型（約數 MB），請稍候，不要關閉頁面…");
+  ocrWorkerPromise=loadOcrLibrary().then(function(){
+    return Tesseract.createWorker("eng",1,{
+      logger:function(m){
+        if(!m) return;
+        const label=OCR_STATUS_ZH[m.status]||"準備中…";
+        const p=typeof m.progress==="number"?m.progress:0;
+        /* 前半段是載入/下載，辨識本身占後半段 */
+        const pct=m.status==="recognizing text"?55+p*45:5+p*45;
+        ocrSetProgress(pct,label+(p>0&&p<1?" "+Math.round(p*100)+"%":""));
+      }
+    });
+  }).then(function(w){
+    ocrWorker=w;
+    return w;
+  }).catch(function(e){
+    ocrWorkerPromise=null;
+    throw e;
+  });
+  return ocrWorkerPromise;
+}
+function ocrExtractWords(text){
+  const seen=new Set(), out=[];
+  const tokens=String(text||"").match(/[A-Za-z][A-Za-z'’-]*/g)||[];
+  tokens.forEach(function(tok){
+    let w=tok.replace(/[’]/g,"'").replace(/^[-']+|[-']+$/g,"");
+    if(w.length<2) return;
+    if(/^[A-Z]+$/.test(w)&&w.length>1) w=w.toLowerCase();
+    else if(/^[A-Z][a-z]/.test(w)) w=w.charAt(0).toLowerCase()+w.slice(1);
+    const key=w.toLowerCase();
+    if(seen.has(key)) return;
+    seen.add(key);
+    if(out.length<80) out.push(w);
+  });
+  return out;
+}
+function ocrPrepareCanvas(file){
+  return new Promise(function(resolve,reject){
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=function(){
+      try{
+        const preview=$("ocrPreview");
+        preview.src=url;
+        preview.style.display="block";
+        let w=img.naturalWidth, h=img.naturalHeight;
+        if(!w||!h) throw new Error("讀不到這張照片");
+        const maxSide=2200;
+        let scale=Math.min(1,maxSide/Math.max(w,h));
+        if(w*scale<1000) scale=Math.min(2,1000/w);
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.round(w*scale);
+        canvas.height=Math.round(h*scale);
+        const ctx=canvas.getContext("2d");
+        ctx.fillStyle="#ffffff";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas);
+      }catch(e){ reject(e); }
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(url);
+      reject(new Error("這張照片打不開（可能是 HEIC 格式）。請改用截圖，或先在相簿把照片另存成 JPG 再選一次"));
+    };
+    img.src=url;
+  });
+}
+function ocrHandleFile(file){
+  if(!file||ocrBusy) return;
+  if(!window.__dataReady){
+    showMsg("importMsg","單字庫還在載入，請等上方進度跑完再拍照辨識。","info");
+    return;
+  }
+  ocrBusy=true; ocrCancelled=false; ocrRawText="";
+  hideMsg("importMsg");
+  $("ocrCancel").classList.remove("hidden");
+  $("ocrToText").classList.add("hidden");
+  $("ocrRawWrap").classList.add("hidden");
+  ocrSetProgress(2,"讀取照片…照片只在這台裝置辨識，不會上傳。");
+  ocrPrepareCanvas(file).then(function(canvas){
+    if(ocrCancelled) throw new Error("__cancelled");
+    return getOcrWorker().then(function(worker){
+      if(ocrCancelled) throw new Error("__cancelled");
+      ocrSetProgress(55,"辨識照片中的英文…");
+      return worker.recognize(canvas);
+    });
+  }).then(function(result){
+    ocrBusy=false;
+    $("ocrCancel").classList.add("hidden");
+    if(ocrCancelled) return;
+    ocrRawText=(result&&result.data&&result.data.text)||"";
+    const words=ocrExtractWords(ocrRawText);
+    ocrSetProgress(100,"辨識完成！");
+    $("ocrRaw").textContent=ocrRawText.trim()||"（沒有辨識到文字）";
+    $("ocrRawWrap").classList.remove("hidden");
+    if(ocrRawText.trim()) $("ocrToText").classList.remove("hidden");
+    if(window.__classLog) __classLog("ocr_words","拍照辨識出 "+words.length+" 個英文單字","成功",words.length);
+    if(!words.length){
+      showMsg("importMsg","這張照片沒有辨識到英文單字。請讓單字表平整、光線充足、字放大一點再拍，或用下方貼上文字的方式匯入。","err");
+      return;
+    }
+    importSource="拍照辨識";
+    importDrafts=parseImportText(words.join("\n"));
+    const known=importDrafts.filter(function(d){ return d.zh; }).length;
+    renderImportPreview("📷 拍照辨識出 "+words.length+" 個英文單字，其中 "+known
+      +" 個已用內建字典補上中文與音標"
+      +(known<words.length?"，其餘 "+(words.length-known)+" 個查不到中文，可以在框框裡自己補，或取消勾選":"")
+      +"。請檢查拼字有沒有辨識錯，修正後勾選加入。");
+    showMsg("importMsg","辨識完成，請在下方預覽勾選／修正後加入單字庫。"
+      +(classGuestMode()?"未登入加入不會紀錄，登入後才會紀錄並同步。":""),"ok");
+    const prev=$("importPreview");
+    if(prev) prev.scrollIntoView({behavior:"smooth",block:"start"});
+  }).catch(function(e){
+    ocrBusy=false;
+    $("ocrCancel").classList.add("hidden");
+    if(ocrCancelled||(e&&e.message==="__cancelled")){
+      ocrSetProgress(0,"已取消辨識。");
+      return;
+    }
+    ocrSetProgress(0,"辨識沒有完成。");
+    showMsg("importMsg","拍照辨識失敗："+((e&&e.message)||"未知錯誤")
+      +"。第一次使用需要網路下載辨識程式與模型，請確認連線後再試；也可以改用相簿「複製照片文字」貼到下方文字框匯入。照片沒有被上傳。","err");
+  });
+}
+$("ocrCamera").addEventListener("change",function(){
+  ocrHandleFile(this.files[0]); this.value="";
+});
+$("ocrAlbum").addEventListener("change",function(){
+  ocrHandleFile(this.files[0]); this.value="";
+});
+$("ocrCancel").addEventListener("click",function(){
+  ocrCancelled=true; ocrBusy=false;
+  $("ocrCancel").classList.add("hidden");
+  ocrSetProgress(0,"已取消辨識。");
+  if(ocrWorker){
+    const w=ocrWorker;
+    ocrWorker=null; ocrWorkerPromise=null;
+    try{ w.terminate(); }catch(e){}
+  }
+});
+$("ocrToText").addEventListener("click",function(){
+  if(!ocrRawText.trim()) return;
+  $("importText").value=ocrRawText.trim();
+  showMsg("importMsg","辨識文字已填到下方文字框，可以修正後按「解析並預覽」。","info");
+  $("importText").scrollIntoView({behavior:"smooth",block:"center"});
 });
 /* ============ 口說跟讀 ============ */
 const speakState={scope:"elem-all",mode:"word",word:null,queue:[],listening:false,rec:null,recording:false,recorder:null,stream:null,audioUrl:null,settled:false,interim:"",watchdog:null,recTimer:null,selfScored:false,recToken:0,volSession:null,micTest:null,volNote:""};
@@ -9539,35 +10338,252 @@ function levRatio(a,b){
   }
   return 1-prev[n]/Math.max(m,n);
 }
+/* 口說容錯比對：同音字判對（eight/ate）、字尾 s/ed/ing 差異給高分、
+   母音差異（eight 聽成 it）給部分分數並提示，不直接全錯。
+   做法：拼字先轉成「近音骨架」（eigh→a、ph→f、去 silent e、雙字母合併等）
+   再算相似度，並看子音骨架是否相同。 */
+const HOMOPHONES=[
+  ["eight","ate"],["right","write","rite"],["see","sea"],["hear","here"],
+  ["there","their","they're"],["to","too","two"],["for","four"],["by","buy","bye"],
+  ["one","won"],["sun","son"],["no","know"],["new","knew"],["week","weak"],
+  ["meet","meat"],["read","red"],["where","wear"],["which","witch"],
+  ["our","hour"],["flour","flower"],["hair","hare"],["pair","pear"],
+  ["plane","plain"],["rain","reign"],["road","rode"],["sail","sale"],
+  ["tail","tale"],["wait","weight"],["way","weigh"],["wood","would"],
+  ["break","brake"],["cell","sell"],["cent","sent","scent"],["dear","deer"],
+  ["fair","fare"],["grate","great"],["groan","grown"],["heal","heel"],
+  ["hole","whole"],["idle","idol"],["knot","not"],["loan","lone"],
+  ["mail","male"],["main","mane"],["morning","mourning"],["night","knight"],
+  ["pale","pail"],["peace","piece"],["plain","plane"],["pray","prey"],
+  ["principal","principle"],["real","reel"],["ring","wring"],["role","roll"],
+  ["scene","seen"],["seam","seem"],["sew","so","sow"],["side","sighed"],
+  ["sign","sine"],["sole","soul"],["some","sum"],["stair","stare"],
+  ["stationary","stationery"],["steal","steel"],["suite","sweet"],
+  ["their","there"],["throne","thrown"],["tide","tied"],["vain","vein"],
+  ["waist","waste"],["ware","wear"],["warn","worn"],["weather","whether"],
+  ["who's","whose"],["your","you're"],["its","it's"],["than","then"],
+  ["affect","effect"],["allowed","aloud"],["altar","alter"],["ate","eight"],
+  ["base","bass"],["be","bee"],["beat","beet"],["berry","bury"],
+  ["board","bored"],["brake","break"],["bread","bred"],["buy","by"],
+  ["capital","capitol"],["ceiling","sealing"],["cereal","serial"],
+  ["check","cheque"],["chord","cord"],["cite","sight","site"],
+  ["coarse","course"],["complement","compliment"],["council","counsel"],
+  ["cue","queue"],["currant","current"],["cymbal","symbol"],["dam","damn"],
+  ["days","daze"],["desert","dessert"],["dew","due"],["die","dye"],
+  ["discreet","discrete"],["doe","dough"],["dual","duel"],["earn","urn"],
+  ["elicit","illicit"],["emerge","immerge"],["ensure","insure"],
+  ["eye","i"],["feat","feet"],["find","fined"],["fir","fur"],
+  ["flea","flee"],["flew","flu","flue"],["flex","flecks"],["flour","flower"],
+  ["foreword","forward"],["forth","fourth"],["foul","fowl"],["gait","gate"],
+  ["gamble","gambol"],["genes","jeans"],["gild","guild"],["gilt","guilt"],
+  ["gorilla","guerrilla"],["guessed","guest"],["hail","hale"],["hall","haul"],
+  ["hangar","hanger"],["hart","heart"],["hay","hey"],["he'd","heed"],
+  ["he'll","heal","heel"],["herd","heard"],["heroin","heroine"],["hi","high"],
+  ["him","hymn"],["hoard","horde"],["hoarse","horse"],["holy","wholly"],
+  ["hostel","hostile"],["idle","idol"],["in","inn"],["incite","insight"],
+  ["its","it's"],["jam","jamb"],["kernel","colonel"],["key","quay"],
+  ["knave","nave"],["knead","need"],["knew","new"],["knight","night"],
+  ["knit","nit"],["know","no"],["knows","nose"],["lade","laid"],
+  ["lain","lane"],["leach","leech"],["lead","led"],["lean","lien"],
+  ["leased","least"],["levee","levy"],["levee","levy"],["liar","lyre"],
+  ["lick","lich"],["lie","lye"],["lieu","loo"],["links","lynx"],
+  ["loan","lone"],["loot","lute"],["made","maid"],["mail","male"],
+  ["main","mane"],["maize","maze"],["mall","maul"],["manner","manor"],
+  ["marshal","martial"],["mask","masque"],["massed","mast"],["meat","meet"],
+  ["medal","meddle"],["might","mite"],["mince","mints"],["mind","mined"],
+  ["miner","minor"],["missed","mist"],["moan","mown"],["mode","mowed"],
+  ["mood","mooed"],["moose","mousse"],["morning","mourning"],["muscle","mussel"],
+  ["naval","navel"],["nay","neigh"],["need","knead"],["new","knew"],
+  ["night","knight"],["none","nun"],["oar","or","ore"],["oh","owe"],
+  ["one","won"],["pail","pale"],["pain","pane"],["pair","pare","pear"],
+  ["palate","palette","pallet"],["passed","past"],["patience","patients"],
+  ["pause","paws"],["peak","peek","pique"],["peal","peel"],["pedal","peddle"],
+  ["peer","pier"],["phew","few"],["plain","plane"],["pleas","please"],
+  ["plum","plumb"],["pole","poll"],["poor","pore","pour"],["praise","prays","preys"],
+  ["precedence","precedents"],["presence","presents"],["pride","pried"],
+  ["priest","priest"],["principal","principle"],["profit","prophet"],
+  ["pros","prose"],["rain","reign","rein"],["raise","rays","raze"],
+  ["rap","wrap"],["read","red","reed"],["real","reel"],["reek","wreak"],
+  ["residence","residents"],["rest","wrest"],["review","revue"],["rheum","room"],
+  ["right","rite","write"],["ring","wring"],["road","rode","rowed"],
+  ["role","roll"],["rood","rude"],["roomer","rumor"],["root","route"],
+  ["rose","rows"],["rote","wrote"],["rough","ruff"],["rung","wrung"],
+  ["rye","wry"],["sail","sale"],["scene","seen"],["scent","cent","sent"],
+  ["sea","see"],["seam","seem"],["seas","sees","seize"],["sew","so","sow"],
+  ["shear","sheer"],["shoe","shoo"],["side","sighed"],["sighs","size"],
+  ["sign","sine"],["sink","sync"],["slay","sleigh"],["sleight","slight"],
+  ["slew","slue"],["soar","sore"],["sole","soul"],["some","sum"],
+  ["son","sun"],["soot","suit"],["sore","soar"],["spade","spayed"],
+  ["staid","stayed"],["stair","stare"],["stake","steak"],["stationary","stationery"],
+  ["steal","steel"],["step","steppe"],["straight","strait"],["suite","sweet"],
+  ["summary","summery"],["surge","serge"],["tacks","tax"],["tail","tale"],
+  ["taught","taut"],["tea","tee"],["team","teem"],["tear","tier"],
+  ["teas","tease","tees"],["tense","tents"],["tern","turn"],["thai","tie"],
+  ["their","there","they're"],["threw","through"],["throne","thrown"],
+  ["thyme","time"],["tide","tied"],["tier","tear"],["to","too","two"],
+  ["toad","toed","towed"],["told","tolled"],["ton","tun"],["tool","tulle"],
+  ["tracked","tract"],["tray","trey"],["troop","troupe"],["urn","earn"],
+  ["vain","vane","vein"],["vale","veil"],["vary","very"],["verses","versus"],
+  ["vial","vile"],["vice","vise"],["wade","weighed"],["wail","whale"],
+  ["waist","waste"],["wait","weight"],["waive","wave"],["want","wont"],
+  ["war","wore"],["ward","warred"],["ware","wear","where"],["warn","worn"],
+  ["watt","what"],["way","weigh","whey"],["we","wee"],["weak","week"],
+  ["weal","we'll","wheel"],["weather","whether"],["weave","we've"],
+  ["wed","wedd"],["week","weak"],["weir","we're"],["were","whir"],
+  ["wet","whet"],["which","witch"],["while","wile"],["whine","wine"],
+  ["whirl","whorl"],["whit","wit"],["who's","whose"],["whole","hole"],
+  ["whoop","woop"],["wont","want"],["wood","would"],["wore","war"],
+  ["world","whirled"],["wrap","rap"],["wreak","reek"],["wrest","rest"],
+  ["wring","ring"],["write","right","rite"],["wrote","rote"],["yoke","yolk"],
+  ["yore","your","you're"],["you","ewe","yew"],["you'll","yule"],
+  ["your","yore","you're"]
+];
+const HOMOPHONE_OF={};
+HOMOPHONES.forEach(function(group){
+  group.forEach(function(w){ HOMOPHONE_OF[w]=group; });
+});
+function speakNormWords(x){
+  return String(x||"").toLowerCase().replace(/[’]/g,"'")
+    .replace(/\bi'm\b/g,"i am").replace(/\byou're\b/g,"you are")
+    .replace(/\bit's\b/g,"it is").replace(/\bdon't\b/g,"do not")
+    .replace(/\bcan't\b/g,"cannot").replace(/\bwon't\b/g,"will not")
+    .replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+}
+function speakSkeleton(w){
+  let s=String(w||"").toLowerCase().replace(/'/g,"");
+  s=s.replace(/eigh/g,"a").replace(/igh/g,"i").replace(/ough/g,"o")
+    .replace(/augh/g,"o").replace(/ph/g,"f").replace(/ck/g,"k")
+    .replace(/qu/g,"kw").replace(/x/g,"ks").replace(/wh/g,"w")
+    .replace(/wr/g,"r").replace(/kn/g,"n").replace(/gn/g,"n")
+    .replace(/mb$/,"m").replace(/ea|ee|ie|ei/g,"e")
+    .replace(/ai|ay|ey/g,"a").replace(/oa|ow|oe/g,"o")
+    .replace(/oo|ou|ue|ui/g,"u").replace(/oi|oy/g,"oi")
+    .replace(/er|ir|ur/g,"er").replace(/ar/g,"ar").replace(/or/g,"or")
+    .replace(/c(?=[eiy])/g,"s").replace(/c/g,"k")
+    .replace(/g(?=[eiy])/g,"j").replace(/gh/g,"")
+    .replace(/h(?=[aeiou])/g,"h").replace(/([^aeiou])h/g,"$1")
+    .replace(/y$/,"i").replace(/e$/,"")
+    .replace(/(.)\1+/g,"$1");
+  return s;
+}
+function speakConsonants(w){
+  return speakSkeleton(w).replace(/[aeiou]/g,"");
+}
+function speakStemVariants(w){
+  const out=new Set([w]);
+  const suffixes=["ingly","edly","ing","edly","ed","es","s","er","est","ly","d"];
+  suffixes.forEach(function(suf){
+    if(w.length>suf.length+1&&w.endsWith(suf)){
+      const stem=w.slice(0,-suf.length);
+      out.add(stem); out.add(stem+"e");
+      if(stem.length>2&&stem[stem.length-1]===stem[stem.length-2])
+        out.add(stem.slice(0,-1));
+      if(stem.endsWith("i")) out.add(stem.slice(0,-1)+"y");
+    }
+  });
+  if(w.endsWith("ies")&&w.length>3) out.add(w.slice(0,-3)+"y");
+  if(w.endsWith("ied")&&w.length>3) out.add(w.slice(0,-3)+"y");
+  return out;
+}
+function speakWordSim(target,heard){
+  const a=String(target||"").toLowerCase(), b=String(heard||"").toLowerCase();
+  if(!a||!b) return 0;
+  if(a===b) return 1;
+  const group=HOMOPHONE_OF[a];
+  if(group&&group.indexOf(b)>=0) return 1;
+  const stemsA=speakStemVariants(a), stemsB=speakStemVariants(b);
+  let stemMatch=false;
+  stemsA.forEach(function(s){ if(stemsB.has(s)) stemMatch=true; });
+  if(stemMatch) return 0.92;
+  const skA=speakSkeleton(a), skB=speakSkeleton(b);
+  if(skA&&skA===skB) return 0.95;
+  let sim=Math.max(levRatio(a,b),levRatio(skA,skB));
+  const conA=speakConsonants(a), conB=speakConsonants(b);
+  if(conA&&conA===conB){
+    /* 子音一樣、母音不同（eight/it、cat/cut）：部分分數，不直接全錯 */
+    sim=Math.max(sim,0.65);
+  }else if(conA&&conB&&(conA.indexOf(conB)>=0||conB.indexOf(conA)>=0)
+      &&Math.min(conA.length,conB.length)>=1){
+    sim=Math.max(sim,0.5);
+  }
+  if(a.length<=4||b.length<=4){
+    /* 短單字容錯再放寬一點：首尾音相同就給部分分 */
+    if(skA&&skB&&skA[skA.length-1]===skB[skB.length-1]) sim=Math.max(sim,0.55);
+  }
+  return sim;
+}
 function scoreSpeaking(target,transcript){
-  const norm=function(x){ return String(x||"").toLowerCase().replace(/[\u2019]/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean); };
-  const t=norm(target), h=norm(transcript);
+  const t=speakNormWords(target), h=speakNormWords(transcript);
   if(!t.length||!h.length) return 0;
   let points=0;
   const used=new Set();
   t.forEach(function(w){
-    let bestI=-1,bestR=0;
+    let bestI=-1,bestSim=0;
     h.forEach(function(x,idx){
       if(used.has(idx)) return;
-      const r=levRatio(w,x);
-      if(r>bestR){ bestR=r; bestI=idx; }
+      const sim=speakWordSim(w,x);
+      if(sim>bestSim){ bestSim=sim; bestI=idx; }
     });
-    if(bestI>=0&&bestR>=0.6){
+    if(bestI>=0&&bestSim>=0.5){
       used.add(bestI);
-      points+=bestR>=0.99?1:bestR>=0.8?0.75:0.45;
+      points+=bestSim>=0.97?1:bestSim>=0.88?0.92:bestSim>=0.75?0.8
+        :bestSim>=0.6?0.65:0.5;
+    }else if(bestI>=0){
+      points+=bestSim*0.4;
     }
   });
   return Math.round(points/t.length*100);
 }
 function speakingDiff(target,transcript){
-  const norm=function(x){ return x.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean); };
-  const heard=norm(transcript);
+  const heard=speakNormWords(transcript);
   const used=new Set();
-  return norm(target).map(function(w){
-    const i=heard.findIndex(function(x,idx){ return !used.has(idx)&&x===w; });
-    if(i>=0){ used.add(i); return '<span class="diff-ok">'+esc(w)+'</span>'; }
-    return '<span class="diff-miss">'+esc(w)+'</span>';
+  return speakNormWords(target).map(function(w){
+    let bestI=-1,bestSim=0;
+    heard.forEach(function(x,idx){
+      if(used.has(idx)) return;
+      const sim=speakWordSim(w,x);
+      if(sim>bestSim){ bestSim=sim; bestI=idx; }
+    });
+    if(bestI>=0&&bestSim>=0.5) used.add(bestI);
+    const cls=bestSim>=0.88?"diff-ok":bestSim>=0.5?"diff-near":"diff-miss";
+    return '<span class="'+cls+'">'+esc(w)+'</span>';
   }).join(" ");
+}
+/* 依差異類型給提示：同音、母音、字尾、漏字 */
+function speakingHint(target,heard,score){
+  const t=speakNormWords(target), h=speakNormWords(heard);
+  if(!h.length) return "";
+  if(score>=97){
+    const homophone=t.some(function(w,i){
+      return h[i]&&h[i]!==w&&HOMOPHONE_OF[w]&&HOMOPHONE_OF[w].indexOf(h[i])>=0;
+    });
+    return homophone?"聽到的字和目標是同音字，發音正確，判對！":"";
+  }
+  for(let i=0;i<t.length;i++){
+    const w=t[i];
+    let best="",bestSim=0;
+    h.forEach(function(x,idx){
+      const sim=speakWordSim(w,x)-Math.abs(idx-i)*0.01;
+      if(sim>bestSim){ bestSim=sim; best=x; }
+    });
+    bestSim=best?speakWordSim(w,best):0;
+    if(bestSim>=0.88) continue;
+    if(best&&bestSim>=0.5){
+      const stemsA=speakStemVariants(w), stemsB=speakStemVariants(best);
+      let stemMatch=false;
+      stemsA.forEach(function(s){ if(stemsB.has(s)) stemMatch=true; });
+      if(stemMatch)
+        return "差在字尾：目標是「"+w+"」，聽到「"+best+"」，注意字尾 s／ed／ing 的音要唸出來（或不要多加）。";
+      if(speakConsonants(w)&&speakConsonants(w)===speakConsonants(best)){
+        if(w==="eight"||/eigh/.test(w))
+          return "差在母音：目標「"+w+"」的 eigh- 是長母音 /eɪ/（像「欸」拉長），聽起來像「"+best+"」。把母音唸長一點、嘴巴張開一點再試。";
+        return "差在母音：目標是「"+w+"」，聽到「"+best+"」，子音對了，母音再唸清楚、拉長一點。先按「慢速聽正確發音」跟著唸。";
+      }
+      return "目標是「"+w+"」，聽到比較像「"+best+"」。先慢速聽一次正確發音，再跟著唸。";
+    }
+    return "沒有聽到「"+w+"」。先慢速聽一次正確發音，把手機拿近一點大聲唸。";
+  }
+  return "";
 }
 function speakSupport(){
   const ua=navigator.userAgent||"";
@@ -9888,18 +10904,26 @@ function failHtml(title,detail){
     + '<button class="btn small" type="button" data-action="mictest">測試麥克風音量</button>'
     + '</div></div>';
 }
-function scoreHtml(score,heard,target,self){
+function scoreHtml(score,heard,target,self,alts){
   const stars=score>=90?5:score>=75?4:score>=55?3:score>=35?2:1;
   const praise=score>=90?"唸得非常好！":score>=75?"很好，再注意一點點細節。":score>=55?"不錯，聽一次發音再跟讀看看。":"再試一次，先聽發音慢慢唸。";
   let html='<div class="stars">'+"★".repeat(stars)+"☆".repeat(5-stars)+'</div>'
     + '<div style="font-size:26px;font-weight:800">'+score+' 分'+(self?' <span class="note">（自己評分）</span>':"")+'</div>'
     + '<div>'+praise+'</div>';
-  if(!self)
+  if(!self){
+    const hint=speakingHint(target,heard,score);
     html+='<div style="margin-top:6px">目標：'+speakingDiff(target,heard)+'</div>'
-      + '<div class="note">綠色是唸對的字，紅色波浪線是沒聽到或唸錯的字。聽到你唸：'+esc(heard)+'</div>';
+      + '<div class="note">綠色唸對、橘色接近（部分分數）、紅色波浪線沒聽到。聽到你唸：「'+esc(heard)+'」'
+      + (alts&&alts.length>1?'；其他可能聽到的：'+alts.slice(1,4).map(function(x){return "「"+esc(x)+"」";}).join("、"):"")
+      + '</div>'
+      + (hint?'<div class="note" style="margin-top:5px">💡 '+esc(hint)+'</div>':"")
+      + (score<55?'<div class="note" style="margin-top:5px">🔊 分數偏低也可能是音量太小或環境太吵：把手機拿近一點（約 20–30 公分）、到安靜一點的地方大聲唸，或先測試麥克風音量。口說分數不會卡住進度，可以直接換下一個字。</div>':"");
+  }
   html+='<div class="selfrow">'
     + '<button class="btn small primary" type="button" data-action="retry">再唸一次</button>'
+    + speakBtn(target,"慢速聽正確發音",true)
     + '<button class="btn small" type="button" data-action="record">錄音聽自己唸</button>'
+    + (score<55&&!self?'<button class="btn small" type="button" data-action="mictest">測試麥克風音量</button>':"")
     + '<button class="btn small" type="button" data-action="next">下一個字</button></div>';
   return html;
 }
@@ -9953,7 +10977,7 @@ function renderSpeakCard(resultHtml){
     + '<div>'+kkHtml(w)+' <span class="qpos">'+esc(w.zh)+'</span></div>'
     + (speakState.mode==="sentence"&&w.exEn?highlightExample(w,{swap:false}):"")
     + '<div class="btnrow" style="justify-content:center;margin:14px 0">'
-    + speakBtn(target,"先聽發音")
+    + speakBtn(target,"先聽發音")+speakBtn(target,"慢速聽",true)
     + '<button class="btn small" type="button" id="speakNext">換一個字</button></div>'
     + '<button class="micbtn" type="button" id="micBtn">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg>'
@@ -10112,7 +11136,7 @@ function toggleListening(target){
   const st=speakState;
   st.rec=rec; st.settled=false; st.interim="";
   rec.lang=settings.accent==="gb"?"en-GB":"en-US";
-  rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=5;
+  rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=10;
   function settle(html){
     if(st.settled) return;
     st.settled=true; st.listening=false;
@@ -10120,13 +11144,13 @@ function toggleListening(target){
     renderSpeakCard(html);
     const r=$("speakResult"); if(r) setTimeout(function(){ r.scrollIntoView({behavior:"smooth",block:"nearest"}); },60);
   }
-  function settleScore(heard){
+  function settleScore(heard,alts){
     const score=scoreSpeaking(target,heard);
     buzz(score>=55?60:[90,60,90]);
     playFeedbackSound(score>=55);
     speakLog.count++; speakLog.totalScore+=score; renderHistory();
     if(window.__classOnSpeaking) __classOnSpeaking(target,score,false);
-    settle(scoreHtml(score,heard,target,false));
+    settle(scoreHtml(score,heard,target,false,alts));
   }
   rec.onstart=function(){
     st.listening=true;
@@ -10135,19 +11159,32 @@ function toggleListening(target){
   };
   rec.onresult=function(e){
     let interim="",finalBest="",finalScore=-1;
+    const altSet=[];
     for(let i=e.resultIndex;i<e.results.length;i++){
       const res=e.results[i];
       if(res.isFinal){
+        /* 多候選取最佳比對：同音/近音候選（eight/ate）優先採用 */
         for(let j=0;j<res.length;j++){
-          const t=res[j].transcript;
-          const sc=scoreSpeaking(target,t);
+          const t=(res[j].transcript||"").trim();
+          if(!t) continue;
+          if(altSet.indexOf(t)<0) altSet.push(t);
+          const sc=scoreSpeaking(target,t)+(res[j].confidence||0)*2;
           if(sc>finalScore){ finalScore=sc; finalBest=t; }
         }
       }else if(res[0]){
-        interim+=res[0].transcript;
+        let bestInterim=res[0].transcript,bestInterimScore=-1;
+        for(let j=0;j<res.length;j++){
+          const sc=scoreSpeaking(target,res[j].transcript);
+          if(sc>bestInterimScore){ bestInterimScore=sc; bestInterim=res[j].transcript; }
+        }
+        interim+=bestInterim;
       }
     }
-    if(finalBest){ settleScore(finalBest.trim()); return; }
+    if(finalBest){
+      altSet.sort(function(x,y){ return scoreSpeaking(target,y)-scoreSpeaking(target,x); });
+      settleScore(finalBest.trim(),altSet);
+      return;
+    }
     if(interim.trim()){
       st.interim=interim.trim();
       setLive("聽到你唸："+st.interim);
@@ -10298,16 +11335,25 @@ function fbRecheckMicPermission(){
     else fbShow(fbFailHtml("還是無法開啟麥克風。",micOtherErrText(err)));
   });
 }
-function fbScoreHtml(score,heard,self){
+function fbScoreHtml(score,heard,self,alts){
   const stars=score>=90?5:score>=75?4:score>=55?3:score>=35?2:1;
   let html='<span class="stars">'+"★".repeat(stars)+"☆".repeat(5-stars)+'</span> '
     + '<strong style="font-size:20px">'+score+' 分</strong>'+(self?' <span class="note">（自己評分）</span>':"");
-  if(!self)
+  if(!self){
+    const hint=speakingHint(fbSpeak.target,heard,score);
     html+='<div>目標：'+speakingDiff(fbSpeak.target,heard)+'</div>'
-      + '<div class="note">綠色是唸對的字，紅色波浪線是沒聽到或唸錯的字。聽到你唸：'+esc(heard)+'</div>';
+      + '<div class="note">綠色唸對、橘色接近（部分分數）、紅色波浪線沒聽到。聽到你唸：「'+esc(heard)+'」'
+      + (alts&&alts.length>1?'；其他可能聽到的：'+alts.slice(1,4).map(function(x){return "「"+esc(x)+"」";}).join("、"):"")
+      + '</div>'
+      + (hint?'<div class="note" style="margin-top:5px">💡 '+esc(hint)+'</div>':"")
+      + (score<55?'<div class="note" style="margin-top:5px">🔊 也可能是音量太小或環境太吵：靠近一點（約 20–30 公分）、安靜處大聲唸，或先測試麥克風音量。口說不影響本題成績與進度。</div>':"");
+  }
   html+='<div class="selfrow" style="justify-content:flex-start">'
     + '<button class="btn small primary" type="button" data-fbaction="retry">再唸一次</button>'
-    + '<button class="btn small" type="button" data-fbaction="record">錄音聽自己唸</button></div>';
+    + speakBtn(fbSpeak.target,"慢速聽正確發音",true)
+    + '<button class="btn small" type="button" data-fbaction="record">錄音聽自己唸</button>'
+    + (score<55&&!self?'<button class="btn small" type="button" data-fbaction="mictest">測試麥克風音量</button>':"")
+    + '</div>';
   return html;
 }
 function fbFailHtml(title,detail){
@@ -10337,7 +11383,7 @@ function fbSpeakPractice(target,btn){
   const rec=new Ctor();
   st.rec=rec; st.settled=false; st.interim="";
   rec.lang=settings.accent==="gb"?"en-GB":"en-US";
-  rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=5;
+  rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=10;
   function settle(html){
     if(st.settled) return;
     st.settled=true; st.listening=false;
@@ -10345,12 +11391,12 @@ function fbSpeakPractice(target,btn){
     fbSetBtn(null,false);
     fbShow(html);
   }
-  function settleScore(heard){
+  function settleScore(heard,alts){
     const score=scoreSpeaking(target,heard);
     buzz(score>=55?60:[90,60,90]); playFeedbackSound(score>=55);
     speakLog.count++; speakLog.totalScore+=score; renderHistory();
     if(window.__classOnSpeaking) __classOnSpeaking(target,score,false);
-    settle(fbScoreHtml(score,heard,false));
+    settle(fbScoreHtml(score,heard,false,alts));
   }
   rec.onstart=function(){
     st.listening=true; fbSetBtn("聆聽中…",true);
@@ -10358,16 +11404,31 @@ function fbSpeakPractice(target,btn){
   };
   rec.onresult=function(e){
     let interim="",best="",bestScore=-1;
+    const altSet=[];
     for(let i=e.resultIndex;i<e.results.length;i++){
       const res=e.results[i];
       if(res.isFinal){
         for(let j=0;j<res.length;j++){
-          const t=res[j].transcript, sc=scoreSpeaking(target,t);
+          const t=(res[j].transcript||"").trim();
+          if(!t) continue;
+          if(altSet.indexOf(t)<0) altSet.push(t);
+          const sc=scoreSpeaking(target,t)+(res[j].confidence||0)*2;
           if(sc>bestScore){ bestScore=sc; best=t; }
         }
-      }else if(res[0]) interim+=res[0].transcript;
+      }else if(res[0]){
+        let bestInterim=res[0].transcript,bestInterimScore=-1;
+        for(let j=0;j<res.length;j++){
+          const sc=scoreSpeaking(target,res[j].transcript);
+          if(sc>bestInterimScore){ bestInterimScore=sc; bestInterim=res[j].transcript; }
+        }
+        interim+=bestInterim;
+      }
     }
-    if(best){ settleScore(best.trim()); return; }
+    if(best){
+      altSet.sort(function(x,y){ return scoreSpeaking(target,y)-scoreSpeaking(target,x); });
+      settleScore(best.trim(),altSet);
+      return;
+    }
     if(interim.trim()){
       st.interim=interim.trim();
       const live=$("fbLive"); if(live) live.textContent="聽到你唸："+st.interim;
@@ -11035,7 +12096,8 @@ function cSaveDb(db){ cStore(LS_DB,db); }
 function cBlankDaily(){ return {total:0,correct:0,stars:0,sessions:0,seconds:0,speaking:0,speakScore:0,flip:0}; }
 function cBlankProfile(nickname){
   return {nickname:nickname,total:0,correct:0,stars:0,streak:0,lastDone:"",
-    game:null,wrongWords:[],daily:{},sessions:[],speak:{count:0,totalScore:0},lastActive:0};
+    game:null,wrongWords:[],daily:{},sessions:[],speak:{count:0,totalScore:0},lastActive:0,
+    myWords:null,deletedWords:{},wordsSupported:false};
 }
 function cNormalizeProfile(p,nickname){
   var out=cBlankProfile(nickname||(p&&p.nickname)||"");
@@ -11048,6 +12110,9 @@ function cNormalizeProfile(p,nickname){
   out.sessions=Array.isArray(p.sessions)?p.sessions.slice(-60):[];
   if(p.speak) out.speak={count:p.speak.count|0,totalScore:Number(p.speak.totalScore)||0};
   out.lastActive=Number(p.lastActive)||0;
+  out.myWords=Array.isArray(p.myWords)?p.myWords.slice(0,1000):null;
+  out.deletedWords=(p.deletedWords&&typeof p.deletedWords==="object")?p.deletedWords:{};
+  out.wordsSupported=!!p.wordsSupported||Array.isArray(p.myWords);
   return out;
 }
 function cSnapshotProfile(){
@@ -11058,6 +12123,11 @@ function cSnapshotProfile(){
   cProfile.game=JSON.parse(JSON.stringify(game));
   cProfile.wrongWords=Array.from(wrongBook.keys()).slice(0,300);
   cProfile.speak={count:speakLog.count,totalScore:speakLog.totalScore};
+  cProfile.myWords=myWords.slice(0,1000).map(function(w){
+    return {en:w.en,zh:w.zh||"",kk:w.kk||"",pos:w.pos||"",
+      exEn:w.exEn||"",exZh:w.exZh||"",ts:Number(w.ts)||0};
+  });
+  cProfile.deletedWords=Object.assign({},myWordsDeleted);
   if(cToday){ var _d=Object.assign({},cToday); delete _d._date; cProfile.daily[cTodayKey()]=_d; }
   cProfile.lastActive=Date.now();
   return cProfile;
@@ -11224,8 +12294,11 @@ var C_EVENT_LABELS={
   quiz_start:"開始測驗",answer:"作答",quiz_complete:"完成測驗",quiz_end:"結束測驗",
   speaking:"口說練習",flip_start:"開始配對遊戲",flip_pair:"配對成功",flip_miss:"配對再試",
   flip_complete:"完成配對遊戲",stage_pass:"闖關進度",sticker:"得到貼紙",daily_done:"完成每日任務",
+  fish_start:"開始聽音釣魚",fish_hit:"釣到單字",fish_miss:"釣魚再試",fish_complete:"完成聽音釣魚",
+  rain_start:"開始字母雨",rain_hit:"拼出單字",rain_miss:"字母雨再試",rain_complete:"完成字母雨",
+  bingo_start:"開始單字賓果",bingo_hit:"賓果圈到",bingo_miss:"賓果再試",bingo_complete:"賓果連線",
   word_add:"加入單字庫",word_edit:"編輯單字",word_delete:"刪除單字",import_words:"匯入單字",
-  export_words:"匯出單字庫",sheet_download:"下載測驗卷",rank_view:"查看排名"
+  export_words:"匯出單字庫",sheet_download:"下載測驗卷",rank_view:"查看排名",ocr_words:"拍照辨識"
 };
 function cLog(type,detail,result,value,extra){
   if(!cUser) return;
@@ -11291,7 +12364,8 @@ function cFlush(opts){
       cSnapshotProfile();
       payload.profile={total:cProfile.total,correct:cProfile.correct,stars:cProfile.stars,
         streak:cProfile.streak,lastDone:cProfile.lastDone,game:cProfile.game,
-        wrongWords:cProfile.wrongWords,speak:cProfile.speak};
+        wrongWords:cProfile.wrongWords,speak:cProfile.speak,
+        myWords:cProfile.myWords,deletedWords:cProfile.deletedWords};
       payload.daily=Object.assign({date:cTodayKey()},cToday||cBlankDaily());
     }
     jobs.push({group:g,payload:payload,isMe:isMe});
@@ -11302,7 +12376,8 @@ function cFlush(opts){
       nickname:cUser.nickname,token:cUser.token,events:[],
       profile:{total:cProfile.total,correct:cProfile.correct,stars:cProfile.stars,
         streak:cProfile.streak,lastDone:cProfile.lastDone,game:cProfile.game,
-        wrongWords:cProfile.wrongWords,speak:cProfile.speak},
+        wrongWords:cProfile.wrongWords,speak:cProfile.speak,
+        myWords:cProfile.myWords,deletedWords:cProfile.deletedWords},
       daily:Object.assign({date:cTodayKey()},cToday||cBlankDaily())}});
   }
   if(!jobs.length){ cRenderSyncNote(); return Promise.resolve(); }
@@ -11315,7 +12390,19 @@ function cFlush(opts){
         var acked={}; (data.acked||[]).forEach(function(id){acked[id]=true;});
         var rest=cQueue().filter(function(ev){ return !acked[ev.id]; });
         cSaveQueue(rest);
-        if(job.isMe) cProfileDirty=false;
+        if(job.isMe){
+          cProfileDirty=false;
+          if(Array.isArray(data.myWords)){
+            if(cProfile) cProfile.wordsSupported=true;
+            if(cAdoptCloudWords(data.myWords,data.deletedWords)){
+              /* 同步途中又有新變動：合併後再排一次補傳 */
+              cProfileDirty=true; cScheduleFlush(1500);
+            }
+          }else if(cProfile){
+            cProfile.wordsSupported=false; /* 後端尚未更新：單字庫暫只存本機 */
+          }
+          cRenderWordSyncNote();
+        }
       }).catch(function(e){ lastErr=e; });
     });
   });
@@ -11380,7 +12467,19 @@ function cRestoreState(profile){
   cProfile=cNormalizeProfile(profile,profile.nickname);
   cToday=Object.assign(cBlankDaily(),cProfile.daily[cTodayKey()]||{});
   cSetAccountKeys(cProfile.nickname);
-  try{ myWords=loadMyWords(); }catch(e){ myWords=[]; }
+  var localWords=[];
+  try{ localWords=loadMyWords(); }catch(e){ localWords=[]; }
+  /* 個人單字庫：這台裝置的與雲端載回的合併（聯集+刪除紀錄），不互相覆蓋 */
+  var mergedWords=mergeWordBanks(localWords,myWordsDeleted,
+    cProfile.myWords||[],cProfile.deletedWords||{});
+  myWords=mergedWords.words;
+  myWordsDeleted=mergedWords.deleted;
+  window.__suppressWordSync=true;
+  try{ saveMyWords(); }catch(e){}
+  window.__suppressWordSync=false;
+  if(cMode()==="cloud"&&cProfile.myWords
+     &&JSON.stringify(mergedWords.words)!==JSON.stringify(cProfile.myWords))
+    cProfileDirty=true;
   var g=defaultGame();
   if(cProfile.game){
     var saved=cProfile.game;
@@ -11457,7 +12556,7 @@ function cEnterGuest(){
     localStorage.removeItem(GAME_KEY);
     localStorage.removeItem(QUIZ_DRAFT_KEY);
   }catch(e){}
-  myWords=[]; game=defaultGame(); stats={total:0,correct:0};
+  myWords=[]; myWordsDeleted={}; game=defaultGame(); stats={total:0,correct:0};
   historyLog.length=0; speakLog.count=0; speakLog.totalScore=0;
   wrongBook.clear(); reviewMap.clear();
   settings.showEmoji=true; settings.showMascot=true; settings.showAnim=true;
@@ -11546,6 +12645,7 @@ function cDoLogin(){
   cHash(acc.salt+"|"+pin).then(function(ph){
     done();
     if(ph!==acc.pinHash){ cLoginMsg("PIN 碼不對，請再想一想，或請老師幫你重設","err"); return; }
+    if(acc.disabled){ cLoginMsg("這個帳號已被老師停用，請找老師確認","err"); return; }
     acc.lastActive=Date.now(); cSaveDb(db);
     cEnterAccount({nickname:acc.nickname,token:"",pinHash:ph,salt:acc.salt},
       acc.profile||cBlankProfile(acc.nickname),{});
@@ -11588,8 +12688,55 @@ function cSyncLoginButtons(){
   var top=c$("topLoginBtn");
   if(top) top.classList.toggle("hidden",!!cUser);
 }
+/* ---------- 個人單字庫雲端同步 ---------- */
+function cAdoptCloudWords(remoteWords,remoteDeleted){
+  var merged=mergeWordBanks(myWords,myWordsDeleted,remoteWords||[],remoteDeleted||{});
+  var differs=JSON.stringify(merged.words)!==JSON.stringify(remoteWords||[]);
+  myWords=merged.words;
+  myWordsDeleted=merged.deleted;
+  window.__suppressWordSync=true;
+  try{ saveMyWords(); }catch(e){}
+  window.__suppressWordSync=false;
+  try{ refreshMyWordsUI(); }catch(e){}
+  return differs;
+}
+window.__classOnMyWordsChanged=function(){
+  if(!cUser) return; /* 訪客單字庫不紀錄、不上傳 */
+  cMarkDirty();
+  cScheduleFlush(1200); /* 新增/刪除即時同步；離線由佇列與重試補傳 */
+  cRenderWordSyncNote();
+};
+window.__classWordSyncNote=function(){
+  if(cMode()==="local")
+    return "，已存在這台裝置（本機模式，不上傳），關掉重開還在。";
+  if(cProfile&&cProfile.wordsSupported)
+    return "，已存在這台裝置並會同步到老師雲端（離線先排隊、連上自動補傳），換裝置登入同帳號會自動載回。";
+  return "，已存在這台裝置；後端尚未更新，暫時還不能同步雲端（老師更新後端重新部署後會自動同步，不用重新加入）。";
+};
+function cRenderWordSyncNote(){
+  var el=c$("wordSyncNote");
+  if(!el) return;
+  if(!cUser){
+    el.className="msg info"; el.style.display="block";
+    el.textContent="未登入：單字庫只在這次練習使用，不紀錄、不上傳。登入後加入的單字才會同步到老師雲端，換裝置登入自動載回。";
+    return;
+  }
+  if(cMode()==="local"){
+    el.className="msg info"; el.style.display="block";
+    el.textContent="📱 本機模式：個人單字庫只存在這台裝置，不上傳。恢復雲端後登入會自動同步。";
+    return;
+  }
+  if(cProfile&&cProfile.wordsSupported){
+    el.className="msg ok"; el.style.display="block";
+    el.textContent="☁️ 個人單字庫同步中：新增／刪除即時同步到老師雲端，離線先排隊、連上自動補傳；換裝置登入同帳號自動載回。不同裝置的單字會合併，不會互相覆蓋。";
+  }else{
+    el.className="msg info"; el.style.display="block";
+    el.textContent="⚠️ 後端尚未更新到單字庫同步版：目前個人單字庫只存在這台裝置。老師把最新版後端程式貼回 Apps Script 並部署新版本後，就會自動同步，不用重新加入。";
+  }
+}
 function cRenderHome(){
   cSyncLoginButtons();
+  cRenderWordSyncNote();
   var box=c$("classHome");
   if(!box) return;
   if(!cUser){
@@ -11793,6 +12940,7 @@ function cTeacherDataLocal(date){
   Object.keys(db.accounts).forEach(function(k){
     var acc=db.accounts[k]; var p=cNormalizeProfile(acc.profile,acc.nickname);
     students.push({nickname:acc.nickname,createdAt:acc.createdAt||0,lastActive:acc.lastActive||0,
+      disabled:!!acc.disabled,
       total:p.total,correct:p.correct,stars:p.stars,streak:p.streak,lastDone:p.lastDone,
       wrongWords:p.wrongWords,speak:p.speak});
     Object.keys(p.daily).forEach(function(d){
@@ -11813,7 +12961,7 @@ function cTeacherDataLocal(date){
     });
   });
   events.sort(function(a,b){return a.time-b.time;});
-  return {students:students,daily:daily,sessions:sessions,events:events.slice(-1500)};
+  return {accounts:true,students:students,daily:daily,sessions:sessions,events:events.slice(-1500)};
 }
 function cDailyFor(data,nickname,date){
   var row=data.daily.find(function(d){
@@ -11848,6 +12996,8 @@ function cRenderTeacher(){
     +'<li>改過後端程式後，要「管理部署作業 → 編輯 → 版本選『新版本』→ 部署」才生效，網址不變。</li>'
     +'<li>先按「在新分頁開啟後端網址檢查」：看到 <code>{"ok":true,...}</code> 才算通；跳 Google 登入或「需要存取權」就是存取權沒開。</li>'
     +'<li>之前已部署過舊版後端程式的話，請複製下方最新版整份貼上取代（保留你改好的 <code>ADMIN_PASSWORD</code>），再部署新版本；新版支援備援連線通道，App 內嵌頁面擋 fetch 時也能連。</li>'
+    +'<li><strong>個人單字庫雲端同步也需要最新版後端</strong>：更新後學生登入會自動把個人單字庫同步到試算表（學生表自動多一欄「個人單字庫JSON」），換裝置登入自動載回、不同裝置合併不覆蓋；後端未更新前單字庫只存在學生裝置，畫面會提示。</li>'
+    +'<li><strong>帳號管理（停用／啟用、連同紀錄刪除）需要最新版後端</strong>：把下方後端程式整份貼回 Apps Script（保留 <code>ADMIN_PASSWORD</code>），再「管理部署作業 → 編輯 → 新版本」重新部署才會生效；學生表會自動多一欄「停用」，原有資料不用搬。後端未更新前，帳號管理只開放看清單、重置 PIN 與保留紀錄的刪除。</li>'
     +'<li>後端程式最上方 <code>ADMIN_PASSWORD</code> 要改成你的管理者密碼（至少 8 碼），老師後台才登得進去。</li>'
     +'</ul></div>'
     +'<details class="more"><summary>部署步驟（約 5 分鐘，只需做一次）</summary>'
@@ -12002,7 +13152,7 @@ function cBindAdminLogin(){
     btn.disabled=true; btn.textContent="登入中…";
     var date=cTodayKey();
     function enter(data){
-      cAdmin={password:pw,data:data,date:date,student:"",search:"",events:data.events||[]};
+      cAdmin={password:pw,data:data,date:date,student:"",search:"",events:data.events||[],acct:null,acctMsg:null};
       cRenderTeacher();
     }
     if(cMode()==="cloud"){
@@ -12102,9 +13252,10 @@ function cTeacherDashboardHtml(){
         +'<div class="rscore">⭐ '+d.stars+'<small>當日星星／累計 '+s.stars+'</small></div></button>';
     }).join("")
     +'</div>';
+  html+=cAccountManageHtml();
   if(cAdmin.student) html+=cTeacherStudentHtml();
   html+='<div class="card"><h2>📋 逐筆使用紀錄</h2>'
-    +'<p class="sub">登入、開始測驗、每題作答、口說、配對、闖關、貼紙、每日任務、加入／匯入單字等行為都會逐筆記錄'
+    +'<p class="sub">登入、開始測驗、每題作答、口說、配對、聽音釣魚、字母雨、單字賓果、闖關、貼紙、每日任務、加入／匯入單字等行為都會逐筆記錄'
     +(cAdmin.student?"（目前只看「"+cEsc(cAdmin.student)+"」）":"")+'，日期：'+date+'。</p>'
     +'<div id="adminEventsBox">'+cEventsHtml(cAdmin.events||[])+'</div></div>';
   return html;
@@ -12136,7 +13287,8 @@ function cTeacherStudentHtml(){
     return x.nickname.toLowerCase()===nick.toLowerCase();
   }).slice(-15).reverse();
   return '<div class="card" id="teacherStudentCard"><h2>🦊 '+cEsc(s.nickname)+' 的學習狀況</h2>'
-    +'<p class="sub">建立帳號 '+cFmtTime(s.createdAt)+'・最後活動 '+cFmtTime(s.lastActive)
+    +'<p class="sub">'+(s.disabled?"⛔ 目前停用中（不能登入，紀錄保留）・":"")
+    +'建立帳號 '+cFmtTime(s.createdAt)+'・最後活動 '+cFmtTime(s.lastActive)
     +'・累計答題 '+s.total+'（答對 '+s.correct+'，正確率 '+(s.total?cRate(s.correct,s.total)+"%":"—")
     +'）・累計星星 ⭐'+s.stars+'・連續 '+s.streak+' 天・口說 '+(s.speak?s.speak.count:0)
     +' 次'+(s.speak&&s.speak.count?"（平均 "+Math.round(s.speak.totalScore/s.speak.count)+" 分）":"")+'</p>'
@@ -12173,6 +13325,245 @@ function cTeacherStudentHtml(){
     +'<div class="msg" id="studentAdminMsg"></div>'
     +'</div>';
 }
+/* ---------- 帳號管理（全部帳號清單 / 重置 PIN / 停用啟用 / 刪除） ----------
+   只在管理者密碼驗證通過的後台渲染。雲端走 Apps Script 新 action（皆需管理者密碼）；
+   後端還是舊版時（adminData 沒有 accounts 標記）只開放清單、重置 PIN 與舊式刪除
+   （紀錄保留），停用/啟用與「連同紀錄刪除」顯示更新後端提示，不會壞掉。 */
+function cFmtDate(ts){
+  if(!ts) return "—";
+  var d=new Date(ts);
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+}
+function cBackendOld(){
+  return cMode()==="cloud"&&!(cAdmin&&cAdmin.data&&cAdmin.data.accounts);
+}
+function cAcctOldBackendNote(){
+  return "後端程式尚未更新到帳號管理版：目前可以看全部帳號、重置 PIN、刪除帳號（歷史紀錄保留）；"
+    +"「停用／啟用」和「連同全部紀錄一起刪除」需要先更新後端才會生效。"
+    +"更新方式：到下方「老師雲端設定」複製最新版後端程式，貼回 Apps Script 取代原內容"
+    +"（保留你改好的 ADMIN_PASSWORD），再「部署 → 管理部署作業 → 編輯 → 版本選『新版本』→ 部署」。網址不變，學生不用換連結。";
+}
+function cAccountManageHtml(){
+  var data=cAdmin.data;
+  var search=(cAdmin.search||"").toLowerCase();
+  var all=data.students.slice().sort(function(a,b){return (b.lastActive||0)-(a.lastActive||0);});
+  var disabledCount=all.filter(function(s){return s.disabled;}).length;
+  var shown=all.filter(function(s){
+    return !search||s.nickname.toLowerCase().indexOf(search)>=0;
+  });
+  var old=cBackendOld();
+  var html='<div class="card" id="accountManageCard"><h2>👥 帳號管理</h2>'
+    +'<p class="sub">全部 '+all.length+' 個帳號'+(disabledCount?"（停用中 "+disabledCount+" 個）":"")
+    +(search?"，目前搜尋顯示 "+shown.length+" 個":"")
+    +'。停用後不能登入、紀錄完整保留，隨時可啟用；刪除前會再確認一次，並可選紀錄要不要一起刪。</p>';
+  if(old) html+='<div class="msg info" style="display:block">⚠️ '+cEsc(cAcctOldBackendNote())+'</div>';
+  if(cAdmin.acctMsg) html+='<div class="msg '+cEsc(cAdmin.acctMsg.kind||"ok")+'" style="display:block">'
+    +cEsc(cAdmin.acctMsg.text)+'</div>';
+  if(!all.length) html+='<div class="emptybox">還沒有任何帳號。學生第一次用暱稱＋PIN 登入後，就會出現在這裡。</div>';
+  html+=shown.map(function(s){
+    var status=old?'<span class="acctstatus unknown">狀態需更新後端</span>'
+      :(s.disabled?'<span class="acctstatus off">已停用</span>'
+                  :'<span class="acctstatus">使用中</span>');
+    return '<div class="acctrow'+(s.disabled?" disabled-acct":"")+'">'
+      +'<div class="accttop"><div class="avatar" style="width:44px;height:44px;font-size:20px">'
+      +cEsc(s.nickname.slice(0,1))+'</div>'
+      +'<div class="acctmain"><div class="acctname">'+cEsc(s.nickname)+' '+status+'</div>'
+      +'<div class="acctsub">建立日 '+cFmtDate(s.createdAt)
+      +'・最後使用 '+(s.lastActive?cFmtDate(s.lastActive)+" "+cFmtClock(s.lastActive).slice(0,5):"—")
+      +'<br>累計星星 ⭐'+s.stars+'・累計答題 '+s.total+'（答對 '+s.correct
+      +(s.total?"，正確率 "+cRate(s.correct,s.total)+"%":"")+'）・連續 '+s.streak+' 天</div></div></div>'
+      +'<div class="acctactions">'
+      +'<button class="btn small" type="button" data-student="'+cEsc(s.nickname)+'">學習明細</button>'
+      +'<button class="btn small" type="button" data-acct="reset" data-nick="'+cEsc(s.nickname)+'">重置 PIN</button>'
+      +(old
+        ?'<button class="btn small" type="button" disabled title="需先更新後端程式">停用／啟用（需更新後端）</button>'
+        :(s.disabled
+          ?'<button class="btn small primary" type="button" data-acct="toggle" data-nick="'+cEsc(s.nickname)+'">啟用帳號</button>'
+          :'<button class="btn small" type="button" data-acct="toggle" data-nick="'+cEsc(s.nickname)+'">停用帳號</button>'))
+      +'<button class="btn small danger" type="button" data-acct="delete" data-nick="'+cEsc(s.nickname)+'">刪除帳號</button>'
+      +'</div>'
+      +cAcctPanelHtml(s,old)
+      +'</div>';
+  }).join("");
+  html+='</div>';
+  return html;
+}
+function cAcctPanelHtml(s,old){
+  var acct=cAdmin.acct;
+  if(!acct||acct.nick.toLowerCase()!==s.nickname.toLowerCase()) return "";
+  var nick=cEsc(s.nickname);
+  var selfNote=(cUser&&cUser.nickname.toLowerCase()===s.nickname.toLowerCase())
+    ?'<br>⚠️ 這是目前這台裝置登入中的帳號。':"";
+  if(acct.type==="reset"){
+    return '<div class="acctpanel"><b>重置「'+nick+'」的 PIN</b><br>'
+      +'學生忘記 PIN 時用。設定後請把新 PIN 告訴學生，舊 PIN 立刻失效。'
+      +'<input type="text" id="acctResetPin" maxlength="4" inputmode="numeric" placeholder="新的 4 位 PIN" autocomplete="off">'
+      +'<div class="btnrow"><button class="btn primary" type="button" id="acctConfirmBtn">確定重置 PIN</button>'
+      +'<button class="btn" type="button" id="acctCancelBtn">取消</button></div></div>';
+  }
+  if(acct.type==="toggle"){
+    return '<div class="acctpanel"><b>'+(s.disabled?"啟用":"停用")+'「'+nick+'」？</b><br>'
+      +(s.disabled
+        ?"啟用後，學生可以用原來的暱稱＋PIN 重新登入，之前的星星與紀錄都還在。"
+        :"停用後，學生不能再登入這個帳號（會看到「帳號已被老師停用」），星星與全部紀錄完整保留，隨時可以啟用。已經登入中的裝置會在下次登入時生效，期間的同步也會被後端擋下。")
+      +selfNote
+      +'<div class="btnrow"><button class="btn primary" type="button" id="acctConfirmBtn">確定'+(s.disabled?"啟用":"停用")+'</button>'
+      +'<button class="btn" type="button" id="acctCancelBtn">取消</button></div></div>';
+  }
+  if(acct.type==="delete"){
+    var mode=acct.deleteRecords?"records":"keep";
+    return '<div class="acctpanel danger-panel"><b>刪除帳號「'+nick+'」</b><br>'
+      +'刪除後學生不能再用這個帳號登入；同暱稱可以重新建立新帳號，星星與成績從零開始。'
+      +'請先選歷史紀錄怎麼處理：'
+      +'<label class="choice"><input type="radio" name="acctDeleteMode" value="records"'
+      +(mode==="records"?" checked":"")+(old?" disabled":"")+'>'
+      +'<span><b>連同全部紀錄一起刪除</b>：每日紀錄、測驗紀錄、使用紀錄裡這個暱稱的資料全部刪掉，無法復原。'
+      +(old?"（需先更新後端程式才能用）":"")+'</span></label>'
+      +'<label class="choice"><input type="radio" name="acctDeleteMode" value="keep"'
+      +(mode==="keep"?" checked":"")+'>'
+      +'<span><b>只刪帳號、保留歷史紀錄</b>：'
+      +(cMode()==="cloud"
+        ?"試算表裡的每日／測驗／使用紀錄保留，老師之後還查得到；學生重新建立同暱稱時是全新帳號。"
+        :"這台裝置會封存保留一份紀錄副本（不再出現在帳號清單，也不能登入）；學生重新建立同暱稱時是全新帳號。")
+      +'</span></label>'
+      +selfNote
+      +'<div class="btnrow"><button class="btn danger" type="button" id="acctConfirmBtn">'
+      +(acct.armed?"確定刪除「"+nick+"」，再按一次":"我了解，刪除這個帳號")+'</button>'
+      +'<button class="btn" type="button" id="acctCancelBtn">取消</button></div></div>';
+  }
+  return "";
+}
+function cAcctShowMsg(kind,text){
+  cAdmin.acctMsg={kind:kind,text:text};
+  cAdmin.acct=null;
+  return cReloadAdmin().catch(function(){
+    cRenderTeacher();
+  }).then(function(){
+    var card=c$("accountManageCard");
+    if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+function cAcctError(e){
+  var text=(e&&e.code==="bad_action")
+    ?"這個功能需要新版後端。"+cAcctOldBackendNote()
+    :((e&&e.message)||"操作失敗，請檢查網路後再試一次");
+  cAdmin.acctMsg={kind:"err",text:text};
+  cRenderTeacher();
+  var card=c$("accountManageCard");
+  if(card) card.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function cBindAccountManage(){
+  document.querySelectorAll("[data-acct]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var nick=b.getAttribute("data-nick"), type=b.getAttribute("data-acct");
+      var cur=cAdmin.acct;
+      cAdmin.acct=(cur&&cur.nick===nick&&cur.type===type)
+        ?null:{nick:nick,type:type,armed:false,deleteRecords:false};
+      cAdmin.acctMsg=null;
+      cRenderTeacher();
+      var pin=c$("acctResetPin");
+      if(pin) pin.focus();
+    });
+  });
+  var cancel=c$("acctCancelBtn");
+  if(cancel) cancel.addEventListener("click",function(){
+    cAdmin.acct=null; cRenderTeacher();
+  });
+  document.querySelectorAll('input[name="acctDeleteMode"]').forEach(function(r){
+    r.addEventListener("change",function(){
+      if(cAdmin.acct){
+        cAdmin.acct.deleteRecords=r.value==="records";
+        cAdmin.acct.armed=false;
+        cRenderTeacher();
+      }
+    });
+  });
+  var confirm=c$("acctConfirmBtn");
+  if(!confirm) return;
+  confirm.addEventListener("click",function(){
+    var acct=cAdmin.acct;
+    if(!acct) return;
+    var nick=acct.nick;
+    var student=cAdmin.data.students.find(function(x){
+      return x.nickname.toLowerCase()===nick.toLowerCase();
+    });
+    if(acct.type==="delete"&&!acct.armed){
+      acct.armed=true; cRenderTeacher(); return;
+    }
+    confirm.disabled=true; confirm.textContent="處理中…";
+    function fail(e){ cAcctError(e); }
+    if(acct.type==="reset"){
+      var pin=(c$("acctResetPin")||{}).value||"";
+      pin=pin.trim();
+      if(!/^\d{4}$/.test(pin)){
+        cAdmin.acctMsg={kind:"err",text:"新 PIN 要是 4 位數字"};
+        cRenderTeacher(); return;
+      }
+      var resetDone=function(){
+        cAcctShowMsg("ok","已把「"+nick+"」的 PIN 重設為 "+pin+"，請告訴學生用新 PIN 登入（舊 PIN 已失效）。");
+      };
+      if(cMode()==="cloud"){
+        cApi("adminResetPin",{adminPassword:cAdmin.password,nickname:nick,newPin:pin})
+          .then(resetDone).catch(fail);
+      }else{
+        var db=cDb(), acc=db.accounts[nick.toLowerCase()];
+        if(!acc){ fail(new Error("找不到這個帳號")); return; }
+        var salt=cSalt();
+        cHash(salt+"|"+pin).then(function(ph){
+          acc.salt=salt; acc.pinHash=ph; cSaveDb(db); resetDone();
+        });
+      }
+      return;
+    }
+    if(acct.type==="toggle"){
+      var toDisabled=!(student&&student.disabled);
+      var toggleDone=function(){
+        cAcctShowMsg("ok",toDisabled
+          ?"已停用「"+nick+"」：不能再登入，星星與紀錄完整保留；需要時按「啟用帳號」即可恢復。"
+          :"已啟用「"+nick+"」：學生可以用原來的暱稱＋PIN 登入，之前的紀錄都還在。");
+      };
+      if(cMode()==="cloud"){
+        cApi("adminSetDisabled",{adminPassword:cAdmin.password,nickname:nick,disabled:toDisabled})
+          .then(toggleDone).catch(fail);
+      }else{
+        var db2=cDb(), acc2=db2.accounts[nick.toLowerCase()];
+        if(!acc2){ fail(new Error("找不到這個帳號")); return; }
+        acc2.disabled=toDisabled; cSaveDb(db2); toggleDone();
+      }
+      return;
+    }
+    if(acct.type==="delete"){
+      var withRecords=!!acct.deleteRecords;
+      var deleteDone=function(res){
+        if(cAdmin.student&&cAdmin.student.toLowerCase()===nick.toLowerCase()) cAdmin.student="";
+        var extra="";
+        if(withRecords&&res&&res.deleted){
+          var n=(res.deleted.daily|0)+(res.deleted.sessions|0)+(res.deleted.events|0);
+          extra="（已一併刪除每日 "+(res.deleted.daily|0)+" 筆、測驗 "+(res.deleted.sessions|0)
+            +" 筆、使用紀錄 "+(res.deleted.events|0)+" 筆，共 "+n+" 筆）";
+        }
+        cAcctShowMsg("ok",withRecords
+          ?"已刪除帳號「"+nick+"」與全部紀錄"+extra+"。同暱稱可重新建立，成績從零開始。"
+          :"已刪除帳號「"+nick+"」，歷史紀錄已保留"
+            +(cMode()==="cloud"?"在試算表裡":"封存在這台裝置")
+            +"。同暱稱可重新建立，成績從零開始。");
+      };
+      if(cMode()==="cloud"){
+        cApi("adminDelete",{adminPassword:cAdmin.password,nickname:nick,deleteRecords:withRecords})
+          .then(deleteDone).catch(fail);
+      }else{
+        var db3=cDb(), key=nick.toLowerCase(), acc3=db3.accounts[key];
+        if(!acc3){ fail(new Error("找不到這個帳號")); return; }
+        if(!withRecords){
+          db3.archived=db3.archived||[];
+          db3.archived.push({nickname:acc3.nickname,deletedAt:Date.now(),
+            profile:acc3.profile,events:acc3.events||[]});
+        }
+        delete db3.accounts[key]; cSaveDb(db3); deleteDone(null);
+      }
+    }
+  });
+}
 function cReloadAdmin(){
   if(!cAdmin) return Promise.resolve();
   var date=cAdmin.date, student=cAdmin.student;
@@ -12195,6 +13586,7 @@ function cReloadAdmin(){
   return Promise.resolve();
 }
 function cBindTeacherDashboard(){
+  cBindAccountManage();
   var dateEl=c$("adminDate");
   if(dateEl) dateEl.addEventListener("change",function(){
     cAdmin.date=dateEl.value||cTodayKey();
@@ -12271,7 +13663,7 @@ function cBindTeacherDashboard(){
       if(!armed){
         armed=true; del.textContent="確定刪除？再按一次";
         msg.className="msg info";
-        msg.textContent="刪除後學生要用同暱稱重新建立帳號，成績從零開始。試算表裡的歷史紀錄會保留。";
+        msg.textContent="刪除後學生要用同暱稱重新建立帳號，成績從零開始。這裡刪除會保留歷史紀錄；要連同全部紀錄一起刪、或停用／啟用帳號，請用上方「帳號管理」清單。";
         setTimeout(function(){ armed=false; del.textContent="刪除此帳號"; },5000);
         return;
       }
@@ -12372,6 +13764,28 @@ window.__classOnFlipComplete=function(info){
   cMarkDirty(); cRenderHome();
   cScheduleFlush(800);
   cFetchLeaderboard(cRankPeriod,true);
+};
+/* 聽音釣魚 / 字母雨 / 單字賓果：未登入（訪客）完全不紀錄 */
+window.__classOnMiniGame=function(kind,phase,info){
+  if(!cUser) return;
+  info=info||{};
+  var t=cEnsureToday();
+  if(phase==="hit") t.stars+=info.stars|0;
+  if(phase==="complete"){
+    t.seconds+=info.seconds|0;
+    if(info.bonus) t.stars+=info.bonus|0;
+  }
+  cLog(kind+"_"+phase,info.detail||"",
+    phase==="miss"?"再試一次":phase==="hit"?"答對":phase==="start"?"成功":"完成",
+    info.value!=null?info.value:(info.stars|0));
+  if(phase==="complete"){
+    if(info.stickers&&info.stickers.length)
+      cLog("sticker","小遊戲換到貼紙 "+info.stickers.join(" "),"完成",info.stickers.length);
+    if(info.dailyDone)
+      cLog("daily_done","完成今日任務，連續 "+game.daily.streak+" 天","完成",game.daily.streak);
+  }
+  cMarkDirty(); cRenderHome();
+  if(phase==="complete"){ cScheduleFlush(800); cFetchLeaderboard(cRankPeriod,true); }
 };
 window.__classLog=function(type,detail,result,value){ if(!cUser) return; cLog(type,detail,result,value); cMarkDirty(); };
 
@@ -12486,7 +13900,7 @@ function cInit(){
     }else if(tries>60) clearInterval(iv);
   },500);
 }
-var C_BACKEND_CODE="// ============================================================\n// 英文測驗程式班級版 — 老師雲端後端（Google Apps Script）\n// 資料存在你 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。\n//\n// 部署步驟：\n// 1. 到 script.google.com 新增專案，把這整份程式貼上（取代原內容）。\n// 2. 把下面 ADMIN_PASSWORD 改成你的管理者密碼（至少 8 碼，不要用生日）。\n// 3. 按右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n//    執行身分：我；誰可以存取：任何人（所有人，不要選「只有我自己」）。按部署並授權。\n//    連不上（Failed to fetch）多半是存取權沒開「任何人」、用了 /dev 測試網址、\n//    或改程式後沒部署新版本。用無痕視窗開 /exec 網址看到 {\"ok\":true} 才算通。\n// 4. 複製產生的「網頁應用程式」網址（script.google.com/macros/s/.../exec）\n//    貼回班級版「老師」頁的後端網址欄位，按儲存並測試連線。\n// 之後若修改這份程式，要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效，網址不變。\n// ============================================================\n\nvar ADMIN_PASSWORD = \"請改成你的管理者密碼至少8碼\";\nvar DB_NAME = \"英文測驗班級版資料庫\";\n\nvar SH_STUDENTS = \"學生\";\nvar SH_DAILY = \"每日紀錄\";\nvar SH_SESSIONS = \"測驗紀錄\";\nvar SH_EVENTS = \"使用紀錄\";\n\nvar HEAD_STUDENTS = [\"暱稱\", \"PIN雜湊\", \"鹽\", \"建立時間\", \"最後活動\", \"累計答題\", \"累計答對\", \"累計星星\", \"連續天數\", \"最後完成任務日\", \"遊戲進度JSON\", \"錯題JSON\", \"口說次數\", \"口說總分\"];\nvar HEAD_DAILY = [\"日期\", \"暱稱\", \"答題數\", \"答對數\", \"星星\", \"測驗次數\", \"學習秒數\", \"口說次數\", \"口說總分\", \"配對次數\", \"更新時間\"];\nvar HEAD_SESSIONS = [\"時間\", \"日期\", \"暱稱\", \"範圍\", \"題數\", \"答對\", \"星星\", \"秒數\", \"錯題\", \"紀錄ID\"];\nvar HEAD_EVENTS = [\"時間\", \"日期\", \"暱稱\", \"行為\", \"內容\", \"結果\", \"數值\", \"紀錄ID\"];\n\nfunction dispatch(req) {\n  var action = String(req.action || \"\");\n  var lock = null;\n  if (action !== \"ping\") { lock = LockService.getScriptLock(); lock.waitLock(20000); }\n  try {\n    var out;\n    if (action === \"ping\") out = { ok: true, app: \"english-class\", version: \"2026-12-16\", time: Date.now() };\n    else if (action === \"login\") out = handleLogin(req, false);\n    else if (action === \"register\") out = handleLogin(req, true);\n    else if (action === \"sync\") out = handleSync(req);\n    else if (action === \"leaderboard\") out = handleLeaderboard(req);\n    else if (action === \"adminData\") out = handleAdminData(req);\n    else if (action === \"adminEvents\") out = handleAdminEvents(req);\n    else if (action === \"adminResetPin\") out = handleAdminResetPin(req);\n    else if (action === \"adminDelete\") out = handleAdminDelete(req);\n    else out = { ok: false, code: \"bad_action\", message: \"不支援的動作\" };\n    return out;\n  } catch (err) {\n    return { ok: false, code: \"server_error\", message: String(err && err.message ? err.message : err) };\n  } finally {\n    if (lock) lock.releaseLock();\n  }\n}\n\n// GET：瀏覽器直接開網址看健康狀態；帶 callback+payload 時走 JSONP 備援通道\n// （有些 App 內嵌頁面會擋跨站 fetch，script 載入不受 CORS 限制）\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  if (!p.payload) {\n    return jsonOut({ ok: true, app: \"english-class\", version: \"2026-12-16\", message: \"英文測驗班級版後端運作中\" });\n  }\n  var req = {};\n  try { req = JSON.parse(p.payload); } catch (err) { req = {}; }\n  var out = dispatch(req);\n  var cb = String(p.callback || \"\");\n  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(cb)) {\n    return ContentService.createTextOutput(cb + \"(\" + JSON.stringify(out) + \");\")\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return jsonOut(out);\n}\n\nfunction doPost(e) {\n  var req = {};\n  try { req = JSON.parse((e && e.postData && e.postData.contents) || \"{}\"); } catch (err) { req = {}; }\n  return jsonOut(dispatch(req));\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n// ---------- 試算表 ----------\nfunction getDb() {\n  var props = PropertiesService.getScriptProperties();\n  var id = props.getProperty(\"DB_ID\");\n  var ss = null;\n  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }\n  if (!ss) {\n    ss = SpreadsheetApp.create(DB_NAME);\n    props.setProperty(\"DB_ID\", ss.getId());\n  }\n  ensureSheet(ss, SH_STUDENTS, HEAD_STUDENTS);\n  ensureSheet(ss, SH_DAILY, HEAD_DAILY);\n  ensureSheet(ss, SH_SESSIONS, HEAD_SESSIONS);\n  ensureSheet(ss, SH_EVENTS, HEAD_EVENTS);\n  var first = ss.getSheets()[0];\n  if (first && first.getName() === \"工作表1\" && ss.getSheets().length > 1) {\n    try { ss.deleteSheet(first); } catch (e) {}\n  }\n  return ss;\n}\nfunction ensureSheet(ss, name, head) {\n  var sh = ss.getSheetByName(name);\n  if (!sh) sh = ss.insertSheet(name);\n  if (sh.getLastRow() === 0) {\n    sh.appendRow(head);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, head.length).setFontWeight(\"bold\");\n  }\n  return sh;\n}\nfunction sheetRows(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();\n}\nfunction fmtDateCell(v) {\n  if (v instanceof Date) {\n    return v.getFullYear() + \"-\" + pad2(v.getMonth() + 1) + \"-\" + pad2(v.getDate());\n  }\n  return normalizeDate(String(v || \"\"));\n}\nfunction pad2(n) { return (n < 10 ? \"0\" : \"\") + n; }\nfunction normalizeDate(s) {\n  var m = String(s || \"\").match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return String(s || \"\");\n  return m[1] + \"-\" + pad2(Number(m[2])) + \"-\" + pad2(Number(m[3]));\n}\nfunction num(v) { var n = Number(v); return isFinite(n) ? n : 0; }\n\n// ---------- 帳號 ----------\nfunction sha256(text) {\n  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);\n  return bytes.map(function (b) {\n    var v = (b < 0 ? b + 256 : b).toString(16);\n    return v.length === 1 ? \"0\" + v : v;\n  }).join(\"\");\n}\nfunction makeSalt() { return Utilities.getUuid().replace(/-/g, \"\"); }\nfunction serverSecret() {\n  var props = PropertiesService.getScriptProperties();\n  var s = props.getProperty(\"SECRET\");\n  if (!s) { s = makeSalt() + makeSalt(); props.setProperty(\"SECRET\", s); }\n  return s;\n}\nfunction tokenFor(nickname, pinHash) {\n  return sha256(serverSecret() + \"|\" + nickname.toLowerCase() + \"|\" + pinHash);\n}\nfunction cleanNickname(v) {\n  return String(v || \"\").trim().replace(/\\s+/g, \" \").slice(0, 12);\n}\nfunction findStudent(ss, nickname) {\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  for (var i = 0; i < rows.length; i++) {\n    if (String(rows[i][0]).toLowerCase() === key) return { row: i + 2, data: rows[i] };\n  }\n  return null;\n}\nfunction profileFromRow(ss, data) {\n  var nickname = String(data[0]);\n  var game = {};\n  try { game = JSON.parse(String(data[10] || \"{}\")) || {}; } catch (e) { game = {}; }\n  var wrong = [];\n  try { wrong = JSON.parse(String(data[11] || \"[]\")) || []; } catch (e) { wrong = []; }\n  var daily = {};\n  var dRows = sheetRows(ss.getSheetByName(SH_DAILY));\n  for (var i = 0; i < dRows.length; i++) {\n    if (String(dRows[i][1]).toLowerCase() !== nickname.toLowerCase()) continue;\n    daily[fmtDateCell(dRows[i][0])] = {\n      total: num(dRows[i][2]), correct: num(dRows[i][3]), stars: num(dRows[i][4]),\n      sessions: num(dRows[i][5]), seconds: num(dRows[i][6]),\n      speaking: num(dRows[i][7]), speakScore: num(dRows[i][8]), flip: num(dRows[i][9])\n    };\n  }\n  var sessions = [];\n  var sRows = sheetRows(ss.getSheetByName(SH_SESSIONS));\n  for (var j = 0; j < sRows.length; j++) {\n    if (String(sRows[j][2]).toLowerCase() !== nickname.toLowerCase()) continue;\n    sessions.push({\n      id: String(sRows[j][9] || \"\"), time: num(sRows[j][0]) || Date.parse(sRows[j][0]) || 0,\n      scope: String(sRows[j][3] || \"\"), total: num(sRows[j][4]), correct: num(sRows[j][5]),\n      stars: num(sRows[j][6]), seconds: num(sRows[j][7])\n    });\n  }\n  sessions = sessions.slice(-60);\n  return {\n    nickname: nickname,\n    total: num(data[5]), correct: num(data[6]), stars: num(data[7]),\n    streak: num(data[8]), lastDone: String(data[9] || \"\"),\n    game: game, wrongWords: wrong, daily: daily, sessions: sessions,\n    speak: { count: num(data[12]), totalScore: num(data[13]) },\n    lastActive: num(data[4]) || 0\n  };\n}\nfunction handleLogin(req, create) {\n  var nickname = cleanNickname(req.nickname);\n  var pin = String(req.pin || \"\");\n  if (nickname.length < 1) return { ok: false, code: \"bad_nickname\", message: \"請輸入暱稱\" };\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"PIN 碼要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, nickname);\n  if (!found) {\n    if (!create) return { ok: false, code: \"not_found\", message: \"這是新暱稱\" };\n    var salt = makeSalt();\n    var pinHash = sha256(salt + \"|\" + pin);\n    var now = Date.now();\n    ss.getSheetByName(SH_STUDENTS).appendRow(\n      [nickname, pinHash, salt, now, now, 0, 0, 0, 0, \"\", \"{}\", \"[]\", 0, 0]);\n    found = findStudent(ss, nickname);\n    return { ok: true, created: true, token: tokenFor(nickname, pinHash), profile: profileFromRow(ss, found.data) };\n  }\n  var data = found.data;\n  var hash = sha256(String(data[2]) + \"|\" + pin);\n  if (hash !== String(data[1])) return { ok: false, code: \"wrong_pin\", message: \"PIN 碼不對，請再想一想，或請老師幫你重設\" };\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 5).setValue(Date.now());\n  return { ok: true, created: false, token: tokenFor(String(data[0]), String(data[1])), profile: profileFromRow(ss, data) };\n}\nfunction authStudent(ss, req) {\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return null;\n  if (String(req.token || \"\") !== tokenFor(String(found.data[0]), String(found.data[1]))) return null;\n  return found;\n}\n\n// ---------- 同步：成績彙總 + 每日 + 逐筆使用紀錄 ----------\nfunction handleSync(req) {\n  var ss = getDb();\n  var found = authStudent(ss, req);\n  if (!found) return { ok: false, code: \"auth\", message: \"登入已失效，請重新登入\" };\n  var nickname = String(found.data[0]);\n  var now = Date.now();\n  var p = req.profile || {};\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var row = found.row;\n  // 累計值取較大者，避免換裝置或離線補傳時成績倒退\n  var total = Math.max(num(found.data[5]), num(p.total));\n  var correct = Math.max(num(found.data[6]), num(p.correct));\n  var stars = Math.max(num(found.data[7]), num(p.stars));\n  var speakCount = Math.max(num(found.data[12]), num(p.speak && p.speak.count));\n  var speakScore = Math.max(num(found.data[13]), num(p.speak && p.speak.totalScore));\n  sh.getRange(row, 5, 1, 10).setValues([[\n    now, total, correct, stars, num(p.streak), String(p.lastDone || \"\"),\n    JSON.stringify(p.game || {}).slice(0, 45000),\n    JSON.stringify((p.wrongWords || []).slice(0, 300)).slice(0, 45000),\n    speakCount, speakScore\n  ]]);\n  // 每日紀錄 upsert（同日取較大值合併多裝置）\n  if (req.daily && req.daily.date) {\n    var date = normalizeDate(req.daily.date);\n    var dSh = ss.getSheetByName(SH_DAILY);\n    var dRows = sheetRows(dSh);\n    var dRow = -1, old = null;\n    for (var i = 0; i < dRows.length; i++) {\n      if (fmtDateCell(dRows[i][0]) === date && String(dRows[i][1]).toLowerCase() === nickname.toLowerCase()) {\n        dRow = i + 2; old = dRows[i]; break;\n      }\n    }\n    var d = req.daily;\n    var vals = [date, nickname,\n      Math.max(old ? num(old[2]) : 0, num(d.total)),\n      Math.max(old ? num(old[3]) : 0, num(d.correct)),\n      Math.max(old ? num(old[4]) : 0, num(d.stars)),\n      Math.max(old ? num(old[5]) : 0, num(d.sessions)),\n      Math.max(old ? num(old[6]) : 0, num(d.seconds)),\n      Math.max(old ? num(old[7]) : 0, num(d.speaking)),\n      Math.max(old ? num(old[8]) : 0, num(d.speakScore)),\n      Math.max(old ? num(old[9]) : 0, num(d.flip)),\n      now];\n    if (dRow > 0) dSh.getRange(dRow, 1, 1, vals.length).setValues([vals]);\n    else dSh.appendRow(vals);\n  }\n  // 逐筆使用紀錄（以紀錄ID去重，離線補傳不會重複）\n  var events = Array.isArray(req.events) ? req.events.slice(0, 200) : [];\n  var acked = [];\n  if (events.length) {\n    var eSh = ss.getSheetByName(SH_EVENTS);\n    var existing = {};\n    var eRows = sheetRows(eSh);\n    var start = Math.max(0, eRows.length - 8000);\n    for (var k = start; k < eRows.length; k++) existing[String(eRows[k][7] || \"\")] = true;\n    var newRows = [], sessionRows = [];\n    var sSh = ss.getSheetByName(SH_SESSIONS);\n    var sExisting = {};\n    var sRows2 = sheetRows(sSh);\n    for (var q = Math.max(0, sRows2.length - 8000); q < sRows2.length; q++) sExisting[String(sRows2[q][9] || \"\")] = true;\n    events.forEach(function (ev) {\n      var id = String(ev.id || \"\");\n      if (!id) return;\n      acked.push(id);\n      if (existing[id]) return;\n      existing[id] = true;\n      var ts = num(ev.ts) || now;\n      newRows.push([ts, normalizeDate(ev.date || \"\"), nickname,\n        String(ev.label || ev.type || \"\").slice(0, 40),\n        String(ev.detail || \"\").slice(0, 500),\n        String(ev.result || \"\").slice(0, 200),\n        num(ev.value), id]);\n      if (ev.type === \"quiz_complete\" && ev.session && !sExisting[id]) {\n        var s = ev.session;\n        sessionRows.push([ts, normalizeDate(ev.date || \"\"), nickname,\n          String(s.scope || \"\").slice(0, 120), num(s.total), num(s.correct),\n          num(s.stars), num(s.seconds), String(s.wrongs || \"\").slice(0, 500), id]);\n      }\n    });\n    if (newRows.length) {\n      eSh.getRange(eSh.getLastRow() + 1, 1, newRows.length, HEAD_EVENTS.length).setValues(newRows);\n    }\n    if (sessionRows.length) {\n      sSh.getRange(sSh.getLastRow() + 1, 1, sessionRows.length, HEAD_SESSIONS.length).setValues(sessionRows);\n    }\n  }\n  return { ok: true, acked: acked, time: now };\n}\n\n// ---------- 排名（只回暱稱） ----------\nfunction handleLeaderboard(req) {\n  var ss = getDb();\n  var period = String(req.period || \"week\");\n  var today = normalizeDate(req.today || \"\");\n  var from = String(req.from || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS));\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY));\n  var agg = {};\n  students.forEach(function (r) {\n    agg[String(r[0]).toLowerCase()] = {\n      nickname: String(r[0]), stars: 0, total: 0, correct: 0, prevStars: 0,\n      streak: num(r[8]), allStars: num(r[7]), allTotal: num(r[5]), allCorrect: num(r[6])\n    };\n  });\n  var prevFrom = \"\";\n  if (from) {\n    var fp = from.split(\"-\");\n    var fd = new Date(Number(fp[0]), Number(fp[1]) - 1, Number(fp[2]) - 7);\n    prevFrom = fd.getFullYear() + \"-\" + pad2(fd.getMonth() + 1) + \"-\" + pad2(fd.getDate());\n  }\n  daily.forEach(function (r) {\n    var date = fmtDateCell(r[0]);\n    if (prevFrom && date >= prevFrom && date < from) {\n      var pa = agg[String(r[1]).toLowerCase()];\n      if (pa) pa.prevStars += num(r[4]);\n    }\n    var inRange = period === \"all\" ? true\n      : period === \"today\" ? date === today\n      : date >= from && date <= today;\n    if (!inRange) return;\n    var a = agg[String(r[1]).toLowerCase()];\n    if (!a) return;\n    a.stars += num(r[4]); a.total += num(r[2]); a.correct += num(r[3]);\n  });\n  var list = Object.keys(agg).map(function (k) {\n    var a = agg[k];\n    if (period === \"all\") { a.stars = a.allStars; a.total = a.allTotal; a.correct = a.allCorrect; }\n    delete a.allStars; delete a.allTotal; delete a.allCorrect;\n    return a;\n  });\n  list.sort(function (x, y) {\n    return y.stars - x.stars || y.correct - x.correct || y.total - x.total;\n  });\n  return { ok: true, period: period, list: list.slice(0, 100) };\n}\n\n// ---------- 管理者 ----------\nfunction checkAdmin(req) {\n  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.indexOf(\"請改成\") === 0) {\n    return { ok: false, code: \"admin_not_set\", message: \"請先在 Apps Script 程式最上方把 ADMIN_PASSWORD 改成你的管理者密碼，重新部署後再登入\" };\n  }\n  if (String(req.adminPassword || \"\") !== ADMIN_PASSWORD) {\n    return { ok: false, code: \"admin_wrong\", message: \"管理者密碼不對\" };\n  }\n  return null;\n}\nfunction handleAdminData(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS)).map(function (r) {\n    var wrong = [];\n    try { wrong = JSON.parse(String(r[11] || \"[]\")) || []; } catch (e) {}\n    return {\n      nickname: String(r[0]), createdAt: num(r[3]), lastActive: num(r[4]),\n      total: num(r[5]), correct: num(r[6]), stars: num(r[7]),\n      streak: num(r[8]), lastDone: String(r[9] || \"\"), wrongWords: wrong,\n      speak: { count: num(r[12]), totalScore: num(r[13]) }\n    };\n  });\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY)).map(function (r) {\n    return {\n      date: fmtDateCell(r[0]), nickname: String(r[1]), total: num(r[2]),\n      correct: num(r[3]), stars: num(r[4]), sessions: num(r[5]),\n      seconds: num(r[6]), speaking: num(r[7]), speakScore: num(r[8]), flip: num(r[9])\n    };\n  }).slice(-3000);\n  var sessions = sheetRows(ss.getSheetByName(SH_SESSIONS)).map(function (r) {\n    return {\n      time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n      scope: String(r[3] || \"\"), total: num(r[4]), correct: num(r[5]),\n      stars: num(r[6]), seconds: num(r[7]), wrongs: String(r[8] || \"\")\n    };\n  }).slice(-1000);\n  var events = sheetRows(ss.getSheetByName(SH_EVENTS))\n    .filter(function (r) { return !date || fmtDateCell(r[1]) === date; })\n    .map(function (r) {\n      return {\n        time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n        label: String(r[3] || \"\"), detail: String(r[4] || \"\"),\n        result: String(r[5] || \"\"), value: num(r[6])\n      };\n    }).slice(-1500);\n  return { ok: true, students: students, daily: daily, sessions: sessions, events: events };\n}\nfunction handleAdminEvents(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var nickname = cleanNickname(req.nickname).toLowerCase();\n  var events = sheetRows(ss.getSheetByName(SH_EVENTS))\n    .filter(function (r) {\n      if (date && fmtDateCell(r[1]) !== date) return false;\n      if (nickname && String(r[2]).toLowerCase() !== nickname) return false;\n      return true;\n    })\n    .map(function (r) {\n      return {\n        time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n        label: String(r[3] || \"\"), detail: String(r[4] || \"\"),\n        result: String(r[5] || \"\"), value: num(r[6])\n      };\n    }).slice(-1500);\n  return { ok: true, events: events };\n}\nfunction handleAdminResetPin(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var pin = String(req.newPin || \"\");\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"新 PIN 要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var salt = makeSalt();\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  sh.getRange(found.row, 2).setValue(sha256(salt + \"|\" + pin));\n  sh.getRange(found.row, 3).setValue(salt);\n  return { ok: true };\n}\nfunction handleAdminDelete(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  ss.getSheetByName(SH_STUDENTS).deleteRow(found.row);\n  // 每日/測驗/使用紀錄保留在試算表，老師需要時可自行刪除\n  return { ok: true };\n}\n";
+var C_BACKEND_CODE="// ============================================================\n// 英文測驗程式班級版 — 老師雲端後端（Google Apps Script）\n// 資料存在你 Google 雲端硬碟的試算表「英文測驗班級版資料庫」。\n//\n// 部署步驟：\n// 1. 到 script.google.com 新增專案，把這整份程式貼上（取代原內容）。\n// 2. 把下面 ADMIN_PASSWORD 改成你的管理者密碼（至少 8 碼，不要用生日）。\n// 3. 按右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」\n//    執行身分：我；誰可以存取：任何人（所有人，不要選「只有我自己」）。按部署並授權。\n//    連不上（Failed to fetch）多半是存取權沒開「任何人」、用了 /dev 測試網址、\n//    或改程式後沒部署新版本。用無痕視窗開 /exec 網址看到 {\"ok\":true} 才算通。\n// 4. 複製產生的「網頁應用程式」網址（script.google.com/macros/s/.../exec）\n//    貼回班級版「老師」頁的後端網址欄位，按儲存並測試連線。\n// 之後若修改這份程式，要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效，網址不變。\n// 帳號管理＋單字庫同步版：個人單字庫同步到試算表（換裝置登入自動載回、\n// 不同裝置合併不覆蓋、刪除有紀錄不會被舊資料復活）；老師後台可停用/啟用帳號（停用不能登入、紀錄保留）、\n// 刪除帳號時可選連同全部紀錄一起刪。學生表會自動多一欄「停用」，原有資料不用搬。\n// 從舊版更新：整份貼上取代（保留你改好的 ADMIN_PASSWORD）後，部署新版本才生效。\n// ============================================================\n\nvar ADMIN_PASSWORD = \"請改成你的管理者密碼至少8碼\";\nvar DB_NAME = \"英文測驗班級版資料庫\";\n\nvar SH_STUDENTS = \"學生\";\nvar SH_DAILY = \"每日紀錄\";\nvar SH_SESSIONS = \"測驗紀錄\";\nvar SH_EVENTS = \"使用紀錄\";\n\nvar HEAD_STUDENTS = [\"暱稱\", \"PIN雜湊\", \"鹽\", \"建立時間\", \"最後活動\", \"累計答題\", \"累計答對\", \"累計星星\", \"連續天數\", \"最後完成任務日\", \"遊戲進度JSON\", \"錯題JSON\", \"口說次數\", \"口說總分\", \"停用\", \"個人單字庫JSON\"];\nvar HEAD_DAILY = [\"日期\", \"暱稱\", \"答題數\", \"答對數\", \"星星\", \"測驗次數\", \"學習秒數\", \"口說次數\", \"口說總分\", \"配對次數\", \"更新時間\"];\nvar HEAD_SESSIONS = [\"時間\", \"日期\", \"暱稱\", \"範圍\", \"題數\", \"答對\", \"星星\", \"秒數\", \"錯題\", \"紀錄ID\"];\nvar HEAD_EVENTS = [\"時間\", \"日期\", \"暱稱\", \"行為\", \"內容\", \"結果\", \"數值\", \"紀錄ID\"];\n\nfunction dispatch(req) {\n  var action = String(req.action || \"\");\n  var lock = null;\n  if (action !== \"ping\") { lock = LockService.getScriptLock(); lock.waitLock(20000); }\n  try {\n    var out;\n    if (action === \"ping\") out = { ok: true, app: \"english-class\", version: \"2026-12-16-acct\", time: Date.now() };\n    else if (action === \"login\") out = handleLogin(req, false);\n    else if (action === \"register\") out = handleLogin(req, true);\n    else if (action === \"sync\") out = handleSync(req);\n    else if (action === \"leaderboard\") out = handleLeaderboard(req);\n    else if (action === \"adminData\") out = handleAdminData(req);\n    else if (action === \"adminEvents\") out = handleAdminEvents(req);\n    else if (action === \"adminResetPin\") out = handleAdminResetPin(req);\n    else if (action === \"adminDelete\") out = handleAdminDelete(req);\n    else if (action === \"adminSetDisabled\") out = handleAdminSetDisabled(req);\n    else out = { ok: false, code: \"bad_action\", message: \"不支援的動作\" };\n    return out;\n  } catch (err) {\n    return { ok: false, code: \"server_error\", message: String(err && err.message ? err.message : err) };\n  } finally {\n    if (lock) lock.releaseLock();\n  }\n}\n\n// GET：瀏覽器直接開網址看健康狀態；帶 callback+payload 時走 JSONP 備援通道\n// （有些 App 內嵌頁面會擋跨站 fetch，script 載入不受 CORS 限制）\nfunction doGet(e) {\n  var p = (e && e.parameter) || {};\n  if (!p.payload) {\n    return jsonOut({ ok: true, app: \"english-class\", version: \"2026-12-16-acct\", message: \"英文測驗班級版後端運作中\" });\n  }\n  var req = {};\n  try { req = JSON.parse(p.payload); } catch (err) { req = {}; }\n  var out = dispatch(req);\n  var cb = String(p.callback || \"\");\n  if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(cb)) {\n    return ContentService.createTextOutput(cb + \"(\" + JSON.stringify(out) + \");\")\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return jsonOut(out);\n}\n\nfunction doPost(e) {\n  var req = {};\n  try { req = JSON.parse((e && e.postData && e.postData.contents) || \"{}\"); } catch (err) { req = {}; }\n  return jsonOut(dispatch(req));\n}\n\nfunction jsonOut(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\n// ---------- 試算表 ----------\nfunction getDb() {\n  var props = PropertiesService.getScriptProperties();\n  var id = props.getProperty(\"DB_ID\");\n  var ss = null;\n  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }\n  if (!ss) {\n    ss = SpreadsheetApp.create(DB_NAME);\n    props.setProperty(\"DB_ID\", ss.getId());\n  }\n  ensureSheet(ss, SH_STUDENTS, HEAD_STUDENTS);\n  ensureSheet(ss, SH_DAILY, HEAD_DAILY);\n  ensureSheet(ss, SH_SESSIONS, HEAD_SESSIONS);\n  ensureSheet(ss, SH_EVENTS, HEAD_EVENTS);\n  var first = ss.getSheets()[0];\n  if (first && first.getName() === \"工作表1\" && ss.getSheets().length > 1) {\n    try { ss.deleteSheet(first); } catch (e) {}\n  }\n  return ss;\n}\nfunction ensureSheet(ss, name, head) {\n  var sh = ss.getSheetByName(name);\n  if (!sh) sh = ss.insertSheet(name);\n  if (sh.getLastRow() === 0) {\n    sh.appendRow(head);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, head.length).setFontWeight(\"bold\");\n  } else if (sh.getLastColumn() < head.length) {\n    // 舊版試算表自動補新欄位表頭（例：帳號管理的「停用」欄），原有資料不用搬\n    var from = sh.getLastColumn() + 1;\n    sh.getRange(1, from, 1, head.length - from + 1)\n      .setValues([head.slice(from - 1)]).setFontWeight(\"bold\");\n  }\n  return sh;\n}\nfunction sheetRows(sh) {\n  var last = sh.getLastRow();\n  if (last < 2) return [];\n  return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();\n}\nfunction fmtDateCell(v) {\n  if (v instanceof Date) {\n    return v.getFullYear() + \"-\" + pad2(v.getMonth() + 1) + \"-\" + pad2(v.getDate());\n  }\n  return normalizeDate(String(v || \"\"));\n}\nfunction pad2(n) { return (n < 10 ? \"0\" : \"\") + n; }\nfunction normalizeDate(s) {\n  var m = String(s || \"\").match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (!m) return String(s || \"\");\n  return m[1] + \"-\" + pad2(Number(m[2])) + \"-\" + pad2(Number(m[3]));\n}\nfunction num(v) { var n = Number(v); return isFinite(n) ? n : 0; }\n\n// ---------- 帳號 ----------\nfunction sha256(text) {\n  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);\n  return bytes.map(function (b) {\n    var v = (b < 0 ? b + 256 : b).toString(16);\n    return v.length === 1 ? \"0\" + v : v;\n  }).join(\"\");\n}\nfunction makeSalt() { return Utilities.getUuid().replace(/-/g, \"\"); }\nfunction serverSecret() {\n  var props = PropertiesService.getScriptProperties();\n  var s = props.getProperty(\"SECRET\");\n  if (!s) { s = makeSalt() + makeSalt(); props.setProperty(\"SECRET\", s); }\n  return s;\n}\nfunction tokenFor(nickname, pinHash) {\n  return sha256(serverSecret() + \"|\" + nickname.toLowerCase() + \"|\" + pinHash);\n}\nfunction isDisabledCell(v) {\n  return v === true || v === 1 || String(v || \"\").toUpperCase() === \"TRUE\"\n    || String(v || \"\") === \"停用\" || String(v || \"\") === \"1\";\n}\nfunction cleanNickname(v) {\n  return String(v || \"\").trim().replace(/\\s+/g, \" \").slice(0, 12);\n}\nfunction findStudent(ss, nickname) {\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  for (var i = 0; i < rows.length; i++) {\n    if (String(rows[i][0]).toLowerCase() === key) return { row: i + 2, data: rows[i] };\n  }\n  return null;\n}\nfunction profileFromRow(ss, data) {\n  var nickname = String(data[0]);\n  var game = {};\n  try { game = JSON.parse(String(data[10] || \"{}\")) || {}; } catch (e) { game = {}; }\n  var wrong = [];\n  try { wrong = JSON.parse(String(data[11] || \"[]\")) || []; } catch (e) { wrong = []; }\n  var wordBank = { words: [], deleted: {} };\n  try {\n    var wb = JSON.parse(String(data[15] || \"{}\")) || {};\n    if (Array.isArray(wb.words)) wordBank.words = wb.words;\n    if (wb.deleted && typeof wb.deleted === \"object\") wordBank.deleted = wb.deleted;\n  } catch (e) {}\n  var daily = {};\n  var dRows = sheetRows(ss.getSheetByName(SH_DAILY));\n  for (var i = 0; i < dRows.length; i++) {\n    if (String(dRows[i][1]).toLowerCase() !== nickname.toLowerCase()) continue;\n    daily[fmtDateCell(dRows[i][0])] = {\n      total: num(dRows[i][2]), correct: num(dRows[i][3]), stars: num(dRows[i][4]),\n      sessions: num(dRows[i][5]), seconds: num(dRows[i][6]),\n      speaking: num(dRows[i][7]), speakScore: num(dRows[i][8]), flip: num(dRows[i][9])\n    };\n  }\n  var sessions = [];\n  var sRows = sheetRows(ss.getSheetByName(SH_SESSIONS));\n  for (var j = 0; j < sRows.length; j++) {\n    if (String(sRows[j][2]).toLowerCase() !== nickname.toLowerCase()) continue;\n    sessions.push({\n      id: String(sRows[j][9] || \"\"), time: num(sRows[j][0]) || Date.parse(sRows[j][0]) || 0,\n      scope: String(sRows[j][3] || \"\"), total: num(sRows[j][4]), correct: num(sRows[j][5]),\n      stars: num(sRows[j][6]), seconds: num(sRows[j][7])\n    });\n  }\n  sessions = sessions.slice(-60);\n  return {\n    nickname: nickname,\n    total: num(data[5]), correct: num(data[6]), stars: num(data[7]),\n    streak: num(data[8]), lastDone: String(data[9] || \"\"),\n    game: game, wrongWords: wrong, daily: daily, sessions: sessions,\n    speak: { count: num(data[12]), totalScore: num(data[13]) },\n    myWords: wordBank.words, deletedWords: wordBank.deleted,\n    lastActive: num(data[4]) || 0\n  };\n}\nfunction handleLogin(req, create) {\n  var nickname = cleanNickname(req.nickname);\n  var pin = String(req.pin || \"\");\n  if (nickname.length < 1) return { ok: false, code: \"bad_nickname\", message: \"請輸入暱稱\" };\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"PIN 碼要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, nickname);\n  if (!found) {\n    if (!create) return { ok: false, code: \"not_found\", message: \"這是新暱稱\" };\n    var salt = makeSalt();\n    var pinHash = sha256(salt + \"|\" + pin);\n    var now = Date.now();\n    ss.getSheetByName(SH_STUDENTS).appendRow(\n      [nickname, pinHash, salt, now, now, 0, 0, 0, 0, \"\", \"{}\", \"[]\", 0, 0, \"\", \"\"]);\n    found = findStudent(ss, nickname);\n    return { ok: true, created: true, token: tokenFor(nickname, pinHash), profile: profileFromRow(ss, found.data) };\n  }\n  var data = found.data;\n  var hash = sha256(String(data[2]) + \"|\" + pin);\n  if (hash !== String(data[1])) return { ok: false, code: \"wrong_pin\", message: \"PIN 碼不對，請再想一想，或請老師幫你重設\" };\n  if (isDisabledCell(data[14])) return { ok: false, code: \"disabled\", message: \"這個帳號已被老師停用，請找老師確認\" };\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 5).setValue(Date.now());\n  return { ok: true, created: false, token: tokenFor(String(data[0]), String(data[1])), profile: profileFromRow(ss, data) };\n}\nfunction authStudent(ss, req) {\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return null;\n  if (String(req.token || \"\") !== tokenFor(String(found.data[0]), String(found.data[1]))) return null;\n  if (isDisabledCell(found.data[14])) return null; // 停用帳號不能再同步紀錄\n  return found;\n}\n\n// ---------- 個人單字庫合併（與前端同一套規則，安全不覆蓋） ----------\n// 以英文小寫為鍵取聯集；同字取修改時間較新者；刪除紀錄較新就維持刪除。\nfunction mergeWordBank(aWords, aDeleted, bWords, bDeleted) {\n  var deleted = {};\n  [aDeleted, bDeleted].forEach(function (d) {\n    if (!d || typeof d !== \"object\") return;\n    Object.keys(d).forEach(function (k) {\n      var ts = num(d[k]), key = String(k).toLowerCase();\n      if (ts > (deleted[key] || 0)) deleted[key] = ts;\n    });\n  });\n  var byKey = {};\n  function score(w) { return (w.zh ? 2 : 0) + (w.kk ? 1 : 0) + (w.exEn ? 1 : 0); }\n  function consider(w) {\n    if (!w || !String(w.en || \"\").trim()) return;\n    var clean = {\n      en: String(w.en).trim(), zh: String(w.zh || \"\"), kk: String(w.kk || \"\"),\n      pos: String(w.pos || \"\"), exEn: String(w.exEn || \"\"), exZh: String(w.exZh || \"\"),\n      ts: num(w.ts)\n    };\n    var k = clean.en.toLowerCase(), cur = byKey[k];\n    if (!cur || clean.ts > cur.ts || (clean.ts === cur.ts && score(clean) > score(cur)))\n      byKey[k] = clean;\n  }\n  (Array.isArray(aWords) ? aWords : []).forEach(consider);\n  (Array.isArray(bWords) ? bWords : []).forEach(consider);\n  var words = Object.keys(byKey).map(function (k) { return byKey[k]; })\n    .filter(function (w) {\n      var d = deleted[w.en.toLowerCase()] || 0;\n      return !(d > 0 && d >= w.ts);\n    });\n  words.forEach(function (w) {\n    var k = w.en.toLowerCase();\n    if (deleted[k] && w.ts > deleted[k]) delete deleted[k];\n  });\n  words.sort(function (x, y) {\n    var a = x.en.toLowerCase(), b = y.en.toLowerCase();\n    return a < b ? -1 : a > b ? 1 : 0;\n  });\n  var delOut = {};\n  Object.keys(deleted).sort(function (x, y) { return deleted[y] - deleted[x]; })\n    .slice(0, 500).forEach(function (k) { delOut[k] = deleted[k]; });\n  return { words: words.slice(0, 1000), deleted: delOut };\n}\n\n// ---------- 同步：成績彙總 + 每日 + 逐筆使用紀錄 + 個人單字庫 ----------\nfunction handleSync(req) {\n  var ss = getDb();\n  var found = authStudent(ss, req);\n  if (!found) return { ok: false, code: \"auth\", message: \"登入已失效，請重新登入\" };\n  var nickname = String(found.data[0]);\n  var now = Date.now();\n  var p = req.profile || {};\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  var row = found.row;\n  // 累計值取較大者，避免換裝置或離線補傳時成績倒退\n  var total = Math.max(num(found.data[5]), num(p.total));\n  var correct = Math.max(num(found.data[6]), num(p.correct));\n  var stars = Math.max(num(found.data[7]), num(p.stars));\n  var speakCount = Math.max(num(found.data[12]), num(p.speak && p.speak.count));\n  var speakScore = Math.max(num(found.data[13]), num(p.speak && p.speak.totalScore));\n  sh.getRange(row, 5, 1, 10).setValues([[\n    now, total, correct, stars, num(p.streak), String(p.lastDone || \"\"),\n    JSON.stringify(p.game || {}).slice(0, 45000),\n    JSON.stringify((p.wrongWords || []).slice(0, 300)).slice(0, 45000),\n    speakCount, speakScore\n  ]]);\n  // 個人單字庫：與試算表既有資料合併後存回（不覆蓋其他裝置較新的單字），\n  // 合併結果回傳前端採用。舊前端沒送 myWords 時保持原資料不動。\n  var existingBank = { words: [], deleted: {} };\n  try {\n    var eb = JSON.parse(String(found.data[15] || \"{}\")) || {};\n    if (Array.isArray(eb.words)) existingBank.words = eb.words;\n    if (eb.deleted && typeof eb.deleted === \"object\") existingBank.deleted = eb.deleted;\n  } catch (e) {}\n  var mergedBank = Array.isArray(p.myWords)\n    ? mergeWordBank(existingBank.words, existingBank.deleted, p.myWords, p.deletedWords)\n    : existingBank;\n  if (Array.isArray(p.myWords)) {\n    sh.getRange(row, 16).setValue(JSON.stringify(mergedBank).slice(0, 45000));\n  }\n  // 每日紀錄 upsert（同日取較大值合併多裝置）\n  if (req.daily && req.daily.date) {\n    var date = normalizeDate(req.daily.date);\n    var dSh = ss.getSheetByName(SH_DAILY);\n    var dRows = sheetRows(dSh);\n    var dRow = -1, old = null;\n    for (var i = 0; i < dRows.length; i++) {\n      if (fmtDateCell(dRows[i][0]) === date && String(dRows[i][1]).toLowerCase() === nickname.toLowerCase()) {\n        dRow = i + 2; old = dRows[i]; break;\n      }\n    }\n    var d = req.daily;\n    var vals = [date, nickname,\n      Math.max(old ? num(old[2]) : 0, num(d.total)),\n      Math.max(old ? num(old[3]) : 0, num(d.correct)),\n      Math.max(old ? num(old[4]) : 0, num(d.stars)),\n      Math.max(old ? num(old[5]) : 0, num(d.sessions)),\n      Math.max(old ? num(old[6]) : 0, num(d.seconds)),\n      Math.max(old ? num(old[7]) : 0, num(d.speaking)),\n      Math.max(old ? num(old[8]) : 0, num(d.speakScore)),\n      Math.max(old ? num(old[9]) : 0, num(d.flip)),\n      now];\n    if (dRow > 0) dSh.getRange(dRow, 1, 1, vals.length).setValues([vals]);\n    else dSh.appendRow(vals);\n  }\n  // 逐筆使用紀錄（以紀錄ID去重，離線補傳不會重複）\n  var events = Array.isArray(req.events) ? req.events.slice(0, 200) : [];\n  var acked = [];\n  if (events.length) {\n    var eSh = ss.getSheetByName(SH_EVENTS);\n    var existing = {};\n    var eRows = sheetRows(eSh);\n    var start = Math.max(0, eRows.length - 8000);\n    for (var k = start; k < eRows.length; k++) existing[String(eRows[k][7] || \"\")] = true;\n    var newRows = [], sessionRows = [];\n    var sSh = ss.getSheetByName(SH_SESSIONS);\n    var sExisting = {};\n    var sRows2 = sheetRows(sSh);\n    for (var q = Math.max(0, sRows2.length - 8000); q < sRows2.length; q++) sExisting[String(sRows2[q][9] || \"\")] = true;\n    events.forEach(function (ev) {\n      var id = String(ev.id || \"\");\n      if (!id) return;\n      acked.push(id);\n      if (existing[id]) return;\n      existing[id] = true;\n      var ts = num(ev.ts) || now;\n      newRows.push([ts, normalizeDate(ev.date || \"\"), nickname,\n        String(ev.label || ev.type || \"\").slice(0, 40),\n        String(ev.detail || \"\").slice(0, 500),\n        String(ev.result || \"\").slice(0, 200),\n        num(ev.value), id]);\n      if (ev.type === \"quiz_complete\" && ev.session && !sExisting[id]) {\n        var s = ev.session;\n        sessionRows.push([ts, normalizeDate(ev.date || \"\"), nickname,\n          String(s.scope || \"\").slice(0, 120), num(s.total), num(s.correct),\n          num(s.stars), num(s.seconds), String(s.wrongs || \"\").slice(0, 500), id]);\n      }\n    });\n    if (newRows.length) {\n      eSh.getRange(eSh.getLastRow() + 1, 1, newRows.length, HEAD_EVENTS.length).setValues(newRows);\n    }\n    if (sessionRows.length) {\n      sSh.getRange(sSh.getLastRow() + 1, 1, sessionRows.length, HEAD_SESSIONS.length).setValues(sessionRows);\n    }\n  }\n  return { ok: true, acked: acked, time: now, myWords: mergedBank.words, deletedWords: mergedBank.deleted };\n}\n\n// ---------- 排名（只回暱稱） ----------\nfunction handleLeaderboard(req) {\n  var ss = getDb();\n  var period = String(req.period || \"week\");\n  var today = normalizeDate(req.today || \"\");\n  var from = String(req.from || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS));\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY));\n  var agg = {};\n  students.forEach(function (r) {\n    if (isDisabledCell(r[14])) return; // 停用帳號不進排名\n    agg[String(r[0]).toLowerCase()] = {\n      nickname: String(r[0]), stars: 0, total: 0, correct: 0, prevStars: 0,\n      streak: num(r[8]), allStars: num(r[7]), allTotal: num(r[5]), allCorrect: num(r[6])\n    };\n  });\n  var prevFrom = \"\";\n  if (from) {\n    var fp = from.split(\"-\");\n    var fd = new Date(Number(fp[0]), Number(fp[1]) - 1, Number(fp[2]) - 7);\n    prevFrom = fd.getFullYear() + \"-\" + pad2(fd.getMonth() + 1) + \"-\" + pad2(fd.getDate());\n  }\n  daily.forEach(function (r) {\n    var date = fmtDateCell(r[0]);\n    if (prevFrom && date >= prevFrom && date < from) {\n      var pa = agg[String(r[1]).toLowerCase()];\n      if (pa) pa.prevStars += num(r[4]);\n    }\n    var inRange = period === \"all\" ? true\n      : period === \"today\" ? date === today\n      : date >= from && date <= today;\n    if (!inRange) return;\n    var a = agg[String(r[1]).toLowerCase()];\n    if (!a) return;\n    a.stars += num(r[4]); a.total += num(r[2]); a.correct += num(r[3]);\n  });\n  var list = Object.keys(agg).map(function (k) {\n    var a = agg[k];\n    if (period === \"all\") { a.stars = a.allStars; a.total = a.allTotal; a.correct = a.allCorrect; }\n    delete a.allStars; delete a.allTotal; delete a.allCorrect;\n    return a;\n  });\n  list.sort(function (x, y) {\n    return y.stars - x.stars || y.correct - x.correct || y.total - x.total;\n  });\n  return { ok: true, period: period, list: list.slice(0, 100) };\n}\n\n// ---------- 管理者 ----------\nfunction checkAdmin(req) {\n  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.indexOf(\"請改成\") === 0) {\n    return { ok: false, code: \"admin_not_set\", message: \"請先在 Apps Script 程式最上方把 ADMIN_PASSWORD 改成你的管理者密碼，重新部署後再登入\" };\n  }\n  if (String(req.adminPassword || \"\") !== ADMIN_PASSWORD) {\n    return { ok: false, code: \"admin_wrong\", message: \"管理者密碼不對\" };\n  }\n  return null;\n}\nfunction handleAdminData(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var students = sheetRows(ss.getSheetByName(SH_STUDENTS)).map(function (r) {\n    var wrong = [];\n    try { wrong = JSON.parse(String(r[11] || \"[]\")) || []; } catch (e) {}\n    return {\n      nickname: String(r[0]), createdAt: num(r[3]), lastActive: num(r[4]),\n      disabled: isDisabledCell(r[14]),\n      total: num(r[5]), correct: num(r[6]), stars: num(r[7]),\n      streak: num(r[8]), lastDone: String(r[9] || \"\"), wrongWords: wrong,\n      speak: { count: num(r[12]), totalScore: num(r[13]) }\n    };\n  });\n  var daily = sheetRows(ss.getSheetByName(SH_DAILY)).map(function (r) {\n    return {\n      date: fmtDateCell(r[0]), nickname: String(r[1]), total: num(r[2]),\n      correct: num(r[3]), stars: num(r[4]), sessions: num(r[5]),\n      seconds: num(r[6]), speaking: num(r[7]), speakScore: num(r[8]), flip: num(r[9])\n    };\n  }).slice(-3000);\n  var sessions = sheetRows(ss.getSheetByName(SH_SESSIONS)).map(function (r) {\n    return {\n      time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n      scope: String(r[3] || \"\"), total: num(r[4]), correct: num(r[5]),\n      stars: num(r[6]), seconds: num(r[7]), wrongs: String(r[8] || \"\")\n    };\n  }).slice(-1000);\n  var events = sheetRows(ss.getSheetByName(SH_EVENTS))\n    .filter(function (r) { return !date || fmtDateCell(r[1]) === date; })\n    .map(function (r) {\n      return {\n        time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n        label: String(r[3] || \"\"), detail: String(r[4] || \"\"),\n        result: String(r[5] || \"\"), value: num(r[6])\n      };\n    }).slice(-1500);\n  return { ok: true, accounts: true, version: \"2026-12-16-acct\", students: students, daily: daily, sessions: sessions, events: events };\n}\nfunction handleAdminEvents(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var date = normalizeDate(req.date || \"\");\n  var nickname = cleanNickname(req.nickname).toLowerCase();\n  var events = sheetRows(ss.getSheetByName(SH_EVENTS))\n    .filter(function (r) {\n      if (date && fmtDateCell(r[1]) !== date) return false;\n      if (nickname && String(r[2]).toLowerCase() !== nickname) return false;\n      return true;\n    })\n    .map(function (r) {\n      return {\n        time: num(r[0]), date: fmtDateCell(r[1]), nickname: String(r[2]),\n        label: String(r[3] || \"\"), detail: String(r[4] || \"\"),\n        result: String(r[5] || \"\"), value: num(r[6])\n      };\n    }).slice(-1500);\n  return { ok: true, events: events };\n}\nfunction handleAdminResetPin(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var pin = String(req.newPin || \"\");\n  if (!/^\\d{4}$/.test(pin)) return { ok: false, code: \"bad_pin\", message: \"新 PIN 要是 4 位數字\" };\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var salt = makeSalt();\n  var sh = ss.getSheetByName(SH_STUDENTS);\n  sh.getRange(found.row, 2).setValue(sha256(salt + \"|\" + pin));\n  sh.getRange(found.row, 3).setValue(salt);\n  return { ok: true };\n}\nfunction handleAdminSetDisabled(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var found = findStudent(ss, cleanNickname(req.nickname));\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var disabled = req.disabled === true || String(req.disabled) === \"true\";\n  // 「停用」欄（第 15 欄）：停用後不能登入、不能同步、不進排名，紀錄完整保留\n  ss.getSheetByName(SH_STUDENTS).getRange(found.row, 15).setValue(disabled ? \"TRUE\" : \"\");\n  return { ok: true, disabled: disabled };\n}\nfunction deleteRowsByNickname(ss, sheetName, colIdx, nickname) {\n  var sh = ss.getSheetByName(sheetName);\n  var rows = sheetRows(sh);\n  var key = nickname.toLowerCase();\n  var count = 0;\n  for (var i = rows.length - 1; i >= 0; i--) {\n    if (String(rows[i][colIdx]).toLowerCase() === key) {\n      sh.deleteRow(i + 2);\n      count++;\n    }\n  }\n  return count;\n}\nfunction handleAdminDelete(req) {\n  var err = checkAdmin(req);\n  if (err) return err;\n  var ss = getDb();\n  var nickname = cleanNickname(req.nickname);\n  var found = findStudent(ss, nickname);\n  if (!found) return { ok: false, code: \"not_found\", message: \"找不到這個暱稱\" };\n  var withRecords = req.deleteRecords === true || String(req.deleteRecords) === \"true\";\n  var deleted = { daily: 0, sessions: 0, events: 0 };\n  if (withRecords) {\n    // 連同全部紀錄一起刪：每日紀錄（暱稱在第 2 欄）、測驗/使用紀錄（第 3 欄）\n    deleted.daily = deleteRowsByNickname(ss, SH_DAILY, 1, nickname);\n    deleted.sessions = deleteRowsByNickname(ss, SH_SESSIONS, 2, nickname);\n    deleted.events = deleteRowsByNickname(ss, SH_EVENTS, 2, nickname);\n  }\n  ss.getSheetByName(SH_STUDENTS).deleteRow(found.row);\n  // deleteRecords=false 時每日/測驗/使用紀錄保留在試算表，老師之後還查得到\n  return { ok: true, deleteRecords: withRecords, deleted: deleted };\n}\n";
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cInit);
 else cInit();
 })();
