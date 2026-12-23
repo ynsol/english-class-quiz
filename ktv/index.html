@@ -558,6 +558,13 @@ height:auto!important;max-height:none!important;overflow:visible!important;flex:
 .stage.fake-full .lyr-prev,.stage.fake-full .lyr-next{font-size:clamp(16px,4.6cqh,30px)!important;
 line-height:1.4!important;height:auto!important;max-height:none!important;
 overflow:visible!important;flex:0 0 auto!important}
+
+/* 歌詞逐字版：目前行改逐字 span 上色，不再用整行 background-clip 漸層
+   （漸層會讓換行後的兩排同時變色；逐字則第一排唱完才輪第二排） */
+.lyr-cur{background-image:none!important;-webkit-background-clip:initial!important;
+background-clip:initial!important;-webkit-text-fill-color:currentColor!important;color:#fff}
+.lyr-cur .lyr-ch{color:#fff;-webkit-text-fill-color:#fff;white-space:pre-wrap}
+.lyr-cur .lyr-ch.sung{color:#ffe600;-webkit-text-fill-color:#ffe600}
 </style>
 </head>
 <body>
@@ -875,7 +882,7 @@ overflow:visible!important;flex:0 0 auto!important}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 字幕不切版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 歌詞逐字版</b></p>
     </section>
   </main>
 
@@ -888,7 +895,7 @@ overflow:visible!important;flex:0 0 auto!important}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 字幕不切版</div>
+    <div class="version">網頁版 2026-12-23 歌詞逐字版</div>
   </footer>
 </div>
 
@@ -3553,6 +3560,48 @@ function splitLyricSegments(text){
   }
   return segs.length ? segs : [text];
 }
+
+/* 歌詞逐字版：目前段落逐字上色（唱到黃、未唱白），
+   換行時依字序推進，第一排全黃才輪第二排，不會兩排同時動。
+   每字一個 span，簡轉繁 observer 逐 text node 轉換，不會破壞 span。 */
+var lyrCurCharEls = [], lyrCurSungCount = -1;
+function lyrCharWeight(ch){
+  var code = ch.codePointAt(0) || 0;
+  return code === 32 ? 0.35 : code > 255 ? 1 : 0.55;
+}
+function lyrSungCount(text, pct){
+  var chars = Array.from(String(text || ""));
+  var total = chars.reduce(function(sum, ch){ return sum + lyrCharWeight(ch); }, 0) || 1;
+  var target = Math.min(100, Math.max(0, pct)) / 100 * total;
+  if (target >= total) return chars.length;
+  var acc = 0, count = 0;
+  for (var i = 0; i < chars.length; i++){
+    if (acc >= target) break;
+    count++; acc += lyrCharWeight(chars[i]);
+  }
+  return count;
+}
+function renderCurSegment(text){
+  var el = $("lyrCur");
+  el.innerHTML = "";
+  el.style.backgroundImage = "none";
+  lyrCurCharEls = Array.from(String(text || "")).map(function(ch){
+    var span = document.createElement("span");
+    span.className = "lyr-ch";
+    span.textContent = ch;
+    el.appendChild(span);
+    return span;
+  });
+  lyrCurSungCount = -1;
+}
+function paintCurSegment(text, pct){
+  var count = lyrSungCount(text, pct);
+  if (count === lyrCurSungCount) return;
+  lyrCurSungCount = count;
+  lyrCurCharEls.forEach(function(span, i){
+    span.classList.toggle("sung", i < count);
+  });
+}
 function lyricTick(){
   if (!state.current || !state.playerReady) return;
   state.lyricTickCount++;
@@ -3572,7 +3621,7 @@ function lyricTick(){
     $("lyrNext").textContent = splitLyricSegments(nextText)[0]; // 下一句：第一段
     state.curSegs = idx >= 0 ? splitLyricSegments(lines[idx].text || "♪") : [];
     if (idx < 0){
-      $("lyrCur").textContent = "♪ 前奏 ♪";
+      renderCurSegment("♪ 前奏 ♪");
       $("lyrCur").classList.remove("seg-long");
     }
   }
@@ -3593,15 +3642,12 @@ function lyricTick(){
     }
     if (segIdx !== state.curSeg){
       state.curSeg = segIdx; state.lastPct = -1;
-      $("lyrCur").textContent = state.curSegs[segIdx];
+      renderCurSegment(state.curSegs[segIdx]);
       $("lyrCur").classList.toggle("seg-long", lyricWeight(state.curSegs[segIdx]) > 12);
     }
     var p = Math.min(100, Math.max(0, (frac * totalW - segStart) / segW * 100));
-    if (Math.abs(p - state.lastPct) >= 2){
-      state.lastPct = p;
-      $("lyrCur").style.backgroundImage =
-        "linear-gradient(to right,#ffe600 " + p.toFixed(1) + "%,#ffffff " + p.toFixed(1) + "%)";
-    }
+    state.lastPct = p;
+    paintCurSegment(state.curSegs[segIdx], p); /* 逐字推進，換行不兩排同動 */
   }
 }
 /* 字幕開關：只藏歌詞 overlay，偏好記住下次沿用 */
