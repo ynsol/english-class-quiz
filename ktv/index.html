@@ -963,7 +963,7 @@ nav.pagetabs>button{flex:0 0 auto!important;width:auto!important;min-width:0!imp
 nav.pagetabs{width:min(var(--toolbar-w,620px),100vw)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;box-sizing:border-box!important;justify-content:center!important}
 nav.pagetabs>button{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:2px 6px!important}
 
-/* 影片隨窗版：設定/說明文字大幅精簡、詳細說明收合；
+/* 續播最上版：設定/說明文字大幅精簡、詳細說明收合；
    頁面寬度 1100->1280px 讓影片放大（仍置中不過寬），
    桌面影片預留 140->132px，按鈕/選單仍完整可見 */
 details.hint{cursor:pointer}
@@ -1301,7 +1301,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
       </div>
       <p class="hint">備份歌單、收藏、歌詞設定（不含 Key）。App 會自動備份到手機。</p>
       <details class="hint"><summary>使用說明</summary><ul><li>貼 YouTube 連結或歌單連結，就能播放。</li><li>歌詞會自動找；不對按「換歌詞」。</li><li>歌單會自動存，點歌名就能跳播。</li><li>沒播完，下次按「繼續播放」接著唱。</li><li>廣告無法拿掉，也不能升降 key。</li><li>快捷鍵：空白鍵暫停、N 切歌、R 重唱、F 全螢幕。</li></ul></details>
-      <p class="hint"><b>網頁版 2026-12-23 影片隨窗版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 續播最上版</b></p>
     </section>
   </main>
 
@@ -1314,7 +1314,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 
   <footer>
     <div>快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 影片隨窗版</div>
+    <div class="version">網頁版 2026-12-23 續播最上版</div>
   </footer>
 </div>
 
@@ -6048,7 +6048,7 @@ window.__ktvTest = { parseVideoId:parseVideoId, parsePlaylistId:parsePlaylistId,
    savePreset:savePreset, presetFor:presetFor, getPresets:getPresets, renderPresetCount:renderPresetCount };
 </script>
 <style>#lyricDiag{display:none!important}body.diag-open #lyricDiag:not([hidden]){display:block!important}
-/* 影片隨窗版：影片隨視窗縮放、歌詞與工具列無空隙 */
+/* 續播最上版：影片隨視窗縮放、歌詞與工具列無空隙 */
 .app{width:100%!important;max-width:none!important}
 .app[data-page="stage"] .stage:not(.fake-full){display:flex!important;flex-direction:column!important;height:100%!important;max-height:100%!important;padding:0!important}
 .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 118px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 118px)!important;margin:0 auto!important;flex:0 1 auto!important}
@@ -6077,5 +6077,17 @@ window.addEventListener('resize',syncToolbarW);
 document.addEventListener('click',function(){setTimeout(syncToolbarW,60);},true);
 try{new MutationObserver(function(){syncToolbarW();}).observe(document.getElementById('stageControls'),{childList:true,subtree:true,characterData:true});}catch(e){}
 setInterval(syncToolbarW,1500); syncToolbarW();
-})();</script></body>
+})();</script>
+<style>
+/* 續播最上版：續播浮窗在最上面；點歌/歌單/設定剛好寬置中，舞台影片隨窗不變 */
+.app[data-page="stage"] .resume-bar{position:fixed!important;top:6px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;z-index:960!important;width:max-content!important;max-width:min(720px,92vw)!important;margin:0!important}
+@media(min-width:768px){
+ .app[data-page="order"] .col-order,.app[data-page="playlists"] .col-side,.app[data-page="settings"] .col-settings{width:min(860px,100%)!important;max-width:860px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+ .app[data-page="order"] .layout,.app[data-page="playlists"] .layout,.app[data-page="settings"] .layout{width:min(860px,100%)!important;margin-left:auto!important;margin-right:auto!important}
+}
+@media(max-width:767px){
+ .app[data-page="order"] .col-order,.app[data-page="playlists"] .col-side,.app[data-page="settings"] .col-settings{width:100%!important;box-sizing:border-box!important}
+}
+</style>
+</body>
 </html>
