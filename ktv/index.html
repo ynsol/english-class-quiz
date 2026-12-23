@@ -661,6 +661,24 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 /* 無捲軸版：隱藏所有可見捲軸，保留捲動功能 */
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+
+/* 電腦滿屏版：舞台恰好一屏高、不捲頁；其他分頁在 app 內捲（捲軸隱藏） */
+@media (min-width:768px){
+ html,body{height:100dvh;overflow:hidden!important}
+ body{padding:12px 20px 0!important;box-sizing:border-box}
+ .app{height:calc(100dvh - 12px)!important;padding:0 0 96px!important;box-sizing:border-box}
+ .app[data-page="stage"]{overflow:hidden!important}
+ .app:not([data-page="stage"]){overflow-y:auto!important;overscroll-behavior:contain}
+ .app[data-page="stage"] .layout,.app[data-page="stage"] .col-stage{height:100%}
+ .app[data-page="stage"] .col-stage{display:flex;align-items:center}
+ .app[data-page="stage"] .status{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:950;width:max-content;max-width:min(720px,90vw);margin:0}
+ .app[data-page="stage"] .resume-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:950;width:max-content;max-width:min(720px,90vw);margin:0;background:rgba(18,13,34,.94);border-radius:14px;padding:8px 12px}
+ .app[data-page="stage"] .stage:not(.fake-full){width:100%!important;max-height:100%!important;overflow-y:auto!important;overscroll-behavior:contain;padding:14px 18px!important;display:flex;flex-direction:column}
+ .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 380px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 380px)!important;margin:0 auto!important;flex:0 0 auto}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{margin:10px auto 0!important;padding:10px 18px!important;width:100%}
+ .app[data-page="stage"] .now-row{padding:10px 4px 0!important}
+ .app[data-page="stage"] .stage-controls{padding:10px 0 0!important}
+}
 </style>
 </head>
 <body>
@@ -996,7 +1014,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 無捲軸版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 電腦滿屏版</b></p>
     </section>
   </main>
 
@@ -1009,7 +1027,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 無捲軸版</div>
+    <div class="version">網頁版 2026-12-23 電腦滿屏版</div>
   </footer>
 </div>
 
