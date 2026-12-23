@@ -583,7 +583,7 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
 .stage.fake-full .lyric-box:has(.plain:not([hidden])) .lyr-head{display:none}
 
-/* ===== 介面美化版：統一深色＋粉紫漸層（只改外觀，不改功能/版面結構） ===== */
+/* ===== 版面修正版：統一深色＋粉紫漸層（只改外觀，不改功能/版面結構） ===== */
 :root{--bg:#0d0a18;--panel:#1a1529;--panel2:#241c3a;--ink:#f5f1ff;--muted:#b3a9d6;--line:#3a2f5c;--accent:#e91e8c;--stage:#0a0714;--shadow:0 6px 18px rgba(0,0,0,.45)}
 body{background:radial-gradient(120% 60% at 50% -10%,#2b1650 0%,#150f28 45%,#0d0a18 100%) fixed,var(--bg);color:var(--ink)}
 .btn{border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#2e2450,#221a3e);color:#f5f1ff;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .08s,filter .15s}
@@ -611,6 +611,15 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 .stage.fake-full .lyr-head::before{content:"♪ "}
 .stage.fake-full .lyr-head:empty{display:none}
 .version{color:var(--muted)}
+
+/* 版面修正版：字縮小確保不溢出、膠囊不重疊、影片貼左 */
+.stage.fake-full{padding:0!important;margin:0!important}
+.stage.fake-full .video-box{left:0!important;margin:0!important;margin-left:0!important}
+.stage.fake-full .lyric-box{padding:76px 10px 70px!important;overflow:hidden!important;box-sizing:border-box!important}
+.stage.fake-full .lyr-head{top:10px!important;left:8px!important;right:8px!important;font-size:clamp(15px,3.6cqh,19px)!important;padding:5px 10px!important;box-sizing:border-box!important;max-width:calc(100% - 16px)!important}
+.stage.fake-full .lyr-cur{font-size:clamp(18px,5cqh,30px)!important;white-space:nowrap!important;overflow:hidden!important;max-width:100%!important}
+.stage.fake-full .lyr-prev,.stage.fake-full .lyr-next{font-size:clamp(13px,3.4cqh,20px)!important;white-space:nowrap!important;overflow:hidden!important;max-width:100%!important;padding:4px 8px!important;box-sizing:border-box!important}
+.lyr-prev,.lyr-cur,.lyr-next{white-space:nowrap!important;overflow:hidden!important;max-width:100%!important}
 </style>
 </head>
 <body>
@@ -932,7 +941,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 介面美化版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 版面修正版</b></p>
     </section>
   </main>
 
@@ -945,7 +954,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 介面美化版</div>
+    <div class="version">網頁版 2026-12-23 版面修正版</div>
   </footer>
 </div>
 
@@ -3656,17 +3665,21 @@ function paintCurSegment(text, pct){
 /* 歌詞整行版：整句一排不換行，太長就縮字級塞進欄寬（量實際寬度） */
 function fitLyricLine(el){
   if (!el) return;
-  el.style.fontSize = "";
+  el.style.removeProperty("font-size");
   var box = el.parentElement;
   if (!box) return;
   var cs = getComputedStyle(box);
-  var avail = box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-  if (avail <= 0) return; /* 隱藏中（小窗/切頁）量不到，回舞台/進全螢幕時會重縮 */
-  var w = el.scrollWidth;
-  if (w > avail){
-    var size = parseFloat(getComputedStyle(el).fontSize) || 16;
-    el.style.fontSize = Math.max(11, Math.floor(size * avail / w)) + "px";
-  }
+  var avail = box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 4;
+  if (avail <= 0) return;
+  var base = parseFloat(getComputedStyle(el).fontSize) || 16;
+  var text = el.textContent || "";
+  var weight = 0;
+  Array.from(text).forEach(function(ch){ weight += lyrCharWeight(ch); });
+  /* CJK 約 1em 寬，另加 letter-spacing/描邊安全係數 1.08；用欄寬直接算，不靠 scrollWidth */
+  var size = base;
+  if (weight > 0) size = Math.min(base, avail / (weight * 1.08));
+  size = Math.max(10, Math.floor(size * 10) / 10);
+  el.style.setProperty("font-size", size + "px", "important");
 }
 function fitAllLyricLines(){
   fitLyricLine($("lyrPrev")); fitLyricLine($("lyrCur")); fitLyricLine($("lyrNext"));
