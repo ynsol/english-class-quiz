@@ -1183,10 +1183,10 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 <button type="button" class="exit-full" id="exitFullBtn">✕ 退出</button>
 </div>
 <div class="ctl-row ctl-row2">
-<button type="button" class="btn" id="lyricToolsBtn" aria-expanded="false" aria-controls="lyricTools">歌詞工具 ▾</button>
 <button type="button" class="btn" id="bgPlayBtn" title="小窗播放：支援時開小窗，切 App 繼續看/聽；不支援會顯示替代做法">小窗播放</button>
 <button type="button" class="btn" id="favNowBtn">☆ 收藏</button>
 <button type="button" class="btn" id="aspectBtn" title="影片比例：自動偵測 4:3／16:9，或手動固定">比例：自動</button>
+<button type="button" class="btn" id="lyricToolsBtn" aria-expanded="false" aria-controls="lyricTools">歌詞工具 ▾</button>
 <button type="button" class="btn" id="swapLyricsBtnMain" title="換下一份歌詞">換歌詞</button>
 </div>
 </div>
@@ -1301,7 +1301,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
       </div>
       <p class="hint">備份歌單、收藏、歌詞設定（不含 Key）。App 會自動備份到手機。</p>
       <details class="hint"><summary>使用說明</summary><ul><li>貼 YouTube 連結或歌單連結，就能播放。</li><li>歌詞會自動找；不對按「換歌詞」。</li><li>歌單會自動存，點歌名就能跳播。</li><li>沒播完，下次按「繼續播放」接著唱。</li><li>廣告無法拿掉，也不能升降 key。</li><li>快捷鍵：空白鍵暫停、N 切歌、R 重唱、F 全螢幕。</li></ul></details>
-      <p class="hint"><b>網頁版 2026-12-23 字幕同寬版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 按鈕順序版</b></p>
     </section>
   </main>
 
@@ -1314,7 +1314,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 
   <footer>
     <div>快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 字幕同寬版</div>
+    <div class="version">網頁版 2026-12-23 按鈕順序版</div>
   </footer>
 </div>
 
@@ -6096,6 +6096,12 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{width:
 @media(max-width:767px){
  .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{width:100%!important}
  body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{width:min(100%,calc((100dvh - 410px)*var(--varn,1.7778)))!important}
+}
+</style>
+<style>
+/* 按鈕順序版：電腦版沒有小窗播放（手機保留）；歌詞工具在換歌詞左邊 */
+@media(min-width:768px){
+ #bgPlayBtn{display:none!important}
 }
 </style>
 </body>
