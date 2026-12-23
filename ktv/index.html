@@ -1301,7 +1301,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
       </div>
       <p class="hint">備份歌單、收藏、歌詞設定（不含 Key）。App 會自動備份到手機。</p>
       <details class="hint"><summary>使用說明</summary><ul><li>貼 YouTube 連結或歌單連結，就能播放。</li><li>歌詞會自動找；不對按「換歌詞」。</li><li>歌單會自動存，點歌名就能跳播。</li><li>沒播完，下次按「繼續播放」接著唱。</li><li>廣告無法拿掉，也不能升降 key。</li><li>快捷鍵：空白鍵暫停、N 切歌、R 重唱、F 全螢幕。</li></ul></details>
-      <p class="hint"><b>網頁版 2026-12-23 按鈕順序版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 魔鏡歌詞版</b></p>
     </section>
   </main>
 
@@ -1314,7 +1314,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 
   <footer>
     <div>快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 按鈕順序版</div>
+    <div class="version">網頁版 2026-12-23 魔鏡歌詞版</div>
   </footer>
 </div>
 
@@ -1327,7 +1327,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
    3. 播放器「按播放才載入」：先用官方 iframe 直接播（不依賴
       iframe_api），控制 API 之後才接上；API 載入失敗/逾時只影響
       暫停/字幕同步，會顯示錯誤與重試，絕不整頁凍結。
-   4. 歌詞多來源（找詞修復版）：LRCLIB／網易雲／酷狗／QQ／Popcat
+   4. 歌詞多來源（找詞修復版）：LRCLIB／網易雲／酷狗／QQ／Megalobiz／Musixmatch／魔鏡歌詞／Popcat
       平行找、每站15秒總上限/單次8秒逾時（涵蓋內容下載）/失敗
       重試一次，哪站先找到就先顯示最佳候選（低分也顯示、不等
       五站全回），歌詞工具顯示每站診斷（查詢/回傳/錯誤）；
@@ -2672,6 +2672,13 @@ function lyricAttempts(item, mode){
    - QQ音樂：搜尋/歌詞走 JSONP；歌詞端可能因 Referer 被擋，
      擋下只標「QQ音樂 無結果」，不影響其他站。
    - Popcat：CORS 全開的純歌詞備援（無同步時間）。
+   - Megalobiz（新歌詞來源版）：官方免費公開 API
+     （api.megalobiz.com/api/public/v1，免 Key、CORS 全開）同步 LRC；
+     實測繁體查不到、簡體查得到（孤星淚→孤星泪），查詢先轉簡體。
+   - Musixmatch（新歌詞來源版）：桌面版匿名 token + macro.subtitles.get
+     （免 Key、CORS 全開）；實測匿名 token 可能被擋（回傳全零 token、
+     查詢回別首歌），回傳曲目先驗證歌名/歌手，不符就診斷明說被擋、
+     不拿別首歌的詞充數。
    全部平行找、try/catch 隔離；某站失敗絕不凍結、不擋播放。
    找詞修復版（2026-12-23，使用者實測「怎麼可能都找不到」）：
    舊版要等五站全部回來才顯示歌詞，一站慢/卡住就整首像找不到；
@@ -2925,7 +2932,7 @@ function fetchLyricRetry(url, ms, asText){
   });
 }
 /* ---------- 找詞診斷（歌詞工具顯示每站查詢/回傳/錯誤） ---------- */
-var LYRIC_SOURCE_NAMES = ["LRCLIB","網易雲音樂","酷狗音樂","QQ音樂","Popcat"];
+var LYRIC_SOURCE_NAMES = ["LRCLIB","網易雲音樂","酷狗音樂","QQ音樂","Megalobiz","Musixmatch","魔鏡歌詞","Popcat"];
 function newLyricDiag(item, mode){
   var label = ((item.zhArtist || item.artist || "") + " "
     + (item.zhSong || item.song || "")).trim()
@@ -3219,7 +3226,16 @@ function rescoreCandidates(){
   state.lyricCandidates.forEach(function(c){
     c.match = scoreCandidate(c, item || {}, state.videoDur);
   });
-  state.lyricCandidates.sort(function(a, b){ return b.match.score - a.match.score; });
+  /* 使用者指定：魔鏡歌詞比對優先——對應分數相近（差 10 分內）
+     時魔鏡排最前；分數差太多仍以對應分數為準，不硬用錯詞 */
+  state.lyricCandidates.sort(function(a, b){
+    var diff = b.match.score - a.match.score;
+    if (Math.abs(diff) <= 10){
+      if (a.source === "魔鏡歌詞" && b.source !== "魔鏡歌詞") return -1;
+      if (b.source === "魔鏡歌詞" && a.source !== "魔鏡歌詞") return 1;
+    }
+    return diff;
+  });
   return state.lyricCandidates;
 }
 function setLyricNote(text, suggestKey){
@@ -3265,8 +3281,10 @@ function checkLyricMatch(overrideDur){
           result.suggested = true;
         } else if (state.lyricSuggestKey) setLyricNote("");
       } else if (cur.match.score < 60 || diff >= 15
-                 || (!cur.synced && best.synced && diff >= 0)){
-        if (diff > 0 || (!cur.synced && best.synced)){
+                 || (!cur.synced && best.synced && diff >= 0)
+                 || (best.source === "魔鏡歌詞" && diff >= -10)){
+        if (diff > 0 || (!cur.synced && best.synced)
+            || (best.source === "魔鏡歌詞" && diff >= -10)){
           state.lyricAutoAbandoned[cur.key] = 1; // 不自動換回剛放棄的，避免來回跳
           setLyricNote("已自動換成 " + best.source + " 歌詞（對應 " + best.match.score + "%）");
           applyCandidate(best, false, false);
@@ -3611,6 +3629,237 @@ function srcPopcat(item, mode, d, report){
     return list;
   });
 }
+/* 繁→簡（反轉 S2T 對照表）：Megalobiz 實測繁體查無、簡體才有 */
+var T2S = null;
+function t2sText(t){
+  if (!T2S){ T2S = {}; Object.keys(S2T).forEach(function(k){ T2S[S2T[k]] = k; }); }
+  return String(t || "").split("").map(function(ch){ return T2S[ch] || ch; }).join("");
+}
+function srcMegalobiz(item, mode, d, report){
+  var attempts = lyricAttempts(item, mode).slice(0, 4), found = [], seenIds = {};
+  var lastErr = null, anyOk = false;
+  function step(i){
+    if (i >= attempts.length || bestCandScore(found, item) >= 60
+        || (found.length && Date.now() > d.deadline))
+      return Promise.resolve(found);
+    if (!found.length && Date.now() > d.deadline)
+      return Promise.reject(lastErr || lyricErr("timeout", "timeout"));
+    var a = attempts[i];
+    var label = a.q || ((a.artist ? a.artist + " " : "") + a.song);
+    d.queries.push(label); report();
+    var url = "https://api.megalobiz.com/api/public/v1/search?limit=5"
+      + (a.q ? "&q=" + encodeURIComponent(t2sText(a.q))
+             : "&title=" + encodeURIComponent(t2sText(a.song))
+               + (a.artist ? "&artist=" + encodeURIComponent(t2sText(a.artist)) : ""))
+      + (state.videoDur > 0 ? "&duration=" + Math.round(state.videoDur) : "");
+    return fetchLyricRetry(url, 8000).then(function(j){
+      anyOk = true;
+      var arr = (j && Array.isArray(j.results)) ? j.results : [];
+      d.raw += arr.length; report();
+      /* 只取歌名對得上的（站方 score 高或歌名相似），別首歌不充數 */
+      var top = arr.filter(function(x){
+        if (!x || !x.id || !x.title || seenIds[x.id]) return false;
+        seenIds[x.id] = 1;
+        if (x.score >= 0.9) return true;
+        var sim = bestNameSim([item.song, item.zhSong, a.song],
+                              candNameAliases(x.title)).sim;
+        return sim !== null && sim >= 0.6;
+      }).slice(0, 3);
+      if (!top.length) return step(i + 1);
+      return Promise.all(top.map(function(x){
+        var lrcUrl = "https://api.megalobiz.com/api/public/v1/lrc/"
+          + encodeURIComponent(x.id) + "?format=lrc";
+        return fetchLyricRetry(lrcUrl, 8000, true).then(function(text){
+          return makeCand("Megalobiz", x.artist || a.artist, x.title,
+                          x.duration || 0, text, "");
+        }, function(e){ lastErr = e; return null; });
+      })).then(function(cands){
+        cands.filter(Boolean).forEach(function(c){
+          if (!found.some(function(f){ return f.key === c.key; })) found.push(c);
+        });
+        return step(i + 1);
+      });
+    }, function(e){ lastErr = e; return step(i + 1); });
+  }
+  return step(0).then(function(list){
+    if (!list.length && !anyOk && lastErr) throw lastErr;
+    return list;
+  });
+}
+/* Musixmatch 匿名 token（快取 10 分鐘）；被擋時 token 為全零 */
+var mxmTokenCache = { token:"", at:0 };
+function mxmToken(){
+  if (mxmTokenCache.token && Date.now() - mxmTokenCache.at < 600000)
+    return Promise.resolve(mxmTokenCache.token);
+  return fetchLyricRetry("https://apic-desktop.musixmatch.com/ws/1.1/token.get"
+      + "?app_id=web-desktop-app-v1.0", 8000).then(function(j){
+    var tok = j && j.message && j.message.body && j.message.body.user_token;
+    if (!tok) throw lyricErr("blocked", "被Musixmatch擋（拿不到token）");
+    mxmTokenCache = { token:String(tok), at:Date.now() };
+    return mxmTokenCache.token;
+  });
+}
+function srcMusixmatch(item, mode, d, report){
+  var attempts = lyricAttempts(item, mode).filter(function(a){ return a.song; })
+                   .slice(0, 2), found = [];
+  var lastErr = null, anyOk = false, blockedNote = "";
+  if (!attempts.length) return Promise.resolve([]);
+  function step(i, token){
+    if (i >= attempts.length || found.length
+        || Date.now() > d.deadline)
+      return Promise.resolve(found);
+    var a = attempts[i];
+    d.queries.push((a.artist ? a.artist + " " : "") + a.song); report();
+    var url = "https://apic-desktop.musixmatch.com/ws/1.1/macro.subtitles.get"
+      + "?format=json&namespace=lyrics_richsynched&subtitle_format=lrc"
+      + "&app_id=web-desktop-app-v1.0&usertoken=" + encodeURIComponent(token)
+      + "&q_track=" + encodeURIComponent(a.song)
+      + "&q_artist=" + encodeURIComponent(a.artist || "")
+      + (state.videoDur > 0 ? "&q_duration=" + Math.round(state.videoDur) : "");
+    return fetchLyricRetry(url, 8000).then(function(j){
+      var head = j && j.message && j.message.header;
+      if (head && (head.status_code === 401 || head.status_code === 402
+          || head.hint === "captcha")){
+        mxmTokenCache = { token:"", at:0 };
+        blockedNote = "被Musixmatch擋（需驗證）";
+        return step(i + 1, token);
+      }
+      var mc = j && j.message && j.message.body && j.message.body.macro_calls;
+      var track = mc && mc["matcher.track.get"] && mc["matcher.track.get"].message
+        && mc["matcher.track.get"].message.body
+        && mc["matcher.track.get"].message.body.track;
+      if (!track){ anyOk = true; return step(i + 1, token); }
+      d.raw += 1; report();
+      /* 驗證回傳曲目：匿名 token 被擋時站方會回別首歌，絕不充數 */
+      var songSim = bestNameSim([item.song, item.zhSong, a.song],
+                                candNameAliases(track.track_name)).sim;
+      var artistSim = bestNameSim([item.artist, item.zhArtist, a.artist],
+                                  candNameAliases(track.artist_name)).sim;
+      /* 跨文字比不出來（sim=null）也不能放行：被擋時回的英文別首歌
+         對中文查詢正是雙 null，須至少一邊對得上才算驗證通過 */
+      if (!((songSim !== null && songSim >= 0.5)
+          || (songSim === null && artistSim !== null && artistSim >= 0.5))){
+        blockedNote = "被Musixmatch擋（回傳別首歌）";
+        return step(i + 1, token);
+      }
+      anyOk = true;
+      var sub = mc["track.subtitles.get"] && mc["track.subtitles.get"].message
+        && mc["track.subtitles.get"].message.body
+        && mc["track.subtitles.get"].message.body.subtitle_list
+        && mc["track.subtitles.get"].message.body.subtitle_list[0]
+        && mc["track.subtitles.get"].message.body.subtitle_list[0].subtitle;
+      var lyr = mc["track.lyrics.get"] && mc["track.lyrics.get"].message
+        && mc["track.lyrics.get"].message.body
+        && mc["track.lyrics.get"].message.body.lyrics;
+      var c = makeCand("Musixmatch", track.artist_name, track.track_name,
+                       track.track_length || 0,
+                       (sub && sub.subtitle_body) || "",
+                       (lyr && lyr.lyrics_body) || "");
+      if (c) found.push(c);
+      return step(i + 1, token);
+    }, function(e){ lastErr = e; return step(i + 1, token); });
+  }
+  return mxmToken().then(function(token){
+    if (/^0+$/.test(token)) d.note = "匿名token被擋，仍試查一次";
+    return step(0, token);
+  }).then(function(list){
+    if (!list.length && blockedNote){
+      d.note = blockedNote;
+      if (!anyOk) throw lyricErr("blocked", blockedNote);
+    }
+    if (!list.length && !anyOk && lastErr) throw lastErr;
+    return list;
+  });
+}
+/* 魔鏡歌詞（mojigeci.com，魔鏡歌詞版）：站方無公開 API，歌詞頁
+   網址為 /lyrics/<歌名>（簡體版 /zh-Hans/lyrics/<歌名>），內容是
+   純歌詞、無同步時間。抓頁面 HTML 解析「歌詞」段，頁面標題驗證
+   歌名對得上才收，別首歌不充數。CORS 未知：走 fetchLyricRetry
+   同一條鏈（App 橋接優先、直連、被擋走 script 備援）；橋接
+   allowlist 未含 mojigeci.com 時橋接會拒絕、自動退回直連/備援。
+   使用者指定比對優先用它：對應分數相近（差 10 分內）時
+   魔鏡候選排最前並自動選用（見 rescoreCandidates/checkLyricMatch）。 */
+function mojigeciParse(html, song){
+  var titleM = String(html || "").match(/<title[^>]*>([^<]*)<\/title>/i);
+  var pageTitle = titleM ? titleM[1].trim() : "";
+  var text = String(html || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "\n")
+    .replace(/<style[\s\S]*?<\/style>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|h1|h2|h3|section|article)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ");
+  var ta = document.createElement("textarea");
+  ta.innerHTML = text; text = ta.value;
+  var lines = text.split(/\r?\n/).map(function(x){
+    return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+  var start = -1;
+  for (var i = 0; i < lines.length; i++){
+    if (lines[i] === "原歌詞"){ start = i + 1; break; }
+    if (lines[i] === "歌詞" && start < 0) start = i + 1;
+  }
+  if (start < 0) return null;
+  var out = [];
+  for (var j = start; j < lines.length; j++){
+    var t = lines[j];
+    if (/^(常見問題|相關歌詞|熱門搜索|熱門搜尋|精選歌詞|關於我們|聯繫我們|©|Copyright)/.test(t)) break;
+    if (t === "原歌詞" || t === "翻譯" || t === "羅馬拼音" || t === "歌詞") continue;
+    out.push(t);
+  }
+  var plain = out.join("\n").trim();
+  if (out.length < 4 || plain.length < 40) return null;
+  /* 標題驗證：<title> 應含歌名（繁簡正規化後比對） */
+  var ns = normalizeMatchName(song), nt = normalizeMatchName(pageTitle);
+  if (!ns || nt.indexOf(ns) < 0) return null;
+  /* 歌手：標題去掉站名/歌詞字樣後，歌名後面剩下的段 */
+  var head = pageTitle.replace(/[-–—|｜]\s*魔鏡歌詞網.*$/, "")
+    .replace(/(中文)?歌詞(翻譯)?(意思)?\s*(&|＆)?\s*(羅馬拼音)?\s*$/, "").trim();
+  var artist = "";
+  if (head.indexOf(song) === 0) artist = head.slice(song.length).trim();
+  return { artist: artist, plain: plain };
+}
+function srcMojigeci(item, mode, d, report){
+  var songs = [];
+  [item.zhSong, item.song].forEach(function(s){
+    s = String(s || "").trim();
+    if (s && songs.indexOf(s) < 0) songs.push(s);
+  });
+  if (!songs.length) return Promise.resolve([]);
+  var paths = [];
+  songs.forEach(function(s){
+    paths.push({ song:s, url:"https://mojigeci.com/lyrics/" + encodeURIComponent(s) });
+    var simp = t2sText(s);
+    if (simp !== s)
+      paths.push({ song:simp, url:"https://mojigeci.com/zh-Hans/lyrics/"
+        + encodeURIComponent(simp) });
+  });
+  paths = paths.slice(0, 3);
+  var lastErr = null, anyOk = false;
+  function step(i){
+    if (i >= paths.length || Date.now() > d.deadline)
+      return Promise.resolve([]);
+    d.queries.push((item.zhArtist || item.artist || "") + " " + paths[i].song);
+    report();
+    return fetchLyricRetry(paths[i].url, 8000, true).then(function(html){
+      anyOk = true;
+      var parsed = mojigeciParse(html, paths[i].song);
+      if (!parsed){ d.note = "站內無此歌名頁"; return step(i + 1); }
+      d.raw += 1; d.note = "純歌詞（無同步時間）・比對優先"; report();
+      var c = makeCand("魔鏡歌詞", parsed.artist || item.zhArtist || item.artist,
+                       paths[i].song, 0, "", parsed.plain);
+      return c ? [c] : step(i + 1);
+    }, function(e){
+      /* 404 = 站內沒這首，算查無不算連線失敗 */
+      if (e && e.kind === "http" && /HTTP 404/.test(e.message)){
+        anyOk = true; d.note = "站內無此歌名頁";
+      } else lastErr = e;
+      return step(i + 1);
+    });
+  }
+  return step(0).then(function(list){
+    if (!list.length && !anyOk && lastErr) throw lastErr;
+    return list;
+  });
+}
 function renderLyricSource(){
   var row = $("lyricSrcRow"), cands = state.lyricCandidates;
   var cur = cands.filter(function(c){ return c.key === state.currentCandKey; })[0];
@@ -3775,6 +4024,9 @@ function fetchLyrics(item, force, mode, opts){
     ["網易雲音樂", function(it, d){ return srcMeting("netease","網易雲音樂",it,mode,d,report); }],
     ["酷狗音樂", function(it, d){ return srcMeting("kugou","酷狗音樂",it,mode,d,report); }],
     ["QQ音樂", function(it, d){ return srcQQ(it, mode, d, report); }],
+    ["Megalobiz", function(it, d){ return srcMegalobiz(it, mode, d, report); }],
+    ["Musixmatch", function(it, d){ return srcMusixmatch(it, mode, d, report); }],
+    ["魔鏡歌詞", function(it, d){ return srcMojigeci(it, mode, d, report); }],
     ["Popcat", function(it, d){ return srcPopcat(it, mode, d, report); }]
   ];
   var jobs = sources.map(function(pair){
@@ -3797,9 +4049,9 @@ function fetchLyrics(item, force, mode, opts){
       var dur = trustedVideoDur();
       if (dur > 0) state.videoDur = dur;
       rescoreCandidates();
-      /* 候選上限 14，但使用中/記住的那份不被擠掉 */
-      if (state.lyricCandidates.length > 14){
-        var keep = state.lyricCandidates.slice(0, 14);
+      /* 候選上限 18，但使用中/記住的那份不被擠掉 */
+      if (state.lyricCandidates.length > 18){
+        var keep = state.lyricCandidates.slice(0, 18);
         state.lyricCandidates.forEach(function(c){
           if ((c.key === state.currentCandKey || c.key === savedKey)
               && keep.indexOf(c) < 0) keep.push(c);
