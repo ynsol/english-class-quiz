@@ -829,7 +829,7 @@ nav.pagetabs{bottom:0!important;margin:0!important;border:0!important;border-top
 /* 歌詞上捲版：唱完一句，舊句往上捲出、新句從下方捲入（直式單行／全螢幕三行） */
 .lyric-box{position:relative}
 .lyric-box.lyr-rolling{overflow:hidden!important}
-.lyr-roll-clone{pointer-events:none!important;z-index:6!important;margin:0!important}
+.lyr-roll-clone{pointer-events:none!important;z-index:6!important;margin:0!important;filter:none!important;text-shadow:none!important;background:transparent!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){
  .lyric-box.lyr-rolling{overflow:visible!important}
 }
@@ -1301,7 +1301,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
       </div>
       <p class="hint">備份歌單、收藏、歌詞設定（不含 Key）。App 會自動備份到手機。</p>
       <details class="hint"><summary>使用說明</summary><ul><li>貼 YouTube 連結或歌單連結，就能播放。</li><li>歌詞會自動找；不對按「換歌詞」。</li><li>歌單會自動存，點歌名就能跳播。</li><li>沒播完，下次按「繼續播放」接著唱。</li><li>廣告無法拿掉，也不能升降 key。</li><li>快捷鍵：空白鍵暫停、N 切歌、R 重唱、F 全螢幕。</li></ul></details>
-      <p class="hint"><b>網頁版 2026-12-23 同步優先版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 全螢幕歌詞修復版</b></p>
     </section>
   </main>
 
@@ -1314,7 +1314,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 
   <footer>
     <div>快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 同步優先版</div>
+    <div class="version">網頁版 2026-12-23 全螢幕歌詞修復版</div>
   </footer>
 </div>
 
@@ -4481,20 +4481,21 @@ function renderLyrHead(){
 /* 歌詞上捲版：換到下一句時，舊行往上捲出、新行從下方捲入。
    直式只有目前行（單行上捲）；全螢幕上/目前/下三行一起往上捲一格。
    只在順序唱到下一句時動畫，快轉/倒退/切歌不捲，避免畫面亂跳。 */
-var lyrRollTimer = null;
+var lyrRollTimer = null, lyrRollGen = 0;
 function clearLyricRoll(){
+  lyrRollGen++;
   if (lyrRollTimer){ clearTimeout(lyrRollTimer); lyrRollTimer = null; }
   var box = $("lyricBox");
-  if (box){
-    box.classList.remove("lyr-rolling");
-    Array.from(box.querySelectorAll(".lyr-roll-clone")).forEach(function(n){ n.remove(); });
-  }
+  if (box) box.classList.remove("lyr-rolling");
+  /* 全域清複本：就算複本被搬動/殘留在 box 外也不留雙影 */
+  Array.from(document.querySelectorAll(".lyr-roll-clone")).forEach(function(n){ n.remove(); });
   ["lyrPrev","lyrCur","lyrNext"].forEach(function(id){
     var el = $(id); if (!el) return;
     el.style.removeProperty("transform");
     el.style.removeProperty("transition");
     el.style.removeProperty("opacity");
     el.style.removeProperty("will-change");
+    if (el.dataset) delete el.dataset.rollFont;
   });
 }
 function snapshotLyricLines(curOnly){
@@ -4531,9 +4532,19 @@ function animateLyricRoll(snap){
   }
   dist = Math.max(24, Math.min(110, dist));
   var dur = 460;
+  var gen = lyrRollGen;
   box.classList.add("lyr-rolling");
-  /* 舊行複本：留在原位置往上捲出並淡出 */
-  var clones = snap.items.map(function(it){
+  /* 全螢幕三行修復（全螢幕歌詞修復版）：新 prev=舊 cur、新 cur=舊 next，
+     真行從下方一格捲上來就已接續舊位置；若再複製舊 cur/next 會與真行
+     完全重疊成雙影/蝶影。所以三行模式只複製最上面舊 prev 捲出淡出，
+     cur/next 不做複本。直式單行新舊不同句，複本照舊。 */
+  var threeLine = !snap.curOnly && prev && next
+    && getComputedStyle(prev).display !== "none"
+    && getComputedStyle(next).display !== "none";
+  var cloneItems = threeLine
+    ? snap.items.filter(function(it){ return it.id === "lyrPrev"; })
+    : snap.items;
+  var clones = cloneItems.map(function(it){
     var c = document.createElement("div");
     c.className = it.className + " lyr-roll-clone";
     c.innerHTML = it.html;
@@ -4548,14 +4559,30 @@ function animateLyricRoll(snap){
   var els = ids.map(function(id){ return $(id); }).filter(function(el){
     return el && el.offsetHeight && getComputedStyle(el).display !== "none";
   });
+  /* 三行統一上捲：三行同距離、同時間、同緩動一起捲，不可一行瞬切、
+     一行捲動。字級也一起漸變（新 prev 從舊 cur 字級縮到 prev 字級、
+     新 cur 從舊 next 字級長到 cur 字級），避免換行瞬間字突然變大/變小。 */
+  var snapFont = {};
+  snap.items.forEach(function(it){ snapFont[it.id] = it.fontSize; });
+  var startFont = threeLine
+    ? {lyrPrev: snapFont.lyrCur, lyrCur: snapFont.lyrNext, lyrNext: snapFont.lyrNext}
+    : {lyrCur: snapFont.lyrCur};
   els.forEach(function(el){
+    el.dataset.rollFont = el.style.getPropertyValue("font-size")
+      || getComputedStyle(el).fontSize;
     el.style.setProperty("transition", "none");
     el.style.setProperty("transform", "translateY(" + dist + "px)");
-    el.style.setProperty("opacity", "0.25");
-    el.style.setProperty("will-change", "transform,opacity");
+    if (startFont[el.id])
+      el.style.setProperty("font-size", startFont[el.id], "important");
+    /* 三行全部不變淡、一起捲；直式單行新句淡入 */
+    el.style.setProperty("opacity", threeLine ? "1" : "0.25");
+    el.style.setProperty("will-change", "transform,opacity,font-size");
   });
   void box.offsetWidth; /* 強制套用起始位置，transition 才會跑 */
-  var ease = "transform " + dur + "ms cubic-bezier(.22,.61,.36,1),opacity " + dur + "ms ease";
+  var ease = "transform " + dur + "ms cubic-bezier(.22,.61,.36,1)"
+    + ",opacity " + dur + "ms cubic-bezier(.22,.61,.36,1)"
+    + ",font-size " + dur + "ms cubic-bezier(.22,.61,.36,1)"
+    + ",color " + dur + "ms ease,background-color " + dur + "ms ease";
   clones.forEach(function(c){
     c.style.setProperty("transition", ease);
     c.style.setProperty("transform", "translateY(" + (-dist) + "px)");
@@ -4565,8 +4592,12 @@ function animateLyricRoll(snap){
     el.style.setProperty("transition", ease);
     el.style.setProperty("transform", "translateY(0)");
     el.style.setProperty("opacity", "1");
+    if (el.dataset.rollFont)
+      el.style.setProperty("font-size", el.dataset.rollFont, "important");
   });
-  lyrRollTimer = setTimeout(clearLyricRoll, dur + 60);
+  lyrRollTimer = setTimeout(function(){
+    if (gen === lyrRollGen) clearLyricRoll();
+  }, dur + 60);
 }
 function lyricTick(){
   if (!state.current || !state.playerReady) return;
@@ -4686,6 +4717,7 @@ function isDesktopFs(){
 }
 function enterFakeFull(){
   if (isFakeFull()) return;
+  clearLyricRoll();
   $("stage").classList.add("fake-full");
   document.body.classList.add("fake-full-on");
   renderLyrHead(); fitAllLyricLines();
@@ -4701,6 +4733,7 @@ function enterFakeFull(){
 }
 function exitFakeFull(){
   if (!isFakeFull()) return;
+  clearLyricRoll();
   $("stage").classList.remove("fake-full");
   document.body.classList.remove("fake-full-on");
   fitAllLyricLines();
