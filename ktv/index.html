@@ -1301,7 +1301,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
       </div>
       <p class="hint">備份歌單、收藏、歌詞設定（不含 Key）。App 會自動備份到手機。</p>
       <details class="hint"><summary>使用說明</summary><ul><li>貼 YouTube 連結或歌單連結，就能播放。</li><li>歌詞會自動找；不對按「換歌詞」。</li><li>歌單會自動存，點歌名就能跳播。</li><li>沒播完，下次按「繼續播放」接著唱。</li><li>廣告無法拿掉，也不能升降 key。</li><li>快捷鍵：空白鍵暫停、N 切歌、R 重唱、F 全螢幕。</li></ul></details>
-      <p class="hint"><b>網頁版 2026-12-23 魔鏡歌詞版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 同步優先版</b></p>
     </section>
   </main>
 
@@ -1314,7 +1314,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 
   <footer>
     <div>快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 魔鏡歌詞版</div>
+    <div class="version">網頁版 2026-12-23 同步優先版</div>
   </footer>
 </div>
 
@@ -3226,15 +3226,12 @@ function rescoreCandidates(){
   state.lyricCandidates.forEach(function(c){
     c.match = scoreCandidate(c, item || {}, state.videoDur);
   });
-  /* 使用者指定：魔鏡歌詞比對優先——對應分數相近（差 10 分內）
-     時魔鏡排最前；分數差太多仍以對應分數為準，不硬用錯詞 */
+  /* 同步優先版：純歌詞無法當 KTV。同步候選永遠排在純歌詞前面
+     （不看分數差距），同類再比對應分數；魔鏡等純歌詞只當
+     最後備援／比對參考，不再有任何來源優先權。 */
   state.lyricCandidates.sort(function(a, b){
-    var diff = b.match.score - a.match.score;
-    if (Math.abs(diff) <= 10){
-      if (a.source === "魔鏡歌詞" && b.source !== "魔鏡歌詞") return -1;
-      if (b.source === "魔鏡歌詞" && a.source !== "魔鏡歌詞") return 1;
-    }
-    return diff;
+    if (!!a.synced !== !!b.synced) return a.synced ? -1 : 1;
+    return b.match.score - a.match.score;
   });
   return state.lyricCandidates;
 }
@@ -3250,10 +3247,11 @@ function renderLyricNote(){
   $("lyricMatchNoteText").textContent = state.lyricNote || "";
   $("lyricSuggestBtn").hidden = !state.lyricSuggestKey;
 }
-/* 播放中對應檢查：自動選最高分；目前 <60、其他候選高出 15 分
-   以上、或目前是純歌詞而後來有同步版（分數不輸就換，KTV 要
-   同步字幕）自動切換（小字提示、不中斷播放）。手動選過的不
-   覆蓋，除非 <40 且有明顯更好的，才提示建議換。回傳結果供自測。 */
+/* 播放中對應檢查（同步優先版）：同步歌詞永遠優先——目前是
+   純歌詞、後來有同步版就自動換（不看分數差距）；目前是同步版
+   絕不自動換成純歌詞。目前 <60 或其他同步候選高出 15 分以上
+   也自動切換（小字提示、不中斷播放）。手動選過的同步版不覆蓋，
+   除非 <40 且有明顯更好的，才提示建議換。回傳結果供自測。 */
 function checkLyricMatch(overrideDur){
   var result = { switched:false, curScore:null, bestScore:null, suggested:false };
   if (!state.current || !state.lyricCandidates.length || state.lyricChecking) return result;
@@ -3274,17 +3272,23 @@ function checkLyricMatch(overrideDur){
     } else if (cur && best && best.key !== cur.key
                && !state.lyricAutoAbandoned[best.key]){
       var diff = best.match.score - cur.match.score;
-      if (state.lyricManual){
-        if (cur.match.score < 40 && diff >= 15){
+      if (cur.synced && !best.synced){
+        /* 同步優先：絕不自動換成純歌詞（排序後 best 本應是同步，
+           這裡再擋一次，防任何路徑把純歌詞排到前面） */
+        if (state.lyricSuggestKey) setLyricNote("");
+      } else if (state.lyricManual){
+        if (!cur.synced && best.synced){
+          setLyricNote("目前是純歌詞、沒有同步時間，建議換成 "
+            + best.source + " 同步歌詞（對應 " + best.match.score + "%）", best.key);
+          result.suggested = true;
+        } else if (cur.match.score < 40 && diff >= 15){
           setLyricNote("目前歌詞對應只有 " + cur.match.score + "%，建議換成 "
             + best.source + "（對應 " + best.match.score + "%）", best.key);
           result.suggested = true;
         } else if (state.lyricSuggestKey) setLyricNote("");
-      } else if (cur.match.score < 60 || diff >= 15
-                 || (!cur.synced && best.synced && diff >= 0)
-                 || (best.source === "魔鏡歌詞" && diff >= -10)){
-        if (diff > 0 || (!cur.synced && best.synced)
-            || (best.source === "魔鏡歌詞" && diff >= -10)){
+      } else if ((!cur.synced && best.synced)
+                 || cur.match.score < 60 || diff >= 15){
+        if (diff > 0 || (!cur.synced && best.synced)){
           state.lyricAutoAbandoned[cur.key] = 1; // 不自動換回剛放棄的，避免來回跳
           setLyricNote("已自動換成 " + best.source + " 歌詞（對應 " + best.match.score + "%）");
           applyCandidate(best, false, false);
@@ -3777,8 +3781,8 @@ function srcMusixmatch(item, mode, d, report){
    歌名對得上才收，別首歌不充數。CORS 未知：走 fetchLyricRetry
    同一條鏈（App 橋接優先、直連、被擋走 script 備援）；橋接
    allowlist 未含 mojigeci.com 時橋接會拒絕、自動退回直連/備援。
-   使用者指定比對優先用它：對應分數相近（差 10 分內）時
-   魔鏡候選排最前並自動選用（見 rescoreCandidates/checkLyricMatch）。 */
+   純歌詞無法當 KTV（同步優先版）：魔鏡只當最後備援／比對參考，
+   同步候選永遠排前面並優先選用（見 rescoreCandidates）。 */
 function mojigeciParse(html, song){
   var titleM = String(html || "").match(/<title[^>]*>([^<]*)<\/title>/i);
   var pageTitle = titleM ? titleM[1].trim() : "";
@@ -3843,7 +3847,7 @@ function srcMojigeci(item, mode, d, report){
       anyOk = true;
       var parsed = mojigeciParse(html, paths[i].song);
       if (!parsed){ d.note = "站內無此歌名頁"; return step(i + 1); }
-      d.raw += 1; d.note = "純歌詞（無同步時間）・比對優先"; report();
+      d.raw += 1; d.note = "純歌詞（無同步時間）・最後備援"; report();
       var c = makeCand("魔鏡歌詞", parsed.artist || item.zhArtist || item.artist,
                        paths[i].song, 0, "", parsed.plain);
       return c ? [c] : step(i + 1);
@@ -3995,7 +3999,7 @@ function fetchLyrics(item, force, mode, opts){
     if (savedCand){
       state.lyricCandidates.push(savedCand);
       rescoreCandidates();
-      applyCandidate(savedCand, false, true);
+      applyCandidate(savedCand, false, !!savedCand.synced); // 記住的是純歌詞時不擋同步版換上
       setLyricNote("已先顯示上次選的 " + savedCand.source + " 歌詞，其他網站還在找…");
     }
   }
@@ -4064,7 +4068,7 @@ function fetchLyrics(item, force, mode, opts){
       var savedHit = savedKey && state.lyricCandidates.filter(function(c){
         return c.key === savedKey; })[0];
       if (savedHit && state.currentCandKey !== savedKey && !opts.merge){
-        applyCandidate(savedHit, false, true);
+        applyCandidate(savedHit, false, !!savedHit.synced); // 同上：純歌詞不擋同步版
       } else if (!state.currentCandKey && state.lyricCandidates.length){
         applyCandidate(state.lyricCandidates[0], false, false);
         checkLyricMatch();
