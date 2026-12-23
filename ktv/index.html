@@ -235,7 +235,7 @@ text-align:center;padding:18px;color:#cfc7ee;font-size:15px;line-height:1.6}
 white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .lyr-cur{font-size:clamp(22px,3.4vw,40px);font-weight:900;line-height:1.35;min-height:1.4em;
 white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
-background-image:linear-gradient(to right,#ffd93b 0%,#ffffff 0%);
+background-image:linear-gradient(to right,#ffe600 0%,#ffffff 0%);
 -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .lyr-cur.seg-long{font-size:clamp(19px,2.9vw,34px)}
 .lyric-box.has-msg .lyr-prev,.lyric-box.has-msg .lyr-cur,.lyric-box.has-msg .lyr-next{display:none}
@@ -510,6 +510,17 @@ font-size:clamp(15px,4.2cqh,27px)!important;line-height:1.45!important;font-weig
 color:#cfc7ee!important;opacity:.55!important;min-height:1.45em!important;
 word-break:break-word!important;white-space:normal!important;text-shadow:0 1px 6px rgba(0,0,0,.9)!important}
 .stage.fake-full .lyric-box.has-msg .lyr-prev,.stage.fake-full .lyric-box.has-msg .lyr-next{display:none!important}
+
+/* 字幕清楚版：加大加粗、白字黃字深描邊、深色底襯 */
+.lyric-box{box-sizing:border-box;max-width:100%}
+.app[data-page="stage"] .stage:not(.fake-full) .lyric-box{background:rgba(0,0,0,.72);border-radius:16px;margin:6px 8px 0;padding:10px 14px 12px;box-shadow:0 2px 14px rgba(0,0,0,.55)}
+.lyr-cur{font-size:clamp(27px,7.8vw,38px);font-weight:900;letter-spacing:.02em;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(2px 0 0 rgba(0,0,0,.9)) drop-shadow(-2px 0 0 rgba(0,0,0,.9))}
+.lyr-cur.seg-long{font-size:clamp(23px,6.6vw,32px)}
+.lyr-prev,.lyr-next{color:#e8e2ff;font-weight:700;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
+.stage.fake-full .lyric-box{background:rgba(0,0,0,.85)!important;box-sizing:border-box!important}
+.stage.fake-full .lyr-cur{font-size:clamp(29px,8.6cqh,54px)!important;font-weight:900!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+.stage.fake-full .lyr-cur.seg-long{font-size:clamp(24px,7.2cqh,44px)!important}
+.stage.fake-full .lyr-prev,.stage.fake-full .lyr-next{font-size:clamp(18px,5.2cqh,33px)!important;font-weight:700!important;color:#f0ebff!important;opacity:.88!important;background:rgba(0,0,0,.55);border-radius:12px;padding:6px 10px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere!important}
 </style>
 </head>
 <body>
@@ -827,7 +838,7 @@ word-break:break-word!important;white-space:normal!important;text-shadow:0 1px 6
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 全螢幕三行版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 字幕清楚版</b></p>
     </section>
   </main>
 
@@ -840,7 +851,7 @@ word-break:break-word!important;white-space:normal!important;text-shadow:0 1px 6
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 全螢幕三行版</div>
+    <div class="version">網頁版 2026-12-23 字幕清楚版</div>
   </footer>
 </div>
 
@@ -3552,7 +3563,7 @@ function lyricTick(){
     if (Math.abs(p - state.lastPct) >= 2){
       state.lastPct = p;
       $("lyrCur").style.backgroundImage =
-        "linear-gradient(to right,#ffd93b " + p.toFixed(1) + "%,#ffffff " + p.toFixed(1) + "%)";
+        "linear-gradient(to right,#ffe600 " + p.toFixed(1) + "%,#ffffff " + p.toFixed(1) + "%)";
     }
   }
 }
