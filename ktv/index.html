@@ -936,6 +936,17 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
       <h2 style="margin-top:16px">歌詞預設存檔</h2>
       <p class="hint" id="presetCount">已存歌詞預設：0 首</p>
       <div class="backup-row"><button type="button" class="btn" id="clearPresetsBtn">清除全部歌詞預設</button></div>
+      <h2 style="margin-top:16px">雲端同步</h2>
+      <p class="hint">手機與電腦填同一組同步網址＋同步碼，歌單、收藏、歌詞預設就互通。同步網址是自己的 Google Apps Script 網頁應用程式網址（部署說明在 ktv-sync-appsscript.js）；同步碼自己訂、不要太好猜。</p>
+      <div class="key-row" style="display:grid;gap:8px">
+        <input type="url" id="syncUrlInput" placeholder="同步網址 https://script.google.com/macros/s/…/exec" autocomplete="off">
+        <input type="text" id="syncCodeInput" placeholder="同步碼（自己訂的密碼）" autocomplete="off">
+      </div>
+      <div class="backup-row">
+        <button type="button" class="btn primary" id="syncUpBtn">上傳同步</button>
+        <button type="button" class="btn" id="syncDownBtn">下載同步</button>
+      </div>
+      <div class="backup-status" id="syncStatus" role="status"></div>
       <div class="backup-confirm" id="backupConfirm" hidden>
         <span id="backupConfirmText"></span>
         <div class="qacts">
@@ -951,7 +962,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 歌詞預設存檔版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 雲端同步版</b></p>
     </section>
   </main>
 
@@ -964,7 +975,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 歌詞預設存檔版</div>
+    <div class="version">網頁版 2026-12-23 雲端同步版</div>
   </footer>
 </div>
 
@@ -1225,7 +1236,7 @@ var state = {
 state.savedPlaylists = sanitizeSavedPlaylists(state.savedPlaylists);
 state.resume = sanitizeResume(state.resume);
 function $(id){ return document.getElementById(id); }
-/* ---------- 歌詞預設存檔（歌詞預設存檔版）----------
+/* ---------- 歌詞預設存檔（雲端同步版）----------
    每首歌一份預設：換歌詞選擇/偏移/字幕開關/比例，一調整立刻存
    localStorage 並觸發防抖自動備份到手機（saveBackup）；同首重播
    beginCurrent 自動套用。 */
@@ -3713,7 +3724,7 @@ function paintCurSegment(text, pct){
     span.classList.toggle("sung", i < count);
   });
 }
-/* 歌詞預設存檔版：整行放得下就整行；縮到約 20px 以下才切成兩段，
+/* 雲端同步版：整行放得下就整行；縮到約 20px 以下才切成兩段，
    依時間進度依序顯示（前半唱完換後半），段內逐字上色，不再縮成超小字。
    上/下一行太長時只顯示前半段＋…，維持可讀字級。 */
 function lyricAvailWidth(el){
@@ -4513,6 +4524,7 @@ function saveBackupToPhone(manual){
 function scheduleAutoBackup(key){
   if (backupApplying) return;
   if (BACKUP_KEYS.indexOf(key) < 0) return;
+  try{ if (typeof scheduleCloudSync === "function") scheduleCloudSync(key); }catch(e){}
   if (!backupBridge()) return;
   if (backupTimer) clearTimeout(backupTimer);
   backupTimer = setTimeout(function(){
@@ -4613,6 +4625,89 @@ function autoRestoreBackup(retried){
     showStatus("已從手機備份還原歌單（" + backupSummary(b)
       + "），不用重新貼連結，到「歌單」頁就能播。", "ok");
   });
+}
+
+/* ---------- 雲端同步（雲端同步版）----------
+   Apps Script 後端（ktv-sync-appsscript.js）：同步網址+同步碼，
+   payload = 既有備份 JSON。設定後：變動防抖自動上傳、
+   啟動自動下載合併（預設/歌單以 updatedAt/lastPlayedAt 較新者勝）。 */
+var SYNC_LS={url:"ktv_sync_url",code:"ktv_sync_code",last:"ktv_sync_last"};
+var syncTimer=null, syncBusy=false, syncApplying=false;
+function syncCfg(){return {url:String(lsGet(SYNC_LS.url,"")||"").trim(),code:String(lsGet(SYNC_LS.code,"")||"").trim()};}
+function syncConfigured(){var c=syncCfg();return /^https:\/\//.test(c.url)&&c.code.length>=4;}
+function setSyncStatus(m){var el=$("syncStatus");if(el)el.textContent=m||"";}
+function syncFetch(action,data){
+  var c=syncCfg();
+  return fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:action,code:c.code,data:data||null})})
+    .then(function(r){return r.text();}).then(function(t){return JSON.parse(t);});
+}
+function syncUpload(manual){
+  if(!syncConfigured()){if(manual)setSyncStatus("先填同步網址與同步碼（至少 4 字）。");return Promise.resolve(false);}
+  if(syncBusy)return Promise.resolve(false); syncBusy=true;
+  if(manual)setSyncStatus("上傳同步中…");
+  return syncFetch("put",buildBackupData()).then(function(res){
+    syncBusy=false;
+    if(res&&res.ok){lsSet(SYNC_LS.last,Date.now());setSyncStatus("已上傳同步（"+new Date().toLocaleTimeString()+"）。");return true;}
+    setSyncStatus("上傳失敗："+((res&&res.error)||"未知錯誤"));return false;
+  }).catch(function(){syncBusy=false;setSyncStatus("上傳失敗：連不上同步網址，檢查網址與網路。");return false;});
+}
+function mergeBackup(remote){
+  var local=sanitizeBackup(buildBackupData()); if(!remote)return local;
+  var pl={},order=[];
+  local.savedPlaylists.concat(remote.savedPlaylists).forEach(function(e){
+    var cur=pl[e.listId];
+    if(!cur){pl[e.listId]=e;order.push(e.listId);}
+    else if((e.lastPlayedAt||e.addedAt||0)>(cur.lastPlayedAt||cur.addedAt||0))pl[e.listId]=e;});
+  var favs={},favList=[];
+  local.favs.concat(remote.favs).forEach(function(f){if(!favs[f.videoId]){favs[f.videoId]=1;favList.push(f);}});
+  var presets={},ids={};
+  Object.keys(remote.presets||{}).concat(Object.keys(local.presets||{})).forEach(function(id){ids[id]=1;});
+  Object.keys(ids).forEach(function(id){
+    var a=(local.presets||{})[id],b=(remote.presets||{})[id];
+    presets[id]=(!a)?b:(!b)?a:(((b.updatedAt||0)>(a.updatedAt||0))?b:a);});
+  function mergeObj(r,l){var o={};Object.keys(r||{}).forEach(function(k){o[k]=r[k];});
+    Object.keys(l||{}).forEach(function(k){o[k]=l[k];});return o;}
+  return {savedPlaylists:order.map(function(id){return pl[id];}),favs:favList,
+    resume:remote.resume&&(!local.resume||(remote.savedAt||0)>(local.savedAt||0))?remote.resume:local.resume,
+    lyricChoice:mergeObj(remote.lyricChoice,local.lyricChoice),
+    offsets:mergeObj(remote.offsets,local.offsets),
+    lyricReject:mergeObj(remote.lyricReject,local.lyricReject),
+    presets:presets,showLyrics:local.showLyrics,aspectMode:local.aspectMode,savedAt:Date.now()};
+}
+function syncDownload(manual){
+  if(!syncConfigured()){if(manual)setSyncStatus("先填同步網址與同步碼（至少 4 字）。");return Promise.resolve(false);}
+  if(syncBusy)return Promise.resolve(false); syncBusy=true;
+  if(manual)setSyncStatus("下載同步中…");
+  return syncFetch("get",null).then(function(res){
+    syncBusy=false;
+    if(!res||!res.ok){setSyncStatus("下載失敗："+((res&&res.error)||"未知錯誤"));return false;}
+    if(!res.found||!res.data){setSyncStatus("雲端還沒有存檔，先按「上傳同步」。");return false;}
+    var remote=sanitizeBackup(res.data);
+    if(!remote){setSyncStatus("雲端存檔讀不懂，沒有變更本機資料。");return false;}
+    syncApplying=true;
+    try{applyBackup(mergeBackup(remote));}finally{syncApplying=false;}
+    lsSet(SYNC_LS.last,Date.now());
+    setSyncStatus("已下載合併（"+backupSummary(sanitizeBackup(buildBackupData()))+"）。");
+    return true;
+  }).catch(function(){syncBusy=false;setSyncStatus("下載失敗：連不上同步網址，檢查網址與網路。");return false;});
+}
+function scheduleCloudSync(key){
+  if(syncApplying||backupApplying)return;
+  if(BACKUP_KEYS.indexOf(key)<0)return;
+  if(!syncConfigured())return;
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){syncTimer=null;syncUpload(false);},8000);
+}
+function initCloudSync(){
+  var c=syncCfg(),u=$("syncUrlInput"),cd=$("syncCodeInput");
+  if(u)u.value=c.url; if(cd)cd.value=c.code;
+  function saveCfg(){lsSet(SYNC_LS.url,u?u.value.trim():"");lsSet(SYNC_LS.code,cd?cd.value.trim():"");}
+  if(u)u.addEventListener("change",saveCfg);
+  if(cd)cd.addEventListener("change",saveCfg);
+  onClick("syncUpBtn",function(){saveCfg();syncUpload(true);},500);
+  onClick("syncDownBtn",function(){saveCfg();syncDownload(true);},500);
+  if(syncConfigured())syncDownload(false);
 }
 document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "hidden") flushAutoBackup();
@@ -5423,6 +5518,7 @@ startLyricWatchdog(); // 播放中每 3 秒檢查歌詞是否跟上目前歌曲
 refreshKeyUI(); setMode(state.mode); renderNow(); renderOffset(); renderResults(); renderSide(); renderLyricToggle(); renderLyricTools();
 renderResumeBar();
 autoRestoreBackup(false); /* 重裝 App 後本機歌單空：自動從手機備份還原 */
+initCloudSync(); /* 雲端同步版：已設定則啟動自動下載合併 */
 if (state.queue.length && !state.resume)
   showStatus("佇列裡還有 " + state.queue.length + " 首，按舞台的「⏭ 切歌」開始唱，或先點新歌。", "info");
 else if (!state.resume && state.savedPlaylists.length)
