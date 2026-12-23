@@ -950,6 +950,18 @@ nav.pagetabs>button{flex:0 0 auto!important;width:auto!important;min-width:0!imp
  .app[data-page="stage"] .stage:not(.fake-full){width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
  nav.pagetabs{width:min(1100px,100%)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;box-sizing:border-box!important}
 }
+
+/* 字幕真置中版：歌手歌名絕對定位在左邊，歌詞以整個頁面寬度置中，不被歌手擠偏；
+   底部四選單加寬，總寬跟舞台工具列按鈕群同寬（JS 量測 --toolbar-w），整組置中 */
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row{position:relative!important;display:block!important;width:100%!important;min-height:30px!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row{position:absolute!important;left:2px!important;top:50%!important;transform:translateY(-50%)!important;max-width:84px!important;width:auto!important;z-index:2!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .lyr-cur{display:block!important;width:100%!important;margin:0 auto!important;text-align:center!important;box-sizing:border-box!important}
+@media (min-width:768px){
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row{min-height:34px!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row{left:6px!important;max-width:180px!important}
+}
+nav.pagetabs{width:min(var(--toolbar-w,620px),100vw)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;box-sizing:border-box!important;justify-content:center!important}
+nav.pagetabs>button{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:2px 6px!important}
 </style>
 </head>
 <body>
@@ -1287,7 +1299,7 @@ nav.pagetabs>button{flex:0 0 auto!important;width:auto!important;min-width:0!imp
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 頁面適寬版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 字幕真置中版</b></p>
     </section>
   </main>
 
@@ -1300,7 +1312,7 @@ nav.pagetabs>button{flex:0 0 auto!important;width:auto!important;min-width:0!imp
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 頁面適寬版</div>
+    <div class="version">網頁版 2026-12-23 字幕真置中版</div>
   </footer>
 </div>
 
@@ -4063,7 +4075,8 @@ function lyricAvailWidth(el){
   if (inRow){
     var title = box.querySelector(".now-row");
     if (title && getComputedStyle(title).display !== "none" && title.offsetWidth > 0){
-      avail -= title.offsetWidth + (parseFloat(getComputedStyle(box).columnGap) || 0);
+      /* 歌詞真置中：左右對稱預留歌手欄寬，置中不偏移也不重疊 */
+      avail -= 2 * (title.offsetWidth + 10);
     }
   }
   return avail;
@@ -6032,5 +6045,23 @@ window.__ktvTest = { parseVideoId:parseVideoId, parsePlaylistId:parsePlaylistId,
    scheduleAutoBackup:scheduleAutoBackup, backupBridge:backupBridge,
    savePreset:savePreset, presetFor:presetFor, getPresets:getPresets, renderPresetCount:renderPresetCount };
 </script>
-<style>#lyricDiag{display:none!important}body.diag-open #lyricDiag:not([hidden]){display:block!important}</style><script>(function(){var M={"刘": "劉", "华": "華", "泪": "淚", "这": "這", "么": "麼", "爱": "愛", "梦": "夢", "时": "時", "间": "間", "还": "還", "没": "沒", "过": "過", "来": "來", "话": "話", "谁": "誰", "让": "讓", "为": "為", "与": "與", "对": "對", "开": "開", "关": "關", "门": "門", "见": "見", "长": "長", "乐": "樂", "风": "風", "云": "雲", "伤": "傷", "远": "遠", "离": "離", "别": "別", "记": "記", "忆": "憶", "听": "聽", "声": "聲", "词": "詞", "国": "國", "万": "萬", "个": "個", "们": "們", "里": "裡", "后": "後", "发": "發", "现": "現", "点": "點", "线": "線", "面": "麵", "体": "體", "实": "實", "业": "業", "东": "東", "车": "車", "马": "馬", "书": "書", "问": "問", "说": "說", "读": "讀", "课": "課", "谢": "謝", "识": "識", "语": "語", "请": "請", "认": "認", "讲": "講", "许": "許", "论": "論", "设": "設", "访": "訪", "证": "證", "评": "評", "试": "試", "诗": "詩", "诚": "誠", "该": "該", "详": "詳", "误": "誤", "诱": "誘", "诺": "諾", "调": "調", "谈": "談", "谊": "誼", "谋": "謀", "谎": "謊", "谦": "謙", "谨": "謹", "谣": "謠", "谤": "謗", "谥": "諡", "婴": "嬰", "孙": "孫", "学": "學", "宁": "寧", "宝": "寶", "宠": "寵", "审": "審", "写": "寫", "宽": "寬", "宾": "賓", "寻": "尋", "导": "導", "寿": "壽", "将": "將", "尔": "爾", "尘": "塵", "尝": "嘗", "尧": "堯", "层": "層", "属": "屬", "屿": "嶼", "岛": "島", "岭": "嶺", "岳": "嶽", "峡": "峽", "峰": "峯", "巩": "鞏", "币": "幣", "帅": "帥", "师": "師", "帐": "帳", "带": "帶", "帧": "幀", "帮": "幫", "干": "幹", "并": "並", "广": "廣", "庆": "慶", "庄": "莊", "床": "牀", "库": "庫", "应": "應", "庙": "廟", "庞": "龐", "废": "廢", "异": "異", "弃": "棄", "张": "張", "强": "強", "归": "歸", "当": "當", "录": "錄", "彦": "彥", "彻": "徹", "径": "徑", "忧": "憂", "怀": "懷", "态": "態", "总": "總", "恋": "戀", "恒": "恆", "恶": "惡", "恼": "惱", "悦": "悅", "悬": "懸", "惧": "懼", "惨": "慘", "惩": "懲", "愿": "願", "战": "戰", "戏": "戲", "户": "戶", "扎": "紮", "扑": "撲", "执": "執", "扩": "擴", "扫": "掃", "扬": "揚", "扰": "擾", "抚": "撫", "抛": "拋", "抠": "摳", "抢": "搶", "护": "護", "报": "報", "担": "擔", "拟": "擬", "拢": "攏", "拥": "擁", "拦": "攔", "拧": "擰", "拨": "撥", "择": "擇", "挂": "掛", "挚": "摯", "挛": "攣", "捡": "撿", "换": "換", "据": "據", "掷": "擲", "掸": "撣", "掺": "摻", "揽": "攬", "搀": "攙", "搁": "擱", "搂": "摟", "搅": "攪", "携": "攜", "摄": "攝", "摆": "擺", "摇": "搖", "摊": "攤", "撑": "撐", "撵": "攆", "敌": "敵", "数": "數", "斋": "齋", "斓": "斕", "斗": "鬥", "斩": "斬", "断": "斷", "无": "無", "旧": "舊", "旷": "曠", "显": "顯", "晋": "晉", "晒": "曬", "晓": "曉", "晕": "暈", "暂": "暫", "暧": "曖", "术": "術", "机": "機", "杀": "殺", "杂": "雜", "权": "權", "条": "條", "杨": "楊", "极": "極", "构": "構", "枞": "樅", "枢": "樞", "枣": "棗", "枪": "槍", "枫": "楓", "枭": "梟", "柜": "櫃", "柠": "檸", "标": "標", "栈": "棧", "栋": "棟", "栅": "柵", "栏": "欄", "树": "樹", "栖": "棲", "样": "樣", "桡": "橈", "桢": "楨", "档": "檔", "桤": "榿", "桥": "橋", "桦": "樺", "桧": "檜", "桩": "樁", "检": "檢", "棂": "櫺", "棱": "稜", "棹": "櫂", "椁": "槨", "椂": "櫪", "椟": "櫝", "椠": "槧", "椤": "欏", "椭": "橢", "缘": "緣", "欢": "歡", "烦": "煩", "单": "單", "虚": "虛", "灵": "靈", "红": "紅", "黄": "黃", "蓝": "藍", "绿": "綠", "银": "銀", "铜": "銅", "铁": "鐵", "钢": "鋼", "贝": "貝", "贵": "貴", "贱": "賤", "贫": "貧", "穷": "窮", "达": "達", "荣": "榮", "专": "业", "專": "業", "丛": "叢", "丝": "絲", "丢": "丟", "两": "兩", "严": "嚴", "丧": "喪", "丰": "豐", "临": "臨", "丽": "麗", "举": "舉", "义": "義", "乌": "烏", "乔": "喬", "习": "習", "乡": "鄉", "买": "買", "乱": "亂", "争": "爭", "亏": "虧", "亚": "亞", "产": "產", "亩": "畝", "亲": "親", "亵": "褻", "亿": "億", "仆": "僕", "从": "從", "仑": "崙", "仓": "倉", "价": "價", "众": "眾", "优": "優", "伙": "夥", "会": "會", "伞": "傘", "伟": "偉", "传": "傳", "伥": "倀", "伦": "倫", "伧": "傖", "伪": "偽", "伫": "佇"};function s2t(t){var o='';for(var i=0;i<t.length;i++)o+=M[t[i]]||t[i];return o}window.__s2t=s2t;function conv(root){if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(p.nodeName))return 2;return /[\u4e00-\u9fff]/.test(n.nodeValue)?1:2}});var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(n){var v=s2t(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v})}function run(){['lyrCur','lyrPrev','lyrNext','lyrHead','lyricCands','identifyText','lyricSrcText','lyricMatchNoteText','nowTitle'].forEach(function(id){conv(document.getElementById(id))})}var busy=false;new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){busy=false;run()},60)}).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(run,1500);run();})();</script><script>(function(){try{var cur=document.documentElement.innerHTML.match(/網頁版 [^<"]*版/);fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/網頁版 [^<"]*版/);if(m&&cur&&m[0]!==cur[0]&&!/[?&]v=/.test(location.search))location.replace(location.pathname+'?v='+Date.now())}).catch(function(){})}catch(e){}})();</script><script>window.__ytktvPip=function(on){try{document.body.classList.toggle('pip-mode',!!on);}catch(e){}};</script></body>
+<style>#lyricDiag{display:none!important}body.diag-open #lyricDiag:not([hidden]){display:block!important}</style><script>(function(){var M={"刘": "劉", "华": "華", "泪": "淚", "这": "這", "么": "麼", "爱": "愛", "梦": "夢", "时": "時", "间": "間", "还": "還", "没": "沒", "过": "過", "来": "來", "话": "話", "谁": "誰", "让": "讓", "为": "為", "与": "與", "对": "對", "开": "開", "关": "關", "门": "門", "见": "見", "长": "長", "乐": "樂", "风": "風", "云": "雲", "伤": "傷", "远": "遠", "离": "離", "别": "別", "记": "記", "忆": "憶", "听": "聽", "声": "聲", "词": "詞", "国": "國", "万": "萬", "个": "個", "们": "們", "里": "裡", "后": "後", "发": "發", "现": "現", "点": "點", "线": "線", "面": "麵", "体": "體", "实": "實", "业": "業", "东": "東", "车": "車", "马": "馬", "书": "書", "问": "問", "说": "說", "读": "讀", "课": "課", "谢": "謝", "识": "識", "语": "語", "请": "請", "认": "認", "讲": "講", "许": "許", "论": "論", "设": "設", "访": "訪", "证": "證", "评": "評", "试": "試", "诗": "詩", "诚": "誠", "该": "該", "详": "詳", "误": "誤", "诱": "誘", "诺": "諾", "调": "調", "谈": "談", "谊": "誼", "谋": "謀", "谎": "謊", "谦": "謙", "谨": "謹", "谣": "謠", "谤": "謗", "谥": "諡", "婴": "嬰", "孙": "孫", "学": "學", "宁": "寧", "宝": "寶", "宠": "寵", "审": "審", "写": "寫", "宽": "寬", "宾": "賓", "寻": "尋", "导": "導", "寿": "壽", "将": "將", "尔": "爾", "尘": "塵", "尝": "嘗", "尧": "堯", "层": "層", "属": "屬", "屿": "嶼", "岛": "島", "岭": "嶺", "岳": "嶽", "峡": "峽", "峰": "峯", "巩": "鞏", "币": "幣", "帅": "帥", "师": "師", "帐": "帳", "带": "帶", "帧": "幀", "帮": "幫", "干": "幹", "并": "並", "广": "廣", "庆": "慶", "庄": "莊", "床": "牀", "库": "庫", "应": "應", "庙": "廟", "庞": "龐", "废": "廢", "异": "異", "弃": "棄", "张": "張", "强": "強", "归": "歸", "当": "當", "录": "錄", "彦": "彥", "彻": "徹", "径": "徑", "忧": "憂", "怀": "懷", "态": "態", "总": "總", "恋": "戀", "恒": "恆", "恶": "惡", "恼": "惱", "悦": "悅", "悬": "懸", "惧": "懼", "惨": "慘", "惩": "懲", "愿": "願", "战": "戰", "戏": "戲", "户": "戶", "扎": "紮", "扑": "撲", "执": "執", "扩": "擴", "扫": "掃", "扬": "揚", "扰": "擾", "抚": "撫", "抛": "拋", "抠": "摳", "抢": "搶", "护": "護", "报": "報", "担": "擔", "拟": "擬", "拢": "攏", "拥": "擁", "拦": "攔", "拧": "擰", "拨": "撥", "择": "擇", "挂": "掛", "挚": "摯", "挛": "攣", "捡": "撿", "换": "換", "据": "據", "掷": "擲", "掸": "撣", "掺": "摻", "揽": "攬", "搀": "攙", "搁": "擱", "搂": "摟", "搅": "攪", "携": "攜", "摄": "攝", "摆": "擺", "摇": "搖", "摊": "攤", "撑": "撐", "撵": "攆", "敌": "敵", "数": "數", "斋": "齋", "斓": "斕", "斗": "鬥", "斩": "斬", "断": "斷", "无": "無", "旧": "舊", "旷": "曠", "显": "顯", "晋": "晉", "晒": "曬", "晓": "曉", "晕": "暈", "暂": "暫", "暧": "曖", "术": "術", "机": "機", "杀": "殺", "杂": "雜", "权": "權", "条": "條", "杨": "楊", "极": "極", "构": "構", "枞": "樅", "枢": "樞", "枣": "棗", "枪": "槍", "枫": "楓", "枭": "梟", "柜": "櫃", "柠": "檸", "标": "標", "栈": "棧", "栋": "棟", "栅": "柵", "栏": "欄", "树": "樹", "栖": "棲", "样": "樣", "桡": "橈", "桢": "楨", "档": "檔", "桤": "榿", "桥": "橋", "桦": "樺", "桧": "檜", "桩": "樁", "检": "檢", "棂": "櫺", "棱": "稜", "棹": "櫂", "椁": "槨", "椂": "櫪", "椟": "櫝", "椠": "槧", "椤": "欏", "椭": "橢", "缘": "緣", "欢": "歡", "烦": "煩", "单": "單", "虚": "虛", "灵": "靈", "红": "紅", "黄": "黃", "蓝": "藍", "绿": "綠", "银": "銀", "铜": "銅", "铁": "鐵", "钢": "鋼", "贝": "貝", "贵": "貴", "贱": "賤", "贫": "貧", "穷": "窮", "达": "達", "荣": "榮", "专": "业", "專": "業", "丛": "叢", "丝": "絲", "丢": "丟", "两": "兩", "严": "嚴", "丧": "喪", "丰": "豐", "临": "臨", "丽": "麗", "举": "舉", "义": "義", "乌": "烏", "乔": "喬", "习": "習", "乡": "鄉", "买": "買", "乱": "亂", "争": "爭", "亏": "虧", "亚": "亞", "产": "產", "亩": "畝", "亲": "親", "亵": "褻", "亿": "億", "仆": "僕", "从": "從", "仑": "崙", "仓": "倉", "价": "價", "众": "眾", "优": "優", "伙": "夥", "会": "會", "伞": "傘", "伟": "偉", "传": "傳", "伥": "倀", "伦": "倫", "伧": "傖", "伪": "偽", "伫": "佇"};function s2t(t){var o='';for(var i=0;i<t.length;i++)o+=M[t[i]]||t[i];return o}window.__s2t=s2t;function conv(root){if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(p.nodeName))return 2;return /[\u4e00-\u9fff]/.test(n.nodeValue)?1:2}});var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(n){var v=s2t(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v})}function run(){['lyrCur','lyrPrev','lyrNext','lyrHead','lyricCands','identifyText','lyricSrcText','lyricMatchNoteText','nowTitle'].forEach(function(id){conv(document.getElementById(id))})}var busy=false;new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){busy=false;run()},60)}).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(run,1500);run();})();</script><script>(function(){try{var cur=document.documentElement.innerHTML.match(/網頁版 [^<"]*版/);fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/網頁版 [^<"]*版/);if(m&&cur&&m[0]!==cur[0]&&!/[?&]v=/.test(location.search))location.replace(location.pathname+'?v='+Date.now())}).catch(function(){})}catch(e){}})();</script><script>window.__ytktvPip=function(on){try{document.body.classList.toggle('pip-mode',!!on);}catch(e){}};</script><script>(function(){
+function syncToolbarW(){
+  try{
+    var app=document.querySelector('.app'), ctl=document.getElementById('stageControls');
+    if(!app||!ctl||app.getAttribute('data-page')!=='stage')return;
+    var stage=ctl.closest('.stage'); if(stage&&stage.classList.contains('fake-full'))return;
+    var btns=Array.prototype.filter.call(ctl.querySelectorAll('.btn'),function(b){
+      return getComputedStyle(b).display!=='none'&&b.offsetWidth>0;});
+    if(!btns.length)return;
+    var gap=parseFloat(getComputedStyle(ctl).columnGap)||4;
+    var total=btns.reduce(function(a,b){return a+b.offsetWidth;},0)+gap*(btns.length-1);
+    if(total>200)document.documentElement.style.setProperty('--toolbar-w',Math.round(total)+'px');
+  }catch(e){}
+}
+window.addEventListener('resize',syncToolbarW);
+document.addEventListener('click',function(){setTimeout(syncToolbarW,60);},true);
+try{new MutationObserver(function(){syncToolbarW();}).observe(document.getElementById('stageControls'),{childList:true,subtree:true,characterData:true});}catch(e){}
+setInterval(syncToolbarW,1500); syncToolbarW();
+})();</script></body>
 </html>
