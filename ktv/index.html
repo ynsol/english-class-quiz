@@ -933,6 +933,9 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
       </div>
       <input type="file" id="backupFileInput" accept=".json,application/json" hidden aria-label="選擇歌單備份檔">
       <div class="backup-status" id="backupStatus" role="status"></div>
+      <h2 style="margin-top:16px">歌詞預設存檔</h2>
+      <p class="hint" id="presetCount">已存歌詞預設：0 首</p>
+      <div class="backup-row"><button type="button" class="btn" id="clearPresetsBtn">清除全部歌詞預設</button></div>
       <div class="backup-confirm" id="backupConfirm" hidden>
         <span id="backupConfirmText"></span>
         <div class="qacts">
@@ -948,7 +951,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 長句分段版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 歌詞預設存檔版</b></p>
     </section>
   </main>
 
@@ -961,7 +964,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 長句分段版</div>
+    <div class="version">網頁版 2026-12-23 歌詞預設存檔版</div>
   </footer>
 </div>
 
@@ -1184,7 +1187,8 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 var LS = { key:"ktv_api_key", favs:"ktv_favorites", recent:"ktv_recent",
            queue:"ktv_queue", offsets:"ktv_offsets", lyricChoice:"ktv_lyric_choice",
            showLyrics:"ktv_show_lyrics", mode:"ktv_mode", lyricReject:"ktv_lyric_reject",
-           savedPlaylists:"ktv_saved_playlists", resume:"ktv_resume", lyricTools:"ktv_lyric_tools_open" };
+           savedPlaylists:"ktv_saved_playlists", resume:"ktv_resume", lyricTools:"ktv_lyric_tools_open",
+           presets:"ktv_lyric_presets" };
 function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
   try{ if (typeof scheduleAutoBackup === "function") scheduleAutoBackup(k); }catch(e){} }
@@ -1207,6 +1211,7 @@ var state = {
   lyricVideoId: "", lyricWatchdogTimer: null, // 目前歌詞/候選屬於哪首（自動找詞版）
   lyricAutoTryVideoId: "", lyricAutoTryAt: 0,
   lyricAutoFailVideoId: "", lyricAutoFailAt: 0,
+
   playlist: null, playlistTimer: null, playlistSeq: 0, // 歌單模式：{source,id,items,index,pending,token}
   lyricManual: false, lyricNote: "", lyricSuggestKey: "", videoDur: 0,
   lyricTickCount: 0, lyricAutoAbandoned: {}, lyricQueryMode: "normal",
@@ -1220,6 +1225,32 @@ var state = {
 state.savedPlaylists = sanitizeSavedPlaylists(state.savedPlaylists);
 state.resume = sanitizeResume(state.resume);
 function $(id){ return document.getElementById(id); }
+/* ---------- 歌詞預設存檔（歌詞預設存檔版）----------
+   每首歌一份預設：換歌詞選擇/偏移/字幕開關/比例，一調整立刻存
+   localStorage 並觸發防抖自動備份到手機（saveBackup）；同首重播
+   beginCurrent 自動套用。 */
+function getPresets(){ var v=lsGet(LS.presets,{}); return (v&&typeof v==="object"&&!Array.isArray(v))?v:{}; }
+function savePreset(patch){
+  try{
+    if(!state.current||!state.current.videoId) return null;
+    var all=getPresets(), id=state.current.videoId;
+    var cur=all[id]||{};
+    for(var k in patch) cur[k]=patch[k];
+    cur.artist=state.current.artist||cur.artist||""; cur.song=state.current.song||cur.song||"";
+    cur.updatedAt=Date.now(); all[id]=cur;
+    var keys=Object.keys(all);
+    if(keys.length>200){ keys.sort(function(a,b){return (all[a].updatedAt||0)-(all[b].updatedAt||0);});
+      while(keys.length>200) delete all[keys.shift()]; }
+    lsSet(LS.presets,all); renderPresetCount();
+    return cur;
+  }catch(e){ return null; }
+}
+function presetFor(videoId){ return getPresets()[videoId]||null; }
+function renderPresetCount(){
+  var el=document.getElementById("presetCount"); if(!el) return;
+  el.textContent="已存歌詞預設："+Object.keys(getPresets()).length+" 首（換歌詞／偏移／字幕／比例一改就自動存檔並同步備份到手機）";
+}
+
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function thumbOf(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
@@ -1555,8 +1586,15 @@ function applyAspectFor(videoId){
 }
 function beginCurrent(item){
   state.current = item;
-  try{ applyAspectFor(item.videoId); }catch(e){}
-  state.offset = state.offsets[offsetKey(item)] || 0;
+  var preset = presetFor(item.videoId);
+  if (preset){
+    if (typeof preset.showLyrics === "boolean"){ state.showLyrics = preset.showLyrics; }
+    if (["auto","16/9","4/3"].indexOf(preset.aspectMode) >= 0) aspectMode = preset.aspectMode;
+    else aspectMode = lsGet("ktv_aspect_mode", "auto");
+  } else aspectMode = lsGet("ktv_aspect_mode", "auto");
+  try{ applyAspectFor(item.videoId); renderLyricToggle(); }catch(e){}
+  state.offset = (preset && typeof preset.offset === "number") ? preset.offset
+    : (state.offsets[offsetKey(item)] || 0);
   state.lyrics = []; state.plainLyrics = ""; state.curLine = -2; state.lastPct = -1;
   state.lyricCandidates = []; state.lyricSourceStatus = {}; state.currentCandKey = "";
   state.lyricDiag = null; state.lyricVideoId = "";
@@ -1580,7 +1618,9 @@ function beginCurrent(item){
 function startLyricsFor(item){
   if (item.title && !isPlaceholderTitle(item.title))
     adoptParsedNames(item, parseTitleArtistSong(item.title));
-  state.offset = state.offsets[offsetKey(item)] || 0; renderOffset();
+  var _pr = presetFor(item.videoId);
+  state.offset = (_pr && typeof _pr.offset === "number") ? _pr.offset
+    : (state.offsets[offsetKey(item)] || 0); renderOffset();
   renderNow();
   var hasZh = hasCJK(item.title) || hasCJK(item.artist) || hasCJK(item.song)
            || hasCJK(item.zhSong);
@@ -1964,7 +2004,8 @@ function renderOffset(){
 }
 function setOffset(v){
   state.offset = Math.round(v*2)/2;
-  if (state.current){ state.offsets[offsetKey(state.current)] = state.offset; lsSet(LS.offsets, state.offsets); }
+  if (state.current){ state.offsets[offsetKey(state.current)] = state.offset; lsSet(LS.offsets, state.offsets);
+    savePreset({ offset: state.offset }); }
   state.curLine = -2; state.lastPct = -1; renderOffset();
   if (state.lyrics.length) lyricTick();
 }
@@ -2913,6 +2954,7 @@ function rejectCurrentLyric(){
   var keys = Object.keys(all);
   while (keys.length > 30){ delete all[keys.shift()]; }
   lsSet(LS.lyricReject, all);
+  savePreset({ choiceKey:"", rejectedKey:cur.key });
   var choices = lsGet(LS.lyricChoice, {});
   if (choices[item.videoId]){ delete choices[item.videoId]; lsSet(LS.lyricChoice, choices); }
   state.lyricAutoAbandoned[cur.key] = 1;
@@ -2924,7 +2966,7 @@ function rejectCurrentLyric(){
   if (next){
     setLyricNote("已排除 " + cur.source + " 歌詞，換成 " + next.source
       + "（對應 " + next.match.score + "%）");
-    applyCandidate(next, false, false);
+    applyCandidate(next, true, false);
     return { rejected:true, switchedTo:next.key, score:next.match.score };
   }
   var mode = state.lyricQueryMode;
@@ -3307,6 +3349,8 @@ function applyCandidate(c, save, manual){
     var keys = Object.keys(all);
     while (keys.length > 30){ delete all[keys.shift()]; }
     lsSet(LS.lyricChoice, all);
+    savePreset({ choiceKey:c.key, source:c.source, offset:state.offset,
+      showLyrics:state.showLyrics, aspectMode:aspectMode });
   }
   renderLyricSource();
 }
@@ -3669,7 +3713,7 @@ function paintCurSegment(text, pct){
     span.classList.toggle("sung", i < count);
   });
 }
-/* 長句分段版：整行放得下就整行；縮到約 20px 以下才切成兩段，
+/* 歌詞預設存檔版：整行放得下就整行；縮到約 20px 以下才切成兩段，
    依時間進度依序顯示（前半唱完換後半），段內逐字上色，不再縮成超小字。
    上/下一行太長時只顯示前半段＋…，維持可讀字級。 */
 function lyricAvailWidth(el){
@@ -3881,6 +3925,7 @@ function toggleLyricTools(){
 function toggleLyrics(){
   state.showLyrics = !state.showLyrics;
   lsSet(LS.showLyrics, state.showLyrics);
+  savePreset({ showLyrics: state.showLyrics });
   renderLyricToggle(); wakeControls();
 }
 
@@ -3945,6 +3990,7 @@ renderAspectBtn();
 if ($("aspectBtn")) $("aspectBtn").addEventListener("click", guardHandler(function(){
   aspectMode = aspectMode === "auto" ? "16/9" : (aspectMode === "16/9" ? "4/3" : "auto");
   lsSet("ktv_aspect_mode", aspectMode);
+  savePreset({ aspectMode: aspectMode });
   applyAspectFor(state.current && state.current.videoId);
 }));
 $("exitFullBtn").addEventListener("click", guardToggle(exitFakeFull));
@@ -4331,7 +4377,8 @@ function continueResume(){
    無橋接（瀏覽器）：備份下載 JSON 檔、還原上傳 JSON 檔。
    歌單變動自動備份（防抖）；啟動時本機歌單空且橋接有備份自動還原。 */
 var BACKUP_KEYS = [LS.savedPlaylists, LS.favs, LS.resume,
-                   LS.lyricChoice, LS.offsets, LS.lyricReject];
+                   LS.lyricChoice, LS.offsets, LS.lyricReject, LS.presets,
+                   LS.showLyrics, "ktv_aspect_mode"];
 var backupTimer = null, backupApplying = false, backupPendingRestore = null;
 var backupLoadSeq = 0, backupLoadWaiters = {};
 function backupBridge(){
@@ -4366,7 +4413,9 @@ function buildBackupData(){
       favs:state.favs, resume:state.resume,
       lyricChoice:plainObject(lsGet(LS.lyricChoice, {})),
       offsets:state.offsets,
-      lyricReject:plainObject(lsGet(LS.lyricReject, {})) } };
+      lyricReject:plainObject(lsGet(LS.lyricReject, {})),
+      presets:getPresets(), showLyrics:state.showLyrics,
+      aspectMode:lsGet("ktv_aspect_mode","auto") } };
 }
 function buildBackupJson(){ return JSON.stringify(buildBackupData()); }
 /* 解析+清理備份（接受 {data:{…}} 或扁平格式）；壞檔回 null，不碰現有資料 */
@@ -4380,6 +4429,9 @@ function sanitizeBackup(obj){
     lyricChoice:plainObject(d.lyricChoice),
     offsets:plainObject(d.offsets),
     lyricReject:plainObject(d.lyricReject),
+    presets:plainObject(d.presets),
+    showLyrics:(typeof d.showLyrics==="boolean")?d.showLyrics:null,
+    aspectMode:(["auto","16/9","4/3"].indexOf(d.aspectMode)>=0)?d.aspectMode:null,
     savedAt:(typeof obj.savedAt === "number") ? obj.savedAt : null };
 }
 function backupHasContent(b){
@@ -4402,7 +4454,11 @@ function applyBackup(b){
     lsSet(LS.lyricChoice, b.lyricChoice);
     lsSet(LS.offsets, state.offsets);
     lsSet(LS.lyricReject, b.lyricReject);
+    if (b.presets) lsSet(LS.presets, b.presets);
+    if (typeof b.showLyrics === "boolean"){ state.showLyrics = b.showLyrics; lsSet(LS.showLyrics, b.showLyrics); }
+    if (b.aspectMode){ aspectMode = b.aspectMode; lsSet("ktv_aspect_mode", b.aspectMode); }
   }finally{ backupApplying = false; }
+  try{ renderPresetCount(); renderLyricToggle(); renderAspectBtn(); }catch(e){}
   renderSide(); renderNow(); renderResults(); renderResumeBar();
 }
 function setBackupStatus(msg){
@@ -5311,6 +5367,17 @@ setupMediaSessionHandlers();
 
 /* ---------- 初始化（不預載 YouTube，按播放才載入） ---------- */
 onClick("backupSaveBtn", function(){ saveBackupToPhone(true); }, 500);
+renderPresetCount();
+var clearPresetsArm = false;
+onClick("clearPresetsBtn", function(){
+  var b = $("clearPresetsBtn");
+  if (!clearPresetsArm){ clearPresetsArm = true; b.textContent = "確定清除全部預設？再按一次";
+    setTimeout(function(){ clearPresetsArm=false; b.textContent="清除全部歌詞預設"; }, 4000); return; }
+  clearPresetsArm = false; b.textContent = "清除全部歌詞預設";
+  lsSet(LS.presets, {}); lsSet(LS.lyricChoice, {}); lsSet(LS.offsets, {}); lsSet(LS.lyricReject, {});
+  state.offsets = {}; renderPresetCount();
+  showStatus("歌詞預設已清除，之後每首重新自動找詞。", "ok");
+}, 500);
 onClick("backupLoadBtn", restoreBackupManual, 500);
 onClick("backupConfirmYes", function(){
   var b = backupPendingRestore;
@@ -5403,7 +5470,8 @@ window.__ktvTest = { parseVideoId:parseVideoId, parsePlaylistId:parsePlaylistId,
    sanitizeBackup:sanitizeBackup, parseBackupJson:parseBackupJson,
    applyBackup:applyBackup, saveBackupToPhone:saveBackupToPhone,
    loadBackupFromPhone:loadBackupFromPhone, autoRestoreBackup:autoRestoreBackup,
-   scheduleAutoBackup:scheduleAutoBackup, backupBridge:backupBridge };
+   scheduleAutoBackup:scheduleAutoBackup, backupBridge:backupBridge,
+   savePreset:savePreset, presetFor:presetFor, getPresets:getPresets, renderPresetCount:renderPresetCount };
 </script>
 <style>#lyricDiag{display:none!important}body.diag-open #lyricDiag:not([hidden]){display:block!important}</style><script>(function(){var M={"刘": "劉", "华": "華", "泪": "淚", "这": "這", "么": "麼", "爱": "愛", "梦": "夢", "时": "時", "间": "間", "还": "還", "没": "沒", "过": "過", "来": "來", "话": "話", "谁": "誰", "让": "讓", "为": "為", "与": "與", "对": "對", "开": "開", "关": "關", "门": "門", "见": "見", "长": "長", "乐": "樂", "风": "風", "云": "雲", "伤": "傷", "远": "遠", "离": "離", "别": "別", "记": "記", "忆": "憶", "听": "聽", "声": "聲", "词": "詞", "国": "國", "万": "萬", "个": "個", "们": "們", "里": "裡", "后": "後", "发": "發", "现": "現", "点": "點", "线": "線", "面": "麵", "体": "體", "实": "實", "业": "業", "东": "東", "车": "車", "马": "馬", "书": "書", "问": "問", "说": "說", "读": "讀", "课": "課", "谢": "謝", "识": "識", "语": "語", "请": "請", "认": "認", "讲": "講", "许": "許", "论": "論", "设": "設", "访": "訪", "证": "證", "评": "評", "试": "試", "诗": "詩", "诚": "誠", "该": "該", "详": "詳", "误": "誤", "诱": "誘", "诺": "諾", "调": "調", "谈": "談", "谊": "誼", "谋": "謀", "谎": "謊", "谦": "謙", "谨": "謹", "谣": "謠", "谤": "謗", "谥": "諡", "婴": "嬰", "孙": "孫", "学": "學", "宁": "寧", "宝": "寶", "宠": "寵", "审": "審", "写": "寫", "宽": "寬", "宾": "賓", "寻": "尋", "导": "導", "寿": "壽", "将": "將", "尔": "爾", "尘": "塵", "尝": "嘗", "尧": "堯", "层": "層", "属": "屬", "屿": "嶼", "岛": "島", "岭": "嶺", "岳": "嶽", "峡": "峽", "峰": "峯", "巩": "鞏", "币": "幣", "帅": "帥", "师": "師", "帐": "帳", "带": "帶", "帧": "幀", "帮": "幫", "干": "幹", "并": "並", "广": "廣", "庆": "慶", "庄": "莊", "床": "牀", "库": "庫", "应": "應", "庙": "廟", "庞": "龐", "废": "廢", "异": "異", "弃": "棄", "张": "張", "强": "強", "归": "歸", "当": "當", "录": "錄", "彦": "彥", "彻": "徹", "径": "徑", "忧": "憂", "怀": "懷", "态": "態", "总": "總", "恋": "戀", "恒": "恆", "恶": "惡", "恼": "惱", "悦": "悅", "悬": "懸", "惧": "懼", "惨": "慘", "惩": "懲", "愿": "願", "战": "戰", "戏": "戲", "户": "戶", "扎": "紮", "扑": "撲", "执": "執", "扩": "擴", "扫": "掃", "扬": "揚", "扰": "擾", "抚": "撫", "抛": "拋", "抠": "摳", "抢": "搶", "护": "護", "报": "報", "担": "擔", "拟": "擬", "拢": "攏", "拥": "擁", "拦": "攔", "拧": "擰", "拨": "撥", "择": "擇", "挂": "掛", "挚": "摯", "挛": "攣", "捡": "撿", "换": "換", "据": "據", "掷": "擲", "掸": "撣", "掺": "摻", "揽": "攬", "搀": "攙", "搁": "擱", "搂": "摟", "搅": "攪", "携": "攜", "摄": "攝", "摆": "擺", "摇": "搖", "摊": "攤", "撑": "撐", "撵": "攆", "敌": "敵", "数": "數", "斋": "齋", "斓": "斕", "斗": "鬥", "斩": "斬", "断": "斷", "无": "無", "旧": "舊", "旷": "曠", "显": "顯", "晋": "晉", "晒": "曬", "晓": "曉", "晕": "暈", "暂": "暫", "暧": "曖", "术": "術", "机": "機", "杀": "殺", "杂": "雜", "权": "權", "条": "條", "杨": "楊", "极": "極", "构": "構", "枞": "樅", "枢": "樞", "枣": "棗", "枪": "槍", "枫": "楓", "枭": "梟", "柜": "櫃", "柠": "檸", "标": "標", "栈": "棧", "栋": "棟", "栅": "柵", "栏": "欄", "树": "樹", "栖": "棲", "样": "樣", "桡": "橈", "桢": "楨", "档": "檔", "桤": "榿", "桥": "橋", "桦": "樺", "桧": "檜", "桩": "樁", "检": "檢", "棂": "櫺", "棱": "稜", "棹": "櫂", "椁": "槨", "椂": "櫪", "椟": "櫝", "椠": "槧", "椤": "欏", "椭": "橢", "缘": "緣", "欢": "歡", "烦": "煩", "单": "單", "虚": "虛", "灵": "靈", "红": "紅", "黄": "黃", "蓝": "藍", "绿": "綠", "银": "銀", "铜": "銅", "铁": "鐵", "钢": "鋼", "贝": "貝", "贵": "貴", "贱": "賤", "贫": "貧", "穷": "窮", "达": "達", "荣": "榮", "专": "业", "專": "業", "丛": "叢", "丝": "絲", "丢": "丟", "两": "兩", "严": "嚴", "丧": "喪", "丰": "豐", "临": "臨", "丽": "麗", "举": "舉", "义": "義", "乌": "烏", "乔": "喬", "习": "習", "乡": "鄉", "买": "買", "乱": "亂", "争": "爭", "亏": "虧", "亚": "亞", "产": "產", "亩": "畝", "亲": "親", "亵": "褻", "亿": "億", "仆": "僕", "从": "從", "仑": "崙", "仓": "倉", "价": "價", "众": "眾", "优": "優", "伙": "夥", "会": "會", "伞": "傘", "伟": "偉", "传": "傳", "伥": "倀", "伦": "倫", "伧": "傖", "伪": "偽", "伫": "佇"};function s2t(t){var o='';for(var i=0;i<t.length;i++)o+=M[t[i]]||t[i];return o}window.__s2t=s2t;function conv(root){if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(p.nodeName))return 2;return /[\u4e00-\u9fff]/.test(n.nodeValue)?1:2}});var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(n){var v=s2t(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v})}function run(){['lyrCur','lyrPrev','lyrNext','lyrHead','lyricCands','identifyText','lyricSrcText','lyricMatchNoteText','nowTitle'].forEach(function(id){conv(document.getElementById(id))})}var busy=false;new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){busy=false;run()},60)}).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(run,1500);run();})();</script><script>(function(){try{var cur=document.documentElement.innerHTML.match(/網頁版 [^<"]*版/);fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/網頁版 [^<"]*版/);if(m&&cur&&m[0]!==cur[0]&&!/[?&]v=/.test(location.search))location.replace(location.pathname+'?v='+Date.now())}).catch(function(){})}catch(e){}})();</script><script>window.__ytktvPip=function(on){try{document.body.classList.toggle('pip-mode',!!on);}catch(e){}};</script></body>
 </html>
