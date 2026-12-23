@@ -730,7 +730,7 @@ nav.pagetabs>button>br{display:none!important}
  nav.pagetabs{width:min(1400px,calc(100vw - 24px))!important;bottom:6px!important}
 }
 
-/* 按鈕一行版：頂部留白歸零，影片寬高用滿、只扣最小控制區 */
+/* 工具縮放版：頂部留白歸零，影片寬高用滿、只扣最小控制區 */
 body{padding-top:0!important}
 .app{padding-top:2px!important}
 .app[data-page="stage"] .stage:not(.fake-full){padding-top:2px!important;margin-top:0!important}
@@ -759,7 +759,7 @@ body{padding-top:0!important}
  nav.pagetabs{width:calc(100vw - 12px)!important;bottom:4px!important}
 }
 
-/* 按鈕一行版：舞台所有控制按鈕同一行，底部選單另列 */
+/* 工具縮放版：舞台所有控制按鈕同一行，底部選單另列 */
 .app[data-page="stage"] .stage:not(.fake-full) .stage-controls{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;padding:4px 6px 2px!important}
 .app[data-page="stage"] .stage:not(.fake-full) .stage-controls::-webkit-scrollbar{display:none!important}
 .app[data-page="stage"] .stage:not(.fake-full) .ctl-row{display:contents!important}
@@ -770,6 +770,14 @@ body{padding-top:0!important}
 }
 @media (min-width:768px){
  .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 155px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 155px)!important}
+}
+
+/* 工具縮放版：歌詞工具展開時影片縮小、畫面往上縮，工具面板完整可見不用捲；收合還原 */
+.app[data-page="stage"] .stage:not(.fake-full) .video-box{transition:width .25s ease,max-height .25s ease}
+body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 440px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 440px)!important;margin:0 auto!important}
+body.tools-open .lyric-tools{max-height:min(38dvh,360px)!important}
+@media (min-width:768px){
+ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 360px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 360px)!important}
 }
 </style>
 </head>
@@ -1106,7 +1114,7 @@ body{padding-top:0!important}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 按鈕一行版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 工具縮放版</b></p>
     </section>
   </main>
 
@@ -1119,7 +1127,7 @@ body{padding-top:0!important}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 按鈕一行版</div>
+    <div class="version">網頁版 2026-12-23 工具縮放版</div>
   </footer>
 </div>
 
@@ -4057,6 +4065,7 @@ function renderLyricToggle(){
    收合時候選清單一併收起（換歌詞點了才在面板內展開，不預設顯示） */
 function renderLyricTools(){
   $("lyricTools").hidden = !state.lyricToolsOpen;
+  document.body.classList.toggle("tools-open", !!state.lyricToolsOpen);
   var b = $("lyricToolsBtn");
   b.textContent = state.lyricToolsOpen ? "歌詞工具 ▴" : "歌詞工具 ▾";
   b.setAttribute("aria-expanded", state.lyricToolsOpen ? "true" : "false");
