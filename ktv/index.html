@@ -628,7 +628,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 .stage.fake-full .lyr-head-artist{font-size:clamp(14px,3.4cqh,18px);font-weight:800;opacity:.92}
 .stage.fake-full .lyr-head-song{font-size:clamp(16px,4cqh,21px);font-weight:900}
 
-/* 電腦版面版：寬螢幕不超出視窗 */
+/* 電腦美化版：寬螢幕不超出視窗 */
 @media (min-width:768px){
  html,body{overflow-x:hidden!important;max-width:100vw}
  .app{max-width:min(1100px,100vw)!important;margin:0 auto!important;box-sizing:border-box}
@@ -636,6 +636,26 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
  .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 300px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 300px)!important;margin:0 auto!important}
  .pagetabs{max-width:100vw;box-sizing:border-box}
  .stage-controls,.lyric-box,.now-row{max-width:100%;box-sizing:border-box}
+}
+/* 電腦美化版：面板限高自捲，展開不被底部列切掉 */
+.lyric-tools{max-height:min(46dvh,440px)!important;overflow-y:auto!important;overscroll-behavior:contain;scroll-margin-bottom:110px;-webkit-overflow-scrolling:touch}
+.lyric-tools::-webkit-scrollbar{width:8px}.lyric-tools::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:99px}
+@media (min-width:768px){.lyric-tools{max-height:min(42dvh,420px)!important}}
+
+/* 電腦美化版：舞台卡片化、導航與內容對齊 */
+@media (min-width:768px){
+ body{padding:18px 20px 96px!important;box-sizing:border-box}
+ .app{max-width:min(1080px,100%)!important}
+ .app[data-page="stage"] .stage:not(.fake-full){padding:18px!important;border-radius:24px!important;border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(160deg,rgba(43,16,85,.92),rgba(12,6,32,.96))!important;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;max-height:calc(100dvh - 118px)!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .video-box{border-radius:18px!important;overflow:hidden!important;box-shadow:0 14px 36px rgba(0,0,0,.5)!important;border:1px solid rgba(255,255,255,.12)}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{margin:14px auto 0!important;padding:14px 18px!important;border-radius:18px!important;background:linear-gradient(120deg,rgba(255,46,147,.16),rgba(139,61,255,.18))!important;border:1px solid rgba(255,255,255,.12)}
+ .now-row{padding:12px 4px 0!important}.now-row h1{font-size:16px!important}
+ .stage-controls{gap:10px!important;padding:12px 0 0!important}
+ .stage-controls .btn{min-height:48px!important;border-radius:14px!important;font-size:15px!important}
+ .lyric-tools{border-radius:18px!important;padding:14px!important;margin-top:12px!important;border:1px solid rgba(255,255,255,.12)}
+ .pagetabs{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(1080px,calc(100vw - 40px))!important;bottom:14px!important;border-radius:20px!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 18px 44px rgba(0,0,0,.5)!important;padding:8px!important;box-sizing:border-box}
+ .pagetabs button{flex:1 1 0!important;border-radius:14px!important;min-height:52px!important;font-size:15px!important}
+ .panel,.card{border-radius:20px!important}
 }
 </style>
 </head>
@@ -972,7 +992,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 電腦版面版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 電腦美化版</b></p>
     </section>
   </main>
 
@@ -985,7 +1005,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 電腦版面版</div>
+    <div class="version">網頁版 2026-12-23 電腦美化版</div>
   </footer>
 </div>
 
@@ -3936,10 +3956,13 @@ function toggleLyricTools(){
     /* 展開後若面板落在底部導覽列下方/畫面外，捲到看得見、點得到的位置
        （只捲需要的距離，不把影片捲走） */
     try{
-      var panel = $("lyricTools"), rect = panel.getBoundingClientRect();
-      var limit = window.innerHeight - 84; // 底部四分頁導覽列高度＋留白
-      if (rect.bottom > limit)
-        window.scrollBy(0, Math.min(rect.bottom - limit, Math.max(0, rect.top - 8)));
+      var panel = $("lyricTools"); panel.scrollTop = 0;
+      requestAnimationFrame(function(){ try{
+        panel.scrollIntoView({block:"end",behavior:"smooth"});
+        var st = $("stage");
+        if (st && st.scrollHeight > st.clientHeight)
+          st.scrollTop = st.scrollHeight;
+      }catch(e){} });
     }catch(e){}
   }
 }
