@@ -410,6 +410,14 @@ transform:none}
 
 /* ---------- 設定 ---------- */
 .key-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
+.backup-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.backup-row .btn{min-height:48px;font-size:15px;padding:6px 8px}
+.backup-status{color:var(--muted);font-size:13px;line-height:1.6;margin:7px 2px 0}
+.backup-confirm{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:13.5px;line-height:1.6;
+background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid var(--warn)}
+.backup-confirm[hidden]{display:none}
+.backup-confirm .qacts{margin-top:7px}
+.backup-confirm .qacts .btn{flex:1 1 auto;min-height:44px;font-size:14.5px}
 .key-state{font-weight:700}.key-state.ok{color:var(--good)}.key-state.no{color:var(--warn)}
 footer{display:none;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.65;gap:12px;flex-wrap:wrap;justify-content:space-between}
 footer .version{font-weight:700;white-space:nowrap}
@@ -752,8 +760,23 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
       <p class="hint">
         申請（免費，約 5 分鐘）：Google Cloud Console 建立專案 →「API 和服務」→ 啟用
         <b>YouTube Data API v3</b> →「憑證」→ 建立 API 金鑰 → 貼到上面儲存。
-        免費額度每天約可搜尋 100 次。Key、收藏、佇列、我的歌單存檔與續播狀態只存在這台裝置的瀏覽器，換裝置要再填一次。
+        免費額度每天約可搜尋 100 次。Key 只存在這台裝置的瀏覽器，換裝置要再填一次（備份不含 Key）。
       </p>
+      <h2 style="margin-top:16px">歌單備份到手機</h2>
+      <div class="backup-row">
+        <button type="button" class="btn primary" id="backupSaveBtn">備份歌單到手機</button>
+        <button type="button" class="btn" id="backupLoadBtn">從手機還原歌單</button>
+      </div>
+      <input type="file" id="backupFileInput" accept=".json,application/json" hidden aria-label="選擇歌單備份檔">
+      <div class="backup-status" id="backupStatus" role="status"></div>
+      <div class="backup-confirm" id="backupConfirm" hidden>
+        <span id="backupConfirmText"></span>
+        <div class="qacts">
+          <button type="button" class="btn primary" id="backupConfirmYes">確定還原（覆蓋目前歌單）</button>
+          <button type="button" class="btn" id="backupConfirmNo">取消</button>
+        </div>
+      </div>
+      <p class="hint">備份內容：我的歌單、收藏、續播進度、歌詞選擇／偏移／排除紀錄（不含 API Key）。在 App 裡會存到手機文件夾，歌單有變動時自動備份；重裝 App 後第一次打開、歌單是空的會自動還原，不用再重新貼連結。用瀏覽器開這頁時，「備份」會下載 JSON 檔、「還原」請選之前下載的備份檔。</p>
       <p class="hint">
         播放用 YouTube 官方嵌入播放器，廣告與可否嵌入由 YouTube／上傳者決定，無法去廣告、無法升降 key。
         自己的歌單：貼播放清單連結（playlist?list=PL…）整份播放，不用 API Key，歌單需設公開或不公開，私人清單播不了；收藏按「全部播放」也能當歌單播。載入歌單後歌單頁列出完整清單（編號＋歌名、目前那首高亮），點任一首跳播，清單上方搜尋框可篩選歌名。成功載入的歌單自動存入「我的歌單」（只存這台裝置，重複貼同一份不重複存），可改名、刪除存檔（不影響 YouTube 原清單）、點任意一份播放並記住上次播到第幾首（也可從頭播）；收藏歌單固定列在最上面。播放中會記住進度，沒播完下次打開按「繼續播放」從上次那首的秒數接著唱，播完最後一首或按清除就移除續播狀態。
@@ -761,7 +784,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 自動找詞版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 歌單備份版</b></p>
     </section>
   </main>
 
@@ -774,7 +797,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 自動找詞版</div>
+    <div class="version">網頁版 2026-12-23 歌單備份版</div>
   </footer>
 </div>
 
@@ -980,13 +1003,27 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
    30 秒才重試，不連續洗版；手動按「找歌詞」/修正不受節流。
    根因紀錄：帶指定影片的歌單路徑以前只 beginCurrent 沒
    startLyricsFor，續播/我的歌單走這條就永遠沒自動歌詞。
+27. 歌單備份（歌單備份版）：設定頁「備份歌單到手機／從手機
+   還原歌單」。備份內容只含我的歌單、收藏、續播、歌詞選擇/
+   偏移/排除，絕不含 API Key。App 橋接
+   window.YTKTVBridge.saveBackup(json) 存手機文件夾、
+   loadBackup(callbackId) 讀回經
+   window.__ytktvBackupResult(id, ok, json)；歌單相關資料
+   變動（lsSet 命中備份 key）防抖 8 秒自動備份，頁面隱藏/
+   關閉時立即補存（續播每5秒寫入不會狂寫檔）；啟動時本機
+   我的歌單與收藏皆空且橋接有備份，自動還原並提示。無橋接
+   （瀏覽器）備份=下載 JSON、還原=上傳 JSON。手動還原若
+   本機已有歌單先 inline 確認才覆蓋，不用原生對話框；
+   還原資料一律 sanitize（歌單/續播沿用既有、收藏驗
+   videoId），壞檔只提示不凍結、不洗掉現有歌單。
    ============================================================ */
 var LS = { key:"ktv_api_key", favs:"ktv_favorites", recent:"ktv_recent",
            queue:"ktv_queue", offsets:"ktv_offsets", lyricChoice:"ktv_lyric_choice",
            showLyrics:"ktv_show_lyrics", mode:"ktv_mode", lyricReject:"ktv_lyric_reject",
            savedPlaylists:"ktv_saved_playlists", resume:"ktv_resume", lyricTools:"ktv_lyric_tools_open" };
 function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+  try{ if (typeof scheduleAutoBackup === "function") scheduleAutoBackup(k); }catch(e){} }
 
 var state = {
   mode: lsGet(LS.mode, "ktv") === "orig" ? "orig" : "ktv", // 預設伴唱版，記住上次選的
@@ -3880,6 +3917,245 @@ function continueResume(){
   } else playSingleResume(r); // 單曲/佇列：佇列本體已存檔，播完自動接
 }
 
+/* ---------- 歌單備份到手機（歌單備份版）----------
+   備份內容：我的歌單、收藏、續播、歌詞選擇/偏移/排除（不含 API Key）。
+   App 橋接：YTKTVBridge.saveBackup(json) 存手機文件夾；
+   loadBackup(callbackId) 讀回，結果經 __ytktvBackupResult(id, ok, json)。
+   無橋接（瀏覽器）：備份下載 JSON 檔、還原上傳 JSON 檔。
+   歌單變動自動備份（防抖）；啟動時本機歌單空且橋接有備份自動還原。 */
+var BACKUP_KEYS = [LS.savedPlaylists, LS.favs, LS.resume,
+                   LS.lyricChoice, LS.offsets, LS.lyricReject];
+var backupTimer = null, backupApplying = false, backupPendingRestore = null;
+var backupLoadSeq = 0, backupLoadWaiters = {};
+function backupBridge(){
+  try{
+    var b = window.YTKTVBridge;
+    if (b && typeof b.saveBackup === "function"
+        && typeof b.loadBackup === "function") return b;
+  }catch(e){}
+  return null;
+}
+function plainObject(v){
+  return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+}
+function sanitizeFavs(v){
+  if (!Array.isArray(v)) return [];
+  return v.filter(function(it){
+    return it && /^[A-Za-z0-9_-]{11}$/.test(it.videoId || "");
+  }).slice(0, 500).map(function(it){
+    return { videoId:it.videoId,
+      title:(typeof it.title === "string" && it.title) ? it.title.slice(0,200)
+        : "YouTube 影片 " + it.videoId,
+      channel:(typeof it.channel === "string") ? it.channel.slice(0,100) : "",
+      artist:(typeof it.artist === "string") ? it.artist.slice(0,100) : "",
+      song:(typeof it.song === "string") ? it.song.slice(0,100) : "",
+      mode:it.mode === "orig" ? "orig" : "ktv",
+      thumb:thumbOf(it.videoId) }; /* 縮圖一律由 videoId 推導，不信任備份檔裡的網址 */
+  });
+}
+function buildBackupData(){
+  return { app:"youtube-ktv", version:1, savedAt:Date.now(),
+    data:{ savedPlaylists:state.savedPlaylists,
+      favs:state.favs, resume:state.resume,
+      lyricChoice:plainObject(lsGet(LS.lyricChoice, {})),
+      offsets:state.offsets,
+      lyricReject:plainObject(lsGet(LS.lyricReject, {})) } };
+}
+function buildBackupJson(){ return JSON.stringify(buildBackupData()); }
+/* 解析+清理備份（接受 {data:{…}} 或扁平格式）；壞檔回 null，不碰現有資料 */
+function sanitizeBackup(obj){
+  if (!obj || typeof obj !== "object") return null;
+  var d = (obj.data && typeof obj.data === "object") ? obj.data : obj;
+  if (!Array.isArray(d.savedPlaylists) && !Array.isArray(d.favs)) return null;
+  return { savedPlaylists:sanitizeSavedPlaylists(d.savedPlaylists),
+    favs:sanitizeFavs(d.favs),
+    resume:sanitizeResume(d.resume),
+    lyricChoice:plainObject(d.lyricChoice),
+    offsets:plainObject(d.offsets),
+    lyricReject:plainObject(d.lyricReject),
+    savedAt:(typeof obj.savedAt === "number") ? obj.savedAt : null };
+}
+function backupHasContent(b){
+  return !!(b && (b.savedPlaylists.length || b.favs.length || b.resume));
+}
+function backupSummary(b){
+  return "我的歌單 " + b.savedPlaylists.length + " 份、收藏 "
+    + b.favs.length + " 首" + (b.resume ? "、含續播進度" : "");
+}
+function applyBackup(b){
+  backupApplying = true;
+  try{
+    state.savedPlaylists = b.savedPlaylists;
+    state.favs = b.favs;
+    state.resume = b.resume;
+    state.offsets = b.offsets;
+    lsSet(LS.savedPlaylists, state.savedPlaylists);
+    lsSet(LS.favs, state.favs);
+    lsSet(LS.resume, state.resume);
+    lsSet(LS.lyricChoice, b.lyricChoice);
+    lsSet(LS.offsets, state.offsets);
+    lsSet(LS.lyricReject, b.lyricReject);
+  }finally{ backupApplying = false; }
+  renderSide(); renderNow(); renderResults(); renderResumeBar();
+}
+function setBackupStatus(msg){
+  var el = $("backupStatus");
+  if (el) el.textContent = msg || "";
+}
+/* 存到手機：橋接存文件夾；無橋接下載 JSON 檔 */
+function saveBackupToPhone(manual){
+  var json = buildBackupJson(), bridge = backupBridge();
+  if (bridge){
+    try{
+      var ret = bridge.saveBackup(json);
+      var done = function(){
+        setBackupStatus("已備份到手機（" + backupSummary(sanitizeBackup(buildBackupData()))
+          + "），重裝 App 後會自動還原。");
+        if (manual) showStatus("歌單已備份到手機文件夾，重裝 App 也不用重新貼連結。", "ok");
+      };
+      if (ret && typeof ret.then === "function")
+        ret.then(done, function(){
+          setBackupStatus("備份到手機失敗，請再按一次「備份歌單到手機」。");
+          if (manual) showStatus("備份到手機失敗，請再試一次。", "err");
+        });
+      else done();
+      return true;
+    }catch(e){
+      setBackupStatus("備份到手機失敗，請再按一次「備份歌單到手機」。");
+      if (manual) showStatus("備份到手機失敗，請再試一次。", "err");
+      return false;
+    }
+  }
+  if (!manual) return false; /* 瀏覽器不自動下載，只在手動按時下載 */
+  try{
+    var d = new Date();
+    var name = "ytktv-歌單備份-" + d.getFullYear()
+      + ("0" + (d.getMonth()+1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".json";
+    var blob = new Blob([json], { type:"application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1000);
+    setBackupStatus("已下載備份檔「" + name + "」，請留好；還原時選這個檔案。");
+    showStatus("備份檔已下載，請留好，還原時選這個檔案。", "ok");
+    return true;
+  }catch(e){
+    showStatus("備份檔下載失敗，請換瀏覽器再試。", "err");
+    return false;
+  }
+}
+/* 歌單變動自動備份：防抖 8 秒（續播每5秒寫入不會狂寫檔，
+   暫停/切歌後或頁面隱藏時補存）；只在 App 橋接存在時自動存 */
+function scheduleAutoBackup(key){
+  if (backupApplying) return;
+  if (BACKUP_KEYS.indexOf(key) < 0) return;
+  if (!backupBridge()) return;
+  if (backupTimer) clearTimeout(backupTimer);
+  backupTimer = setTimeout(function(){
+    backupTimer = null;
+    try{ saveBackupToPhone(false); }catch(e){}
+  }, 8000);
+}
+function flushAutoBackup(){
+  if (!backupTimer) return;
+  clearTimeout(backupTimer); backupTimer = null;
+  try{ saveBackupToPhone(false); }catch(e){}
+}
+/* 從手機讀備份：橋接 loadBackup(callbackId) → __ytktvBackupResult */
+window.__ytktvBackupResult = function(id, ok, json){
+  var cb = backupLoadWaiters[id];
+  if (!cb) return;
+  delete backupLoadWaiters[id];
+  cb(!!ok, (typeof json === "string") ? json : "");
+};
+function loadBackupFromPhone(cb){
+  var bridge = backupBridge();
+  if (!bridge){ cb(false, ""); return; }
+  var id = "bk" + (++backupLoadSeq) + "_" + Date.now();
+  var settled = false;
+  backupLoadWaiters[id] = function(ok, json){
+    if (settled) return; settled = true; cb(ok, json);
+  };
+  setTimeout(function(){
+    if (settled) return; settled = true;
+    delete backupLoadWaiters[id]; cb(false, "");
+  }, 8000);
+  try{
+    var ret = bridge.loadBackup(id);
+    if (ret && typeof ret.then === "function")
+      ret.then(function(v){ window.__ytktvBackupResult(id, true,
+          typeof v === "string" ? v : JSON.stringify(v || "")); },
+        function(){ window.__ytktvBackupResult(id, false, ""); });
+    else if (typeof ret === "string" && ret)
+      window.__ytktvBackupResult(id, true, ret);
+  }catch(e){ window.__ytktvBackupResult(id, false, ""); }
+}
+function parseBackupJson(text){
+  try{ return sanitizeBackup(JSON.parse(text)); }catch(e){ return null; }
+}
+function localPlaylistsEmpty(){
+  return !state.savedPlaylists.length && !state.favs.length;
+}
+/* 手動還原：本機已有歌單先 inline 確認，確定才覆蓋 */
+function offerRestore(b, sourceLabel){
+  if (!backupHasContent(b)){
+    setBackupStatus(sourceLabel + "裡沒有歌單資料，沒有還原任何東西。");
+    showStatus(sourceLabel + "裡沒有歌單資料。", "err");
+    return;
+  }
+  if (localPlaylistsEmpty()){
+    applyBackup(b);
+    setBackupStatus("已從" + sourceLabel + "還原：" + backupSummary(b) + "。");
+    showStatus("歌單已還原（" + backupSummary(b) + "），到「歌單」頁就能播。", "ok");
+    return;
+  }
+  backupPendingRestore = b;
+  $("backupConfirmText").textContent = sourceLabel + "有" + backupSummary(b)
+    + "。還原會覆蓋目前的我的歌單、收藏與續播，確定嗎？";
+  $("backupConfirm").hidden = false;
+  try{ $("backupConfirm").scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){}
+}
+function restoreBackupManual(){
+  $("backupConfirm").hidden = true; backupPendingRestore = null;
+  if (backupBridge()){
+    setBackupStatus("正在從手機讀備份…");
+    loadBackupFromPhone(function(ok, json){
+      var b = ok ? parseBackupJson(json) : null;
+      if (!b){
+        setBackupStatus("手機裡還沒有備份，或備份讀不到。先按「備份歌單到手機」存一份。");
+        showStatus("手機裡還沒有歌單備份，先按「備份歌單到手機」。", "err");
+        return;
+      }
+      offerRestore(b, "手機備份");
+    });
+  } else {
+    $("backupFileInput").click(); /* 瀏覽器：選之前下載的 JSON 備份檔 */
+  }
+}
+/* 啟動自動還原：本機歌單空 + 橋接有備份 → 直接還原並提示；
+   橋接可能晚注入，沒找到時 1.5 秒後再試一次 */
+function autoRestoreBackup(retried){
+  if (!localPlaylistsEmpty()) return;
+  if (!backupBridge()){
+    if (!retried) setTimeout(function(){ autoRestoreBackup(true); }, 1500);
+    return;
+  }
+  loadBackupFromPhone(function(ok, json){
+    if (!localPlaylistsEmpty()) return; /* 等待期間使用者已貼歌單，不覆蓋 */
+    var b = ok ? parseBackupJson(json) : null;
+    if (!backupHasContent(b)) return;
+    applyBackup(b);
+    setBackupStatus("已自動從手機備份還原：" + backupSummary(b) + "。");
+    showStatus("已從手機備份還原歌單（" + backupSummary(b)
+      + "），不用重新貼連結，到「歌單」頁就能播。", "ok");
+  });
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") flushAutoBackup();
+});
+window.addEventListener("pagehide", flushAutoBackup);
+
 /* ---------- 清單 ---------- */
 function isFav(id){ return state.favs.some(function(f){ return f.videoId === id; }); }
 function toggleFav(item){
@@ -4608,6 +4884,40 @@ onClick("wakeLockBtn", function(){ setWakeLock(!state.wakeLockOn); }, 300);
 setupMediaSessionHandlers();
 
 /* ---------- 初始化（不預載 YouTube，按播放才載入） ---------- */
+onClick("backupSaveBtn", function(){ saveBackupToPhone(true); }, 500);
+onClick("backupLoadBtn", restoreBackupManual, 500);
+onClick("backupConfirmYes", function(){
+  var b = backupPendingRestore;
+  backupPendingRestore = null; $("backupConfirm").hidden = true;
+  if (!b) return;
+  applyBackup(b);
+  setBackupStatus("已還原：" + backupSummary(b) + "。");
+  showStatus("歌單已還原（" + backupSummary(b) + "），到「歌單」頁就能播。", "ok");
+  saveBackupToPhone(false); /* 還原後同步一份到手機，保持最新 */
+}, 500);
+onClick("backupConfirmNo", function(){
+  backupPendingRestore = null; $("backupConfirm").hidden = true;
+  setBackupStatus("已取消還原，目前歌單沒有變動。");
+}, 300);
+$("backupFileInput").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var b = parseBackupJson(String(reader.result || ""));
+    if (!b){
+      setBackupStatus("這個檔案不是有效的歌單備份，沒有還原任何東西。");
+      showStatus("備份檔讀不懂，請選之前下載的 ytktv 歌單備份 JSON 檔。", "err");
+      return;
+    }
+    offerRestore(b, "備份檔");
+  };
+  reader.onerror = function(){
+    showStatus("備份檔讀取失敗，請再選一次。", "err");
+  };
+  reader.readAsText(f);
+});
 onClick("resumeBtn", continueResume, 600);
 onClick("resumeClearBtn", function(){
   clearResume();
@@ -4619,6 +4929,7 @@ setInterval(function(){ /* 播放中每5秒存續播進度 */
 startLyricWatchdog(); // 播放中每 3 秒檢查歌詞是否跟上目前歌曲
 refreshKeyUI(); setMode(state.mode); renderNow(); renderOffset(); renderResults(); renderSide(); renderLyricToggle(); renderLyricTools();
 renderResumeBar();
+autoRestoreBackup(false); /* 重裝 App 後本機歌單空：自動從手機備份還原 */
 if (state.queue.length && !state.resume)
   showStatus("佇列裡還有 " + state.queue.length + " 首，按舞台的「⏭ 切歌」開始唱，或先點新歌。", "info");
 else if (!state.resume && state.savedPlaylists.length)
@@ -4661,7 +4972,12 @@ window.__ktvTest = { parseVideoId:parseVideoId, parsePlaylistId:parsePlaylistId,
    errLabel:errLabel, fetchWithTimeout:fetchWithTimeout,
    bridgeAvailable:bridgeAvailable, bridgeFetchText:bridgeFetchText,
    transport:transport, qqRequest:qqRequest,
-   setWakeLock:setWakeLock, updateBackToCurrentBtn:updateBackToCurrentBtn };
+   setWakeLock:setWakeLock, updateBackToCurrentBtn:updateBackToCurrentBtn,
+   buildBackupData:buildBackupData, buildBackupJson:buildBackupJson,
+   sanitizeBackup:sanitizeBackup, parseBackupJson:parseBackupJson,
+   applyBackup:applyBackup, saveBackupToPhone:saveBackupToPhone,
+   loadBackupFromPhone:loadBackupFromPhone, autoRestoreBackup:autoRestoreBackup,
+   scheduleAutoBackup:scheduleAutoBackup, backupBridge:backupBridge };
 </script>
 </body>
 </html>
