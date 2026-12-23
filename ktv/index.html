@@ -582,6 +582,35 @@ text-align:center;font-size:clamp(22px,5cqh,26px);font-weight:900;color:#ffd93b;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
 .stage.fake-full .lyric-box:has(.plain:not([hidden])) .lyr-head{display:none}
+
+/* ===== 介面美化版：統一深色＋粉紫漸層（只改外觀，不改功能/版面結構） ===== */
+:root{--bg:#0d0a18;--panel:#1a1529;--panel2:#241c3a;--ink:#f5f1ff;--muted:#b3a9d6;--line:#3a2f5c;--accent:#e91e8c;--stage:#0a0714;--shadow:0 6px 18px rgba(0,0,0,.45)}
+body{background:radial-gradient(120% 60% at 50% -10%,#2b1650 0%,#150f28 45%,#0d0a18 100%) fixed,var(--bg);color:var(--ink)}
+.btn{border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#2e2450,#221a3e);color:#f5f1ff;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn:hover{border-color:#ff4d9d;filter:brightness(1.12)}
+.btn.primary{background:linear-gradient(135deg,#ff2e93,#8b3dff);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(233,30,140,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.field input{background:#17122a;border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.field input:focus{border-color:#ff4d9d;outline:none;box-shadow:0 0 0 3px rgba(255,77,157,.25)}
+.mode{background:#17122a;border-color:var(--line)}
+.mode button[aria-pressed="true"]{background:linear-gradient(135deg,#ff2e93,#8b3dff);color:#fff}
+.pagetabs{background:rgba(18,13,34,.92);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+.pagetabs button{border-radius:14px;color:var(--muted);font-weight:700}
+.pagetabs button[aria-selected="true"],.pagetabs button.active{background:linear-gradient(135deg,#ff2e93,#8b3dff);color:#fff;box-shadow:0 4px 14px rgba(233,30,140,.45)}
+.panel,.card,.side-body,.queue-item,.saved-item,.cand{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0)),var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:var(--shadow)}
+.queue-item.playing,.saved-item.playing{border-color:#ff4d9d;box-shadow:0 0 0 1px #ff4d9d,0 6px 18px rgba(233,30,140,.35)}
+.playing-badge{background:linear-gradient(135deg,#ff2e93,#8b3dff);color:#fff;border-radius:999px}
+.status{background:linear-gradient(135deg,rgba(255,46,147,.9),rgba(139,61,255,.9));color:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.lyric-box{background:linear-gradient(160deg,#241040 0%,#120a26 55%,#0a0716 100%)!important}
+.stage.fake-full .lyric-box{background:linear-gradient(200deg,#2e1458 0%,#150b30 50%,#07040f 100%)!important}
+.stage.fake-full .lyr-head{display:block;position:absolute;top:12px;left:8px;right:8px;text-align:center;
+font-size:clamp(22px,5cqh,26px);font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+background:linear-gradient(135deg,#ff2e93,#8b3dff);border-radius:999px;padding:6px 16px;
+box-shadow:0 6px 22px rgba(233,30,140,.55),inset 0 1px 0 rgba(255,255,255,.35);
+text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
+.stage.fake-full .lyr-head::before{content:"♪ "}
+.stage.fake-full .lyr-head:empty{display:none}
+.version{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -903,7 +932,7 @@ text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 歌詞大版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 介面美化版</b></p>
     </section>
   </main>
 
@@ -916,7 +945,7 @@ text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 歌詞大版</div>
+    <div class="version">網頁版 2026-12-23 介面美化版</div>
   </footer>
 </div>
 
