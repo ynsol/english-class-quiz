@@ -83,7 +83,7 @@ padding:8px clamp(8px,2vw,20px) calc(92px + max(env(safe-area-inset-bottom,0px),
   grid-template-columns:minmax(0,190px) minmax(0,1fr);
   grid-template-areas:"video now" "video controls";padding:6px}
 .app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .video-box{grid-area:video;
-align-self:center;width:100%;height:auto;aspect-ratio:16/9}
+align-self:center;width:100%;height:auto;aspect-ratio:var(--var,16/9)}
 .app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyric-box{display:none}
 .app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .now-row{grid-area:now;padding:0}
 .app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .now-row .sub{display:none}
@@ -206,7 +206,7 @@ font-size:14px;line-height:1.5}
 /* 影片比例鎖定：容器固定 16:9，高度永遠由寬度推算（height:auto），
    不拉伸、不裁切、不變形；flex/grid 都不准把它撐開（flex:none/align-self:center）。
    滿版只是貼齊寬度，高度照 16:9 長，不為了填滿高度而改比例。 */
-.video-box{position:relative;width:100%;height:auto;max-width:100%;aspect-ratio:16/9;
+.video-box{position:relative;width:100%;height:auto;max-width:100%;aspect-ratio:var(--var,16/9);
 flex:0 0 auto;align-self:center;background:#000;border-radius:10px;overflow:hidden}
 /* 滿版單行版：舞台頁影片貼齊螢幕左右邊緣（100vw、16:9、無左右留邊/圓角），
    舞台容器突破 .app 的 max-width 與左右 padding；歌詞/歌名/控制列仍保留內距。
@@ -214,7 +214,7 @@ flex:0 0 auto;align-self:center;background:#000;border-radius:10px;overflow:hidd
 .app[data-page="stage"] .stage:not(.fake-full){width:100vw;margin-left:calc(50% - 50vw);
 padding:0;border-radius:0}
 .app[data-page="stage"] .stage:not(.fake-full) .video-box{border-radius:0;
-width:100%;height:auto;aspect-ratio:16/9}
+width:100%;height:auto;aspect-ratio:var(--var,16/9)}
 .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{padding-left:12px;padding-right:12px}
 .app[data-page="stage"] .stage:not(.fake-full) .now-row{padding-left:12px;padding-right:12px}
 .app[data-page="stage"] .stage:not(.fake-full) .stage-controls{padding-left:10px;padding-right:10px}
@@ -250,7 +250,7 @@ padding:10px 14px;margin:6px auto 0;max-width:640px}
 padding:8px 2px 2px;transition:opacity .35s ease}
 .ctl-row{display:grid;gap:5px;align-items:center}
 .ctl-row1{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ctl-row2{grid-template-columns:1.25fr 1fr .8fr}
+.ctl-row2{grid-template-columns:1.15fr .95fr .75fr .95fr}
 .stage-controls .btn{min-width:0;min-height:34px;padding:3px 2px;font-size:12.5px;
 background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
 .stage-controls .btn:hover{border-color:#ffd93b}
@@ -369,8 +369,8 @@ body.fake-full-on{overflow:hidden}
 /* 全螢幕以不變形優先：寬取「塞得進畫面的最大 16:9」，高由 aspect-ratio 推算，
    畫面比 16:9 更寬/更高時上下或左右留黑邊，絕不拉長填滿 */
 .stage.fake-full .video-box{border-radius:0;flex:0 0 auto;align-self:center;margin:0 auto;
-aspect-ratio:16/9;height:auto;max-width:var(--fw);max-height:var(--fh);
-width:min(var(--fw),calc(var(--fh)*16/9))}
+aspect-ratio:var(--var,16/9);height:auto;max-width:var(--fw);max-height:var(--fh);
+width:min(var(--fw),calc(var(--fh)*var(--varn,1.7778)))}
 .stage.fake-full .now-row,.stage.fake-full .identify-row,
 .stage.fake-full .fix-row,.stage.fake-full .lyric-src-row,.stage.fake-full .lyric-note,
 .stage.fake-full .lyric-cands{display:none}
@@ -449,7 +449,7 @@ footer .version{font-weight:700;white-space:nowrap}
 .pagetabs button{min-height:40px}
 .pagetabs button svg{width:18px;height:18px}
 .stage{padding:5px}
-.app[data-page="stage"] .stage:not(.fake-full) .video-box{width:100%;height:auto;aspect-ratio:16/9;margin:0} /* 滿版：橫式也不左右留邊，但比例固定 16:9；全螢幕走上面的黑邊規則，不被這條蓋掉 */
+.app[data-page="stage"] .stage:not(.fake-full) .video-box{width:100%;height:auto;aspect-ratio:var(--var,16/9);margin:0} /* 滿版：橫式也不左右留邊，但比例固定 16:9；全螢幕走上面的黑邊規則，不被這條蓋掉 */
 .lyric-box{padding-top:4px}
 .lyr-cur{font-size:clamp(20px,5.5vh,30px)}
 .lyr-prev,.lyr-next{font-size:13px}
@@ -671,6 +671,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
 <button type="button" class="btn" id="lyricToolsBtn" aria-expanded="false" aria-controls="lyricTools">歌詞工具 ▾</button>
 <button type="button" class="btn" id="bgPlayBtn" title="小窗播放：支援時開小窗，切 App 繼續看/聽；不支援會顯示替代做法">小窗播放</button>
 <button type="button" class="btn" id="favNowBtn">☆ 收藏</button>
+<button type="button" class="btn" id="aspectBtn" title="影片比例：自動偵測 4:3／16:9，或手動固定">比例：自動</button>
 </div>
 </div>
 <div class="stage-toast" id="stageToast" role="status" hidden>
@@ -780,7 +781,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 歌詞繁體版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 比例自動版</b></p>
     </section>
   </main>
 
@@ -793,7 +794,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 歌詞繁體版</div>
+    <div class="version">網頁版 2026-12-23 比例自動版</div>
   </footer>
 </div>
 
@@ -999,7 +1000,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
    30 秒才重試，不連續洗版；手動按「找歌詞」/修正不受節流。
    根因紀錄：帶指定影片的歌單路徑以前只 beginCurrent 沒
    startLyricsFor，續播/我的歌單走這條就永遠沒自動歌詞。
-27. 歌單備份（歌詞繁體版）：設定頁「備份歌單到手機／從手機
+27. 歌單備份（比例自動版）：設定頁「備份歌單到手機／從手機
    還原歌單」。備份內容只含我的歌單、收藏、續播、歌詞選擇/
    偏移/排除，絕不含 API Key。App 橋接
    window.YTKTVBridge.saveBackup(json) 存手機文件夾、
@@ -1058,6 +1059,7 @@ function thumbOf(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; 
 function ytWatchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
 
 function showStatus(msg, kind, actionLabel, actionFn, linkLabel, linkHref){
+  if (/^歌單共\s*\d+\s*首/.test(String(msg||""))) return; // 比例自動版：上方歌單提示礙眼，不顯示
   var el = $("status");
   el.className = "status show " + (kind || "info");
   el.innerHTML = esc(msg);
@@ -1323,8 +1325,68 @@ function reloadCurrent(){
 function offsetKey(item){ return item.videoId + "|" + (item.artist||"") + "|" + (item.song||""); }
 /* 換到一首歌的共同前置：設 current、套用記住的偏移、清歌詞、更新畫面與最近播放。
    單曲/歌單跳播/歌單自動下一首/收藏歌單全部共用，差別只在怎麼叫播放器換片。 */
+
+/* ---------- 影片比例自動偵測（比例自動版）----------
+   hqdefault 縮圖是 480x360(4:3) 畫布：16:9 內容上下各有約 12.5% 黑邊，
+   4:3 內容填滿無黑邊。掃上下黑邊列判斷，結果 per videoId 快取。
+   容器 aspect-ratio 跟著切（--var/--varn），iframe 100%x100% 填滿，
+   YouTube 播放器自己 letterbox，4:3 不再被擠進 16:9、不拉伸。 */
+var aspectMode = lsGet("ktv_aspect_mode", "auto");
+if (["auto","16/9","4/3"].indexOf(aspectMode) < 0) aspectMode = "auto";
+function setVideoAspect(ratio){
+  var st = $("stage"); if (!st) return;
+  st.style.setProperty("--var", ratio);
+  st.style.setProperty("--varn", ratio === "4/3" ? "1.3333" : "1.7778");
+}
+function renderAspectBtn(){
+  var b = $("aspectBtn"); if (!b) return;
+  b.textContent = "比例：" + (aspectMode === "auto" ? "自動" : aspectMode.replace("/", ":"));
+}
+function detectAspect(videoId, done){
+  var cache = lsGet("ktv_aspect_cache", {});
+  if (cache && (cache[videoId] === "16/9" || cache[videoId] === "4/3")){ done(cache[videoId]); return; }
+  var img = new Image(); img.crossOrigin = "anonymous";
+  var finished = false;
+  function finish(ratio){
+    if (finished) return; finished = true;
+    if (ratio){ cache = lsGet("ktv_aspect_cache", {}); cache[videoId] = ratio; lsSet("ktv_aspect_cache", cache); }
+    done(ratio || "16/9");
+  }
+  img.onload = function(){
+    try{
+      var W = 96, H = 72, cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, W, H);
+      var data = ctx.getImageData(0, 0, W, H).data;
+      function rowBlack(y){
+        var sum = 0;
+        for (var x = 0; x < W; x += 2){
+          var i = (y * W + x) * 4;
+          sum += (data[i] + data[i+1] + data[i+2]) / 3;
+        }
+        return (sum / (W / 2)) < 18;
+      }
+      var top = 0; while (top < H && rowBlack(top)) top++;
+      var bot = 0; while (bot < H && rowBlack(H - 1 - bot)) bot++;
+      var is169 = top >= H * 0.08 && bot >= H * 0.08 && (top + bot) >= H * 0.18;
+      finish(is169 ? "16/9" : "4/3");
+    }catch(e){ finish(null); }
+  };
+  img.onerror = function(){ finish(null); };
+  img.src = "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg";
+}
+function applyAspectFor(videoId){
+  renderAspectBtn();
+  if (aspectMode !== "auto"){ setVideoAspect(aspectMode); return; }
+  if (!videoId){ setVideoAspect("16/9"); return; }
+  detectAspect(videoId, function(ratio){
+    if (aspectMode === "auto" && state.current && state.current.videoId === videoId)
+      setVideoAspect(ratio);
+  });
+}
 function beginCurrent(item){
   state.current = item;
+  try{ applyAspectFor(item.videoId); }catch(e){}
   state.offset = state.offsets[offsetKey(item)] || 0;
   state.lyrics = []; state.plainLyrics = ""; state.curLine = -2; state.lastPct = -1;
   state.lyricCandidates = []; state.lyricSourceStatus = {}; state.currentCandKey = "";
@@ -3536,6 +3598,12 @@ function guardToggle(fn){
   };
 }
 $("fullBtn").addEventListener("click", guardToggle(toggleFullscreen));
+renderAspectBtn();
+if ($("aspectBtn")) $("aspectBtn").addEventListener("click", guardHandler(function(){
+  aspectMode = aspectMode === "auto" ? "16/9" : (aspectMode === "16/9" ? "4/3" : "auto");
+  lsSet("ktv_aspect_mode", aspectMode);
+  applyAspectFor(state.current && state.current.videoId);
+}));
 $("exitFullBtn").addEventListener("click", guardToggle(exitFakeFull));
 
 /* ---------- 搜尋（YouTube Data API v3） ---------- */
@@ -3913,7 +3981,7 @@ function continueResume(){
   } else playSingleResume(r); // 單曲/佇列：佇列本體已存檔，播完自動接
 }
 
-/* ---------- 歌單備份到手機（歌詞繁體版）----------
+/* ---------- 歌單備份到手機（比例自動版）----------
    備份內容：我的歌單、收藏、續播、歌詞選擇/偏移/排除（不含 API Key）。
    App 橋接：YTKTVBridge.saveBackup(json) 存手機文件夾；
    loadBackup(callbackId) 讀回，結果經 __ytktvBackupResult(id, ok, json)。
