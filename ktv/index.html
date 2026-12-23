@@ -853,6 +853,35 @@ body.tools-open .lyric-tools{flex:1 1 auto!important;min-height:0!important;max-
  body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 430px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 430px)!important;margin:0 auto!important}
  body.tools-open .lyric-tools{max-height:none!important}
 }
+/* 歌名同行版：歌手歌名與歌詞同一行（左邊小字歌名、歌詞置中），拿掉獨立歌名列；
+   全螢幕維持右欄膠囊＋三行，小窗維持歌名＋控制，字幕關閉時歌名仍保留 */
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row{flex:0 1 118px!important;max-width:34%!important;min-width:0!important;padding:0!important;text-align:left!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row h1{font-size:11.5px!important;line-height:1.3!important;font-weight:700!important;color:#e8e2ff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row .sub{display:none!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .lyr-cur{flex:1 1 auto!important;min-width:0!important;text-align:center!important}
+.stage:not(.fake-full).lyrics-off .lyric-box{display:block!important}
+.stage:not(.fake-full).lyrics-off .lyr-head,.stage:not(.fake-full).lyrics-off .lyr-prev,
+.stage:not(.fake-full).lyrics-off .lyr-cur,.stage:not(.fake-full).lyrics-off .lyr-next,
+.stage:not(.fake-full).lyrics-off .lyr-msg,.stage:not(.fake-full).lyrics-off .plain{display:none!important}
+.stage.fake-full .lyr-line-row{display:contents!important}
+.stage.fake-full .now-row{display:none!important}
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyric-box{display:contents!important}
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyr-line-row{display:contents!important}
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyr-head,
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyr-prev,
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyr-cur,
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyr-next,
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyr-msg,
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .plain{display:none!important}
+.app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .now-row{grid-area:now!important;padding:0!important;max-width:none!important}
+body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 422px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 422px)!important}
+@media (min-width:768px){
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row{flex:0 1 240px!important;max-width:26%!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row h1{font-size:13.5px!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 140px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 140px)!important}
+ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 412px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 412px)!important}
+}
 </style>
 </head>
 <body>
@@ -1040,14 +1069,16 @@ body.tools-open .lyric-tools{flex:1 1 auto!important;min-height:0!important;max-
 <div class="lyric-box" id="lyricBox">
 <div class="lyr-head" id="lyrHead"></div>
 <div class="lyr-prev" id="lyrPrev"></div>
-<div class="lyr-cur" id="lyrCur">字幕會顯示在這裡</div>
-<div class="lyr-next" id="lyrNext"></div>
-<div class="lyr-msg" id="lyrMsg" hidden></div>
-<div class="plain" id="plainLyrics" hidden></div>
-</div>
+<div class="lyr-line-row">
 <div class="now-row">
 <h1 id="nowTitle">還沒點歌</h1>
 <span class="sub" id="nowSub">搜尋或貼連結，開始唱歌</span>
+</div>
+<div class="lyr-cur" id="lyrCur">字幕會顯示在這裡</div>
+</div>
+<div class="lyr-next" id="lyrNext"></div>
+<div class="lyr-msg" id="lyrMsg" hidden></div>
+<div class="plain" id="plainLyrics" hidden></div>
 </div>
 <div class="stage-controls" id="stageControls">
 <div class="ctl-row ctl-row1">
@@ -1188,7 +1219,7 @@ body.tools-open .lyric-tools{flex:1 1 auto!important;min-height:0!important;max-
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 工具貼齊版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 歌名同行版</b></p>
     </section>
   </main>
 
@@ -1201,7 +1232,7 @@ body.tools-open .lyric-tools{flex:1 1 auto!important;min-height:0!important;max-
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 工具貼齊版</div>
+    <div class="version">網頁版 2026-12-23 歌名同行版</div>
   </footer>
 </div>
 
@@ -3956,8 +3987,18 @@ function paintCurSegment(text, pct){
 function lyricAvailWidth(el){
   var box = el && el.parentElement;
   if (!box) return 0;
-  var cs = getComputedStyle(box);
-  return box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 4;
+  var inRow = box.classList && box.classList.contains("lyr-line-row");
+  var container = inRow ? box.parentElement : box;
+  if (!container) return 0;
+  var cs = getComputedStyle(container);
+  var avail = container.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 4;
+  if (inRow){
+    var title = box.querySelector(".now-row");
+    if (title && getComputedStyle(title).display !== "none" && title.offsetWidth > 0){
+      avail -= title.offsetWidth + (parseFloat(getComputedStyle(box).columnGap) || 0);
+    }
+  }
+  return avail;
 }
 function lyricBaseSize(el){
   el.style.removeProperty("font-size");
