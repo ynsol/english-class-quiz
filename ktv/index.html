@@ -906,6 +906,12 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:
  .stage.fake-full .stage-controls{padding-right:116px!important}
  .stage.fake-full .exit-full{bottom:8px!important;min-height:36px!important;height:36px!important;font-size:14px!important;padding:2px 18px!important}
 }
+
+/* 按鈕靠攏版：全螢幕工具列與舞台按鈕列都依文字自動寬度、整組置中靠攏不拉長；
+   全螢幕鈕／退出鈕是整組最右邊，不再貼螢幕右緣 */
+.app[data-page="stage"] .stage:not(.fake-full) #fullBtn{order:999!important;margin-left:0!important}
+.stage.fake-full .stage-controls{padding-right:8px!important}
+.stage.fake-full .exit-full{position:static!important;order:999!important;flex:0 0 auto!important;width:auto!important;min-width:0!important}
 </style>
 </head>
 <body>
@@ -1112,6 +1118,7 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:
 <button type="button" class="btn" id="fullBtn">⛶ 全螢幕</button>
 <button type="button" class="btn" id="lyricToggleBtnFs" aria-pressed="true" title="顯示／隱藏字幕">字幕：開</button>
 <button type="button" class="btn" id="swapLyricsBtnFs" title="換下一份歌詞">換歌詞</button>
+<button type="button" class="exit-full" id="exitFullBtn">✕ 退出</button>
 </div>
 <div class="ctl-row ctl-row2">
 <button type="button" class="btn" id="lyricToolsBtn" aria-expanded="false" aria-controls="lyricTools">歌詞工具 ▾</button>
@@ -1159,7 +1166,6 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:
 </div>
 </div>
 <div id="fsLyricToast" role="status"></div>
-<button type="button" class="exit-full" id="exitFullBtn">✕ 退出</button>
 </section>
     </div>
 
@@ -1243,7 +1249,7 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 全螢幕靠右版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 按鈕靠攏版</b></p>
     </section>
   </main>
 
@@ -1256,7 +1262,7 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 全螢幕靠右版</div>
+    <div class="version">網頁版 2026-12-23 按鈕靠攏版</div>
   </footer>
 </div>
 
