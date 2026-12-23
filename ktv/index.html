@@ -250,7 +250,7 @@ padding:10px 14px;margin:6px auto 0;max-width:640px}
 padding:8px 2px 2px;transition:opacity .35s ease}
 .ctl-row{display:grid;gap:5px;align-items:center}
 .ctl-row1{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ctl-row2{grid-template-columns:1.15fr .95fr .75fr .95fr}
+.ctl-row2{grid-template-columns:1.1fr .85fr .8fr .65fr .85fr}
 .stage-controls .btn{min-width:0;min-height:34px;padding:3px 2px;font-size:12.5px;
 background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
 .stage-controls .btn:hover{border-color:#ffd93b}
@@ -273,7 +273,7 @@ min-height:38px;padding:3px 12px;font-size:13px;pointer-events:auto}
 .stage.fake-full #lyricToggleBtnFs,.stage.fake-full #swapLyricsBtnFs{display:inline-flex}
 .stage.fake-full .ctl-row1{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 #fsLyricToast{display:none;position:absolute;z-index:17;left:50%;transform:translateX(-50%);bottom:56px;max-width:92%;padding:6px 14px;border-radius:999px;background:rgba(5,2,18,.85);border:1px solid rgba(255,217,59,.6);color:#ffe600;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.stage.fake-full #fsLyricToast.show{display:block}
+#fsLyricToast.show{display:block}
 .stage.fake-full .ctl-row2,.stage.fake-full .lyric-tools{display:none}
 .app.has-current:not([data-page="stage"]) .stage:not(.fake-full) .lyric-tools{display:none}
 /* 全螢幕時永遠留一個小退出按鈕（不跟控制列一起淡出） */
@@ -327,7 +327,7 @@ white-space:normal;overflow-wrap:anywhere}
 background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
 .stage.fake-full .stage-toast{display:none}
 /* 小窗按鈕明顯好按：舞台第二排加高，小窗鈕黃底 */
-.stage-controls .ctl-row2 .btn{min-height:44px;font-size:14px}
+.stage-controls .ctl-row2 .btn{min-height:44px;font-size:13px;white-space:nowrap;overflow:hidden}
 #bgPlayBtn{background:#ffd93b;border-color:#ffd93b;color:#241a00;font-weight:900}
 #bgPlayBtn:hover{background:#ffe36e}
 .lyric-cands{margin:6px 0 0;padding:6px;border-radius:10px;background:rgba(255,255,255,.07);
@@ -792,6 +792,7 @@ text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
 <button type="button" class="btn" id="bgPlayBtn" title="小窗播放：支援時開小窗，切 App 繼續看/聽；不支援會顯示替代做法">小窗播放</button>
 <button type="button" class="btn" id="favNowBtn">☆ 收藏</button>
 <button type="button" class="btn" id="aspectBtn" title="影片比例：自動偵測 4:3／16:9，或手動固定">比例：自動</button>
+<button type="button" class="btn" id="swapLyricsBtnMain" title="換下一份歌詞">換歌詞</button>
 </div>
 </div>
 <div class="stage-toast" id="stageToast" role="status" hidden>
@@ -902,7 +903,7 @@ text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 全螢幕換詞版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 直式換詞版</b></p>
     </section>
   </main>
 
@@ -915,7 +916,7 @@ text-shadow:0 1px 6px rgba(0,0,0,.95);pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 全螢幕換詞版</div>
+    <div class="version">網頁版 2026-12-23 直式換詞版</div>
   </footer>
 </div>
 
@@ -4900,6 +4901,7 @@ function cycleNextLyric(){
   wakeControls();
 }
 onClick("swapLyricsBtnFs", function(){ cycleNextLyric(); }, 400);
+onClick("swapLyricsBtnMain", function(){ cycleNextLyric(); }, 400);
 onClick("swapLyricsBtn", function(){
   var box = $("lyricCands");
   box.hidden = !box.hidden;
