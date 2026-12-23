@@ -948,7 +948,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 歌手歌名兩行版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 長句分段版</b></p>
     </section>
   </main>
 
@@ -961,7 +961,7 @@ text-shadow:0 2px 6px rgba(0,0,0,.55);letter-spacing:.02em;pointer-events:none}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 歌手歌名兩行版</div>
+    <div class="version">網頁版 2026-12-23 長句分段版</div>
   </footer>
 </div>
 
@@ -3669,27 +3669,115 @@ function paintCurSegment(text, pct){
     span.classList.toggle("sung", i < count);
   });
 }
-/* 歌詞整行版：整句一排不換行，太長就縮字級塞進欄寬（量實際寬度） */
+/* 長句分段版：整行放得下就整行；縮到約 20px 以下才切成兩段，
+   依時間進度依序顯示（前半唱完換後半），段內逐字上色，不再縮成超小字。
+   上/下一行太長時只顯示前半段＋…，維持可讀字級。 */
+function lyricAvailWidth(el){
+  var box = el && el.parentElement;
+  if (!box) return 0;
+  var cs = getComputedStyle(box);
+  return box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 4;
+}
+function lyricBaseSize(el){
+  el.style.removeProperty("font-size");
+  return parseFloat(getComputedStyle(el).fontSize) || 16;
+}
+function lyricTextWeight(text){
+  var w = 0;
+  Array.from(String(text || "")).forEach(function(ch){ w += lyrCharWeight(ch); });
+  return w;
+}
+function lyricFitSize(avail, base, text){
+  var weight = lyricTextWeight(text);
+  if (!avail || avail <= 0 || weight <= 0) return base;
+  return Math.min(base, avail / (weight * 1.08));
+}
+/* 切成兩段：切點盡量落在中段的標點/空格，否則取最接近一半字寬處 */
+function splitLyricTwo(text){
+  text = String(text || "").replace(/\s+/g, " ").trim();
+  var chars = Array.from(text);
+  if (chars.length < 4) return [text];
+  var weights = chars.map(lyrCharWeight);
+  var total = weights.reduce(function(a, b){ return a + b; }, 0);
+  var best = -1, bestScore = Infinity, acc = 0;
+  for (var i = 0; i < chars.length - 1; i++){
+    acc += weights[i];
+    var frac = acc / total;
+    if (frac < 0.3 || frac > 0.7) continue;
+    var bonus = "，。、；：！？,.!?;: ".indexOf(chars[i]) >= 0 ? 0.12 : 0;
+    var score = Math.abs(frac - 0.5) - bonus;
+    if (score < bestScore){ bestScore = score; best = i + 1; }
+  }
+  if (best < 1){
+    acc = 0; best = Math.ceil(chars.length / 2);
+    for (var j = 0; j < chars.length - 1; j++){
+      acc += weights[j];
+      if (acc >= total / 2){ best = j + 1; break; }
+    }
+  }
+  var a = chars.slice(0, best).join("").trim();
+  var b = chars.slice(best).join("").trim();
+  return (a && b) ? [a, b] : [text];
+}
+var lyrSegState = {text: "", segs: [], bounds: [0, 1], idx: -1, frac: 0};
+var lyrSideText = {lyrPrev: "", lyrNext: ""};
+function planCurSegments(text){
+  var el = $("lyrCur");
+  var avail = lyricAvailWidth(el), base = lyricBaseSize(el);
+  var threshold = Math.min(20, base);
+  if (lyricFitSize(avail, base, text) >= threshold) return [text];
+  return splitLyricTwo(text);
+}
+function showCurSegment(frac){
+  lyrSegState.frac = Math.min(1, Math.max(0, frac || 0));
+  var segs = lyrSegState.segs.length ? lyrSegState.segs : [lyrSegState.text];
+  var idx = 0;
+  if (segs.length > 1 && lyrSegState.frac >= lyrSegState.bounds[1]) idx = 1;
+  if (idx !== lyrSegState.idx){
+    lyrSegState.idx = idx;
+    renderCurSegment(segs[idx]);
+    fitLyricLine($("lyrCur"));
+  }
+  var start = lyrSegState.bounds[idx], end = lyrSegState.bounds[idx + 1];
+  var local = end > start ? (lyrSegState.frac - start) / (end - start) : 1;
+  paintCurSegment(segs[idx], Math.min(1, Math.max(0, local)) * 100);
+}
+function refreshCurSegments(){
+  if (!lyrSegState.text && lyrSegState.idx < 0) return;
+  var segs = planCurSegments(lyrSegState.text);
+  var total = lyricTextWeight(lyrSegState.text) || 1;
+  lyrSegState.segs = segs;
+  lyrSegState.bounds = segs.length > 1
+    ? [0, Math.min(0.85, Math.max(0.15, lyricTextWeight(segs[0]) / total)), 1]
+    : [0, 1];
+  lyrSegState.idx = -1;
+  showCurSegment(lyrSegState.frac);
+}
+function applySideLine(id){
+  var el = $(id), full = lyrSideText[id] || "";
+  if (!el) return;
+  var avail = lyricAvailWidth(el), base = lyricBaseSize(el);
+  var display = full;
+  if (full && lyricFitSize(avail, base, full) < Math.min(14, base)){
+    var segs = splitLyricTwo(full);
+    if (segs.length > 1) display = segs[0] + "…";
+  }
+  if (el.textContent !== display) el.textContent = display;
+}
 function fitLyricLine(el){
   if (!el) return;
-  el.style.removeProperty("font-size");
-  var box = el.parentElement;
-  if (!box) return;
-  var cs = getComputedStyle(box);
-  var avail = box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 4;
+  var avail = lyricAvailWidth(el);
   if (avail <= 0) return;
-  var base = parseFloat(getComputedStyle(el).fontSize) || 16;
-  var text = el.textContent || "";
-  var weight = 0;
-  Array.from(text).forEach(function(ch){ weight += lyrCharWeight(ch); });
-  /* CJK 約 1em 寬，另加 letter-spacing/描邊安全係數 1.08；用欄寬直接算，不靠 scrollWidth */
-  var size = base;
-  if (weight > 0) size = Math.min(base, avail / (weight * 1.08));
+  var base = lyricBaseSize(el);
+  var size = lyricFitSize(avail, base, el.textContent || "");
   size = Math.max(10, Math.floor(size * 10) / 10);
   el.style.setProperty("font-size", size + "px", "important");
 }
 function fitAllLyricLines(){
-  fitLyricLine($("lyrPrev")); fitLyricLine($("lyrCur")); fitLyricLine($("lyrNext"));
+  applySideLine("lyrPrev"); applySideLine("lyrNext");
+  refreshCurSegments();
+  fitLyricLine($("lyrPrev")); fitLyricLine($("lyrNext")); fitLyricLine($("lyrCur"));
+  renderLyrHead();
 }
 /* 全螢幕右欄最上面：目前歌手＋歌名 */
 function singerSongText(c){
@@ -3739,10 +3827,11 @@ function lyricTick(){
     /* 歌詞整行版：上/目前/下三行是連續的整句，不分段
        （舊版目前行只顯示一段、下一行卻跳到下一句，中間段落被跳過） */
     state.curLine = idx; state.lastPct = -1; state.curSeg = -1;
-    $("lyrPrev").textContent = idx > 0 ? (lines[idx-1].text || "") : "";
-    $("lyrNext").textContent = idx + 1 < lines.length ? (lines[idx+1].text || "")
+    lyrSideText.lyrPrev = idx > 0 ? (lines[idx-1].text || "") : "";
+    lyrSideText.lyrNext = idx + 1 < lines.length ? (lines[idx+1].text || "")
                              : idx < 0 && lines.length ? (lines[0].text || "") : "";
-    renderCurSegment(idx >= 0 ? (lines[idx].text || "♪") : "♪ 前奏 ♪");
+    lyrSegState.text = idx >= 0 ? (lines[idx].text || "♪") : "♪ 前奏 ♪";
+    lyrSegState.frac = 0; lyrSegState.idx = -1; lyrSegState.segs = [];
     $("lyrCur").classList.remove("seg-long");
     renderLyrHead();
     fitAllLyricLines();
@@ -3753,7 +3842,7 @@ function lyricTick(){
             : start + Math.max(5, lyricWeight(lines[idx].text || "") * 0.4);
     var frac = end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) : 1;
     state.lastPct = frac * 100;
-    paintCurSegment(lines[idx].text || "♪", frac * 100); /* 整行逐字推進 */
+    showCurSegment(frac); /* 長句分兩段依序顯示，段內逐字推進 */
   }
 }
 /* 字幕開關：只藏歌詞 overlay，偏好記住下次沿用 */
