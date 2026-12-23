@@ -464,6 +464,34 @@ body>[class*="muse" i],body>[id*="muse" i],
 body>[class*="ai-banner" i],body>[id*="ai-banner" i],
 body>[class*="ai-attribution" i],body>[id*="ai-attribution" i],
 body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
+
+/* 全螢幕修復版2：真滿版、按鈕沉底自動隱藏 */
+body.fake-full-on .pagetabs,body.fake-full-on .status,body.fake-full-on .resume-bar,
+body.fake-full-on .col-order,body.fake-full-on .col-side,body.fake-full-on footer{display:none!important}
+body.fake-full-on .app{padding:0!important;margin:0!important;max-width:none!important}
+.stage.fake-full{position:fixed!important;inset:0!important;left:0!important;top:0!important;
+width:100dvw!important;height:100dvh!important;transform:none!important;z-index:99999!important;
+background:#000!important;padding:0!important;margin:0!important;border-radius:0!important;
+display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+@media (orientation:portrait){
+.stage.fake-full{left:50%!important;top:50%!important;width:100dvh!important;height:100dvw!important;
+transform:translate(-50%,-50%) rotate(90deg)!important}}
+.stage.fake-full .video-box{width:min(100%,calc(100dvh*var(--varn,1.7778)))!important;
+max-width:100%!important;max-height:100%!important;aspect-ratio:var(--var,16/9)!important;
+height:auto!important;margin:auto!important;border-radius:0!important;flex:0 0 auto!important}
+@media (orientation:portrait){
+.stage.fake-full .video-box{width:min(100dvh,calc(100dvw*var(--varn,1.7778)))!important}}
+.stage.fake-full .lyric-box{position:absolute!important;left:0!important;right:0!important;
+bottom:54px!important;z-index:12!important;pointer-events:none!important;padding:10px 16px!important;
+background:linear-gradient(to top,rgba(0,0,0,.75),transparent)!important}
+.stage.fake-full .stage-controls{position:absolute!important;left:0!important;right:0!important;
+bottom:0!important;transform:none!important;width:100%!important;z-index:15!important;
+padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))!important;
+background:linear-gradient(to top,rgba(0,0,0,.85),transparent)!important;
+transition:opacity .3s!important}
+.stage.fake-full .stage-controls.idle{opacity:0!important;pointer-events:none!important}
+.stage.fake-full .exit-full{transition:opacity .3s!important;z-index:16!important}
+.stage.fake-full.controls-idle .exit-full{opacity:0!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -781,7 +809,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 提示消失版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 全螢幕修復版</b></p>
     </section>
   </main>
 
@@ -794,7 +822,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 提示消失版</div>
+    <div class="version">網頁版 2026-12-23 全螢幕修復版</div>
   </footer>
 </div>
 
@@ -1000,7 +1028,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
    30 秒才重試，不連續洗版；手動按「找歌詞」/修正不受節流。
    根因紀錄：帶指定影片的歌單路徑以前只 beginCurrent 沒
    startLyricsFor，續播/我的歌單走這條就永遠沒自動歌詞。
-27. 歌單備份（提示消失版）：設定頁「備份歌單到手機／從手機
+27. 歌單備份（全螢幕修復版）：設定頁「備份歌單到手機／從手機
    還原歌單」。備份內容只含我的歌單、收藏、續播、歌詞選擇/
    偏移/排除，絕不含 API Key。App 橋接
    window.YTKTVBridge.saveBackup(json) 存手機文件夾、
@@ -1059,7 +1087,7 @@ function thumbOf(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; 
 function ytWatchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
 
 function showStatus(msg, kind, actionLabel, actionFn, linkLabel, linkHref){
-  if (/歌單共|清單已列在歌單頁|正在載入歌單|歌單載入中|自動播下一首|已自動續播/.test(String(msg||""))) return; // 提示消失版：上方歌單提示礙眼，不顯示
+  if (/歌單共|清單已列在歌單頁|正在載入歌單|歌單載入中|自動播下一首|已自動續播/.test(String(msg||""))) return; // 全螢幕修復版：上方歌單提示礙眼，不顯示
   var el = $("status");
   el.className = "status show " + (kind || "info");
   el.innerHTML = esc(msg);
@@ -1327,7 +1355,7 @@ function offsetKey(item){ return item.videoId + "|" + (item.artist||"") + "|" + 
 /* 換到一首歌的共同前置：設 current、套用記住的偏移、清歌詞、更新畫面與最近播放。
    單曲/歌單跳播/歌單自動下一首/收藏歌單全部共用，差別只在怎麼叫播放器換片。 */
 
-/* ---------- 影片比例自動偵測（提示消失版）----------
+/* ---------- 影片比例自動偵測（全螢幕修復版）----------
    hqdefault 縮圖是 480x360(4:3) 畫布：16:9 內容上下各有約 12.5% 黑邊，
    4:3 內容填滿無黑邊。掃上下黑邊列判斷，結果 per videoId 快取。
    容器 aspect-ratio 跟著切（--var/--varn），iframe 100%x100% 填滿，
@@ -1432,7 +1460,7 @@ function startLyricsFor(item){
     if (state.current === item && !state.lyricCandidates.length
         && !state.lyricBusyKey)
       fetchLyrics(item, true);
-  }, 3500);
+  }, 3000);
 }
 /* 自動找詞（自動找詞版）：目前無歌詞、或歌詞屬上一首，就自動找，
    不需按「找歌詞」。播放開始/切歌/跳播/續播/貼連結都呼叫這裡，
@@ -3555,11 +3583,11 @@ function wakeControls(){
   state.wakeBusy = true;
   setTimeout(function(){ state.wakeBusy = false; }, 400);
   var c = $("stageControls");
-  c.classList.remove("idle");
+  c.classList.remove("idle"); $("stage").classList.remove("controls-idle");
   if (state.controlsTimer) clearTimeout(state.controlsTimer);
   state.controlsTimer = setTimeout(function(){
-    if (state.current) c.classList.add("idle");
-  }, 3500);
+    if (state.current){c.classList.add("idle"); $("stage").classList.add("controls-idle");}
+  }, 3000);
 }
 $("stage").addEventListener("pointerdown", wakeControls);
 window.addEventListener("blur", wakeControls); // 點進影片 iframe 時視窗失焦，藉此喚醒控制列
@@ -3982,7 +4010,7 @@ function continueResume(){
   } else playSingleResume(r); // 單曲/佇列：佇列本體已存檔，播完自動接
 }
 
-/* ---------- 歌單備份到手機（提示消失版）----------
+/* ---------- 歌單備份到手機（全螢幕修復版）----------
    備份內容：我的歌單、收藏、續播、歌詞選擇/偏移/排除（不含 API Key）。
    App 橋接：YTKTVBridge.saveBackup(json) 存手機文件夾；
    loadBackup(callbackId) 讀回，結果經 __ytktvBackupResult(id, ok, json)。
