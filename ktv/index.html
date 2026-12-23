@@ -542,6 +542,22 @@ display:flex!important;align-items:center!important;justify-content:center!impor
 body.pip-mode .stage .video-box{width:min(100dvw,calc(100dvh*var(--varn,1.7778)))!important;
 max-width:100dvw!important;max-height:100dvh!important;height:auto!important;
 aspect-ratio:var(--var,16/9)!important;margin:0!important;border-radius:0!important;flex:0 0 auto!important}
+
+/* 字幕不切版：歌詞行不被 flex 壓縮高度，換行兩排完整顯示
+   （background-clip:text 上色時，盒子被壓矮會讓超出部分變透明、看起來被切半） */
+.lyric-box{height:auto;max-height:none;overflow:visible}
+.lyr-prev,.lyr-cur,.lyr-next{height:auto;max-height:none;overflow:visible;
+flex:0 0 auto;flex-shrink:0;padding-bottom:.08em;
+-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lyr-cur{line-height:1.35}
+.lyr-prev,.lyr-next{line-height:1.4}
+.stage.fake-full .lyric-box{overflow:visible!important;gap:12px!important}
+.stage.fake-full .lyr-cur{font-size:clamp(26px,7.6cqh,48px)!important;line-height:1.35!important;
+height:auto!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important}
+.stage.fake-full .lyr-cur.seg-long{font-size:clamp(22px,6.4cqh,40px)!important}
+.stage.fake-full .lyr-prev,.stage.fake-full .lyr-next{font-size:clamp(16px,4.6cqh,30px)!important;
+line-height:1.4!important;height:auto!important;max-height:none!important;
+overflow:visible!important;flex:0 0 auto!important}
 </style>
 </head>
 <body>
@@ -859,7 +875,7 @@ aspect-ratio:var(--var,16/9)!important;margin:0!important;border-radius:0!import
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 小窗純影片版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 字幕不切版</b></p>
     </section>
   </main>
 
@@ -872,7 +888,7 @@ aspect-ratio:var(--var,16/9)!important;margin:0!important;border-radius:0!import
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 小窗純影片版</div>
+    <div class="version">網頁版 2026-12-23 字幕不切版</div>
   </footer>
 </div>
 
