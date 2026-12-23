@@ -1301,7 +1301,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
       </div>
       <p class="hint">備份歌單、收藏、歌詞設定（不含 Key）。App 會自動備份到手機。</p>
       <details class="hint"><summary>使用說明</summary><ul><li>貼 YouTube 連結或歌單連結，就能播放。</li><li>歌詞會自動找；不對按「換歌詞」。</li><li>歌單會自動存，點歌名就能跳播。</li><li>沒播完，下次按「繼續播放」接著唱。</li><li>廣告無法拿掉，也不能升降 key。</li><li>快捷鍵：空白鍵暫停、N 切歌、R 重唱、F 全螢幕。</li></ul></details>
-      <p class="hint"><b>網頁版 2026-12-23 全螢幕歌詞修復版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 歌名標示版</b></p>
     </section>
   </main>
 
@@ -1314,7 +1314,7 @@ details.hint ul{margin:4px 0 4px 18px;padding:0;line-height:1.7}
 
   <footer>
     <div>快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 全螢幕歌詞修復版</div>
+    <div class="version">網頁版 2026-12-23 歌名標示版</div>
   </footer>
 </div>
 
@@ -6391,6 +6391,29 @@ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{width:
 /* 按鈕順序版：電腦版沒有小窗播放（手機保留）；歌詞工具在換歌詞左邊 */
 @media(min-width:768px){
  #bgPlayBtn{display:none!important}
+}
+</style>
+<style>
+/* 歌名標示版：歌手歌名放大＋粉紫漸層膠囊特別標示（直式/電腦同行左邊），
+   歌詞維持真置中（歌手絕對定位、縮字左右對稱預留）；全螢幕膠囊再放大 */
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row{min-height:40px!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row{max-width:118px!important;padding:5px 11px!important;box-sizing:border-box!important;background:linear-gradient(135deg,#ff2e93,#8b3dff)!important;border-radius:999px!important;box-shadow:0 4px 16px rgba(233,30,140,.5),inset 0 1px 0 rgba(255,255,255,.35)!important;overflow:hidden!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row h1{font-size:14.5px!important;line-height:1.3!important;font-weight:900!important;color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.5)!important;letter-spacing:.02em!important}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row h1::before{content:"♪ "}
+.app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .lyr-cur{text-align:center!important}
+@media(min-width:768px){
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row{min-height:44px!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row{max-width:250px!important;padding:6px 15px!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyr-line-row .now-row h1{font-size:17.5px!important}
+}
+.stage.fake-full .lyric-box{padding-top:128px!important}
+.stage.fake-full .lyr-head{padding:9px 12px!important;border-radius:20px!important;background:linear-gradient(135deg,#ff2e93,#8b3dff)!important;box-shadow:0 8px 26px rgba(233,30,140,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.stage.fake-full .lyr-head-artist{font-size:clamp(17px,4.2cqh,23px)!important;font-weight:900!important}
+.stage.fake-full .lyr-head-song{font-size:clamp(20px,5cqh,27px)!important;font-weight:900!important}
+@media(min-width:768px){
+ .stage.fake-full .lyric-box{padding-top:146px!important}
+ .stage.fake-full .lyr-head-artist{font-size:clamp(22px,4cqh,31px)!important}
+ .stage.fake-full .lyr-head-song{font-size:clamp(26px,4.8cqh,38px)!important}
 }
 </style>
 </body>
