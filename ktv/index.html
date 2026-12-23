@@ -833,6 +833,17 @@ nav.pagetabs{bottom:0!important;margin:0!important;border:0!important;border-top
 @media (prefers-reduced-motion:reduce){
  .lyric-box.lyr-rolling{overflow:visible!important}
 }
+
+/* 空間用滿版：舞台填滿高度、影片吃掉剩餘空間、按鈕貼齊底部選單無空白 */
+@media (min-width:768px){
+ .app[data-page="stage"] .layout,.app[data-page="stage"] .col-stage{height:100%!important}
+ .app[data-page="stage"] .col-stage{align-items:stretch!important}
+ .app[data-page="stage"] .stage:not(.fake-full){height:100%!important;max-height:100%!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding:2px 6px 0!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 158px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 158px)!important;margin:auto auto 0!important;flex:0 1 auto!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .lyric-box{margin-top:3px!important}
+ .app[data-page="stage"] .stage:not(.fake-full) .stage-controls{margin-top:auto!important;padding-bottom:2px!important}
+ body.tools-open .app[data-page="stage"] .stage:not(.fake-full) .video-box{width:min(100%,calc((100dvh - 430px)*var(--varn,1.7778)))!important;max-height:calc(100dvh - 430px)!important}
+}
 </style>
 </head>
 <body>
@@ -1168,7 +1179,7 @@ nav.pagetabs{bottom:0!important;margin:0!important;border:0!important;border-top
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 歌詞上捲版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 空間用滿版</b></p>
     </section>
   </main>
 
@@ -1181,7 +1192,7 @@ nav.pagetabs{bottom:0!important;margin:0!important;border:0!important;border-top
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 歌詞上捲版</div>
+    <div class="version">網頁版 2026-12-23 空間用滿版</div>
   </footer>
 </div>
 
