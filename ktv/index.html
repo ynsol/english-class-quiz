@@ -781,7 +781,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
         歌詞對應分析：程式聽不到 YouTube 嵌入影片的聲音，改用歌名、歌手、影片時長與歌詞時間軸比對評分（舞台「歌詞工具」面板顯示對應 %），分數太低或有明顯更好的候選會自動換；按「歌詞不對」會排除目前這份並換下一份。
         背景播放（盡力版）：支援 Media Session，通知欄／鎖定畫面可控制播放暫停與切歌；舞台「小窗播放」在支援 Document Picture-in-Picture 的瀏覽器開小窗，不支援時舞台會直接顯示替代做法（Chrome 選單子母畫面／桌面版網站），切 App 繼續看／聽，歌詞工具裡有螢幕常亮開關。限制要先說：YouTube 嵌入影片在手機瀏覽器切到背景或鎖屏，可能被系統／YouTube 暫停，無法保證背景播放，小窗模式最穩。快捷鍵（非輸入時）：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。
       </p>
-      <p class="hint"><b>網頁版 2026-12-23 比例自動版</b></p>
+      <p class="hint"><b>網頁版 2026-12-23 提示消失版</b></p>
     </section>
   </main>
 
@@ -794,7 +794,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
 
   <footer>
     <div>播放用 YouTube 官方嵌入播放器；歌詞來自 LRCLIB／網易雲／酷狗／QQ 等公開來源，依歌名／歌手／時長／時間軸分析對應 %，不對自動換或按「歌詞不對」排除。快捷鍵：空白鍵 暫停、N 切歌、R 重唱、F 全螢幕。</div>
-    <div class="version">網頁版 2026-12-23 比例自動版</div>
+    <div class="version">網頁版 2026-12-23 提示消失版</div>
   </footer>
 </div>
 
@@ -1000,7 +1000,7 @@ body>[class*="made-with" i],body>[id*="made-with" i]{display:none!important}
    30 秒才重試，不連續洗版；手動按「找歌詞」/修正不受節流。
    根因紀錄：帶指定影片的歌單路徑以前只 beginCurrent 沒
    startLyricsFor，續播/我的歌單走這條就永遠沒自動歌詞。
-27. 歌單備份（比例自動版）：設定頁「備份歌單到手機／從手機
+27. 歌單備份（提示消失版）：設定頁「備份歌單到手機／從手機
    還原歌單」。備份內容只含我的歌單、收藏、續播、歌詞選擇/
    偏移/排除，絕不含 API Key。App 橋接
    window.YTKTVBridge.saveBackup(json) 存手機文件夾、
@@ -1059,7 +1059,7 @@ function thumbOf(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; 
 function ytWatchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
 
 function showStatus(msg, kind, actionLabel, actionFn, linkLabel, linkHref){
-  if (/^歌單共\s*\d+\s*首/.test(String(msg||""))) return; // 比例自動版：上方歌單提示礙眼，不顯示
+  if (/歌單共|清單已列在歌單頁|正在載入歌單|歌單載入中|自動播下一首|已自動續播/.test(String(msg||""))) return; // 提示消失版：上方歌單提示礙眼，不顯示
   var el = $("status");
   el.className = "status show " + (kind || "info");
   el.innerHTML = esc(msg);
@@ -1073,6 +1073,7 @@ function showStatus(msg, kind, actionLabel, actionFn, linkLabel, linkHref){
     a.className = "btn"; a.textContent = linkLabel; a.href = linkHref;
     a.target = "_blank"; a.rel = "noopener noreferrer"; el.appendChild(a);
   }
+  clearTimeout(window.__stT); if(!actionLabel) window.__stT=setTimeout(clearStatus,4000);
 }
 function clearStatus(){ $("status").className = "status"; $("status").innerHTML = ""; }
 /* 所有按鍵統一防護：防連點 + try/catch，錯誤只顯示小提示，絕不凍結整頁。
@@ -1326,7 +1327,7 @@ function offsetKey(item){ return item.videoId + "|" + (item.artist||"") + "|" + 
 /* 換到一首歌的共同前置：設 current、套用記住的偏移、清歌詞、更新畫面與最近播放。
    單曲/歌單跳播/歌單自動下一首/收藏歌單全部共用，差別只在怎麼叫播放器換片。 */
 
-/* ---------- 影片比例自動偵測（比例自動版）----------
+/* ---------- 影片比例自動偵測（提示消失版）----------
    hqdefault 縮圖是 480x360(4:3) 畫布：16:9 內容上下各有約 12.5% 黑邊，
    4:3 內容填滿無黑邊。掃上下黑邊列判斷，結果 per videoId 快取。
    容器 aspect-ratio 跟著切（--var/--varn），iframe 100%x100% 填滿，
@@ -3981,7 +3982,7 @@ function continueResume(){
   } else playSingleResume(r); // 單曲/佇列：佇列本體已存檔，播完自動接
 }
 
-/* ---------- 歌單備份到手機（比例自動版）----------
+/* ---------- 歌單備份到手機（提示消失版）----------
    備份內容：我的歌單、收藏、續播、歌詞選擇/偏移/排除（不含 API Key）。
    App 橋接：YTKTVBridge.saveBackup(json) 存手機文件夾；
    loadBackup(callbackId) 讀回，結果經 __ytktvBackupResult(id, ok, json)。
